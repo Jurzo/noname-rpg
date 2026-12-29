@@ -66,7 +66,6 @@ Project skills to read first: `create-game-assets`, `game-visuals`,
   removed; they are in commit 6c018e0.
 - The fade the owner asked for is `scenes/camera/see_through.gd`, tested in
   `tests/test_see_through.gd`. The player can walk in the scene, to try it.
-- The branch builds on `m-0006-hub-concept-art`, which must be merged first.
 - Next: the owner looks at the pictures, points out what can be gathered, and walks
   around in the scene (P2 to P5, P7).
 - Tried and rejected: green ground and a tan path, because it looked like the hub.
