@@ -119,7 +119,8 @@ def main() -> int:
     ]
     for script in sorted(ROOT.rglob("*.gd")):
         relative = script.relative_to(ROOT).as_posix()
-        if not relative.startswith((".godot/", "addons/")):
+        # A worktree holds another branch, which its own check covers.
+        if not relative.startswith((".godot/", "addons/", ".claude/worktrees/")):
             steps.append((f"compile {relative}", "--check-only", "--script", f"res://{relative}"))
     with ThreadPoolExecutor(max_workers=min(4, os.cpu_count() or 1)) as pool:
         results += pool.map(lambda step: run(step[0], godot, *step[1:]), steps)
