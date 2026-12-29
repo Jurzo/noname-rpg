@@ -46,7 +46,8 @@ the tests.
   training dummies, and bars for health and stamina, with tests for P1 to P4.
 - The owner played it on 2026-12-29 and accepted it in chat (P5, P6): "PR 15
   playtest is ok".
-- Next: the owner approves the merge.
+- The owner approved the merge in chat on 2026-12-29.
+- Next: nothing. M-0005 builds on it.
 - For M-0005: `Hurtbox` holds health and is what attacks hit, `Melee.targets`
   finds what a swing reaches, and `AttackData` holds an attack's numbers, all in
   `scenes/combat/`. `Hurtbox.was_hit` passes on the attack, for the rule that
