@@ -1,6 +1,6 @@
 # M-0004: Melee attacks and dodge
 
-Status: accepted
+Status: done
 Board: https://github.com/Jurzo/noname-rpg/issues/7
 
 ## Goal
@@ -42,6 +42,21 @@ the tests.
 
 ## State
 
-- Done: accepted by @Jurzo in chat on 2026-12-29. Nothing is built yet.
-- Next: build it once M-0002 is merged.
-- Tried and rejected: nothing.
+- Done: accepted by @Jurzo in chat on 2026-12-29. Attacks, stamina, dodge, four
+  training dummies, and bars for health and stamina, with tests for P1 to P4.
+- Next: the owner plays it (P5, P6) and approves the merge.
+- For M-0005: `Hurtbox` holds health and is what attacks hit, `Melee.targets`
+  finds what a swing reaches, and `AttackData` holds an attack's numbers, all in
+  `scenes/combat/`. `Hurtbox.was_hit` passes on the attack, for the rule that
+  heavy attacks interrupt; a dummy has nothing to interrupt. Any attacker can
+  hit any hurtbox except its own, so rushers would hit each other.
+- For the owner to judge, because the mission didn't settle it: a dodge goes
+  backwards when standing still; stamina doesn't refill during a dodge or heavy
+  attack, so that four dodges in a row empty it; an attack slows the walk; the
+  body turns bright while it is untouchable; the buttons; and all timings that
+  were not in the design note before.
+- Measured on the owner's computer (RTX 3090) in constant fighting, without a
+  frame limit: 0.5 ms per frame on average and 1.3 ms at worst, at 1920×1080 and
+  2560×1440. 60 frames per second need 16.7 ms.
+- Tried and rejected: slowing the whole game for a moment when a hit lands. It
+  would stop every player in co-op (D-0004), so only the attacker pauses.
