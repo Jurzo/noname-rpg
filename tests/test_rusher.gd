@@ -99,6 +99,52 @@ func test_walking_away_from_the_warning_is_enough() -> void:
 	_close_room()
 
 
+func test_turns_after_the_target_while_it_warns() -> void:
+	await _open_room(Vector3(0, 0, -4))
+	await _wait_for(PlayerActions.Phase.WIND_UP)
+	# Out of the width of an attack that would keep its direction.
+	_player.global_position = _rusher.global_position + _rusher.facing().rotated(Vector3.UP, 1.4) * 1.2
+	await _wait_for(PlayerActions.Phase.RECOVERY)
+	check(_player.hurtbox.health.current < 100, "the player was hit")
+	_close_room()
+
+
+func test_starts_no_attack_through_a_wall() -> void:
+	# The crate is thin, and the rusher is just behind it.
+	await _open_room(Vector3(0, 0, 9))
+	(_main.get_node("TestRoom/Crate") as Node3D).global_transform = Transform3D(
+		Basis.from_scale(Vector3(1, 1, 0.1)), Vector3(0, 0.75, 2.7)
+	)
+	await run_physics(0.05)
+	_rusher.global_position = Vector3(0, 0, 3.4)
+	_rusher.velocity = Vector3.ZERO
+	_rusher.speed = 0.0
+	await run_physics(0.05)
+	_rusher.state = Rusher.State.CHASE
+	await run_physics(1.0)
+	check(_distance() - 0.4 <= _rusher.attack.reach * Rusher.ATTACK_WITHIN, "near enough to attack")
+	check_eq(_rusher.actions.phase, PlayerActions.Phase.FREE, "phase behind the crate")
+	(_main.get_node("TestRoom/Crate") as Node3D).free()
+	await run_physics(0.2)
+	check_eq(_rusher.actions.phase, PlayerActions.Phase.WIND_UP, "phase without the crate")
+	_close_room()
+
+
+func test_wakes_others_nearby() -> void:
+	await _open_room(Vector3(0, 0, -5))
+	var others: Array[Rusher] = []
+	for at: Vector3 in [Vector3(0, 0, -9), Vector3(6, 0, -9)]:
+		var other: Rusher = (load("res://scenes/rusher/rusher.tscn") as PackedScene).instantiate()
+		other.position = at
+		_main.add_child(other)
+		others.append(other)
+	_rusher.state = Rusher.State.WAIT
+	await run_physics(0.05)
+	check_eq(others[0].state, Rusher.State.CHASE, "state of one 4 m away, 11 m from the player")
+	check_eq(others[1].state, Rusher.State.WAIT, "state of one 7 m away")
+	_close_room()
+
+
 func test_a_heavy_attack_interrupts() -> void:
 	# Name, whether the attack goes on, health left.
 	for swing: Array in [["heavy", false, 5], ["light", true, 20]]:
@@ -159,6 +205,33 @@ func test_does_not_hurt_other_enemies() -> void:
 	_close_room()
 
 
+func test_does_not_queue_for_good_behind_others() -> void:
+	# Places in the room where the last one used to stay behind the first two.
+	for at: Vector3 in [Vector3(-8, 0, -3), Vector3(1, 0, -1), Vector3(4, 0, 8)]:
+		await _open_room(Vector3(-1.7, 0, -8))
+		for beside: Vector3 in [Vector3(0, 0, -8.3), Vector3(1.7, 0, -8)]:
+			var other: Rusher = (load("res://scenes/rusher/rusher.tscn") as PackedScene).instantiate()
+			other.position = beside
+			_main.add_child(other)
+		var dummies: Array[Vector3] = [
+			Vector3(2.6, 0, -1.6), Vector3(3.8, 0, -1.4), Vector3(3.3, 0, -2.6), Vector3(-7, 0, 1)
+		]
+		for dummy: int in 4:
+			(_main.get_node("TestRoom/Dummy%d" % (dummy + 1)) as Node3D).global_position = dummies[dummy]
+		_player.global_position = at
+		_player.hurtbox.health = Health.new(1000)
+		var attackers: Dictionary[Node, bool] = {}
+		for node: Node in tree().get_nodes_in_group(&"enemies"):
+			(node as Rusher).state = Rusher.State.CHASE
+		await run_physics(8.0, func() -> void:
+			for node: Node in tree().get_nodes_in_group(&"enemies"):
+				if (node as Rusher).state == Rusher.State.ATTACK:
+					attackers[node] = true
+		)
+		check_eq(attackers.size(), 3, "rushers that got to attack at %s" % at)
+		_close_room()
+
+
 func test_three_get_to_the_player_together() -> void:
 	await _open_room(Vector3(-1.7, 0, -8))
 	for at: Vector3 in [Vector3(0, 0, -8.3), Vector3(1.7, 0, -8)]:
@@ -166,6 +239,7 @@ func test_three_get_to_the_player_together() -> void:
 		other.position = at
 		_main.add_child(other)
 	_player.global_position = Vector3(0, 0, -0.6)
+	_player.hurtbox.health = Health.new(1000)
 	var attackers: Dictionary[Node, bool] = {}
 	await run_physics(5.0, func() -> void:
 		for node: Node in _main.get_children():

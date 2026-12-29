@@ -47,12 +47,13 @@ the tests.
 - Next: the owner plays it (P6), answers whether the look and the feel are worth
   building on (P7), and approves the merge. Record the answers here.
 - Choices the mission didn't settle, for the owner to judge: enemies don't hurt
-  each other or the dummies; a rusher never loses interest; it turns after its
+  each other or the dummies; a rusher that notices the player wakes the others
+  within 5 m; a rusher never loses interest; it turns after its
   target during the warning; a heavy attack also stops a rusher that isn't
   attacking; the player isn't protected after a hit, so several can land at once;
   defeat shows for 1.5 s; and the rusher's looks and numbers.
 - Simulated fights against all three, 12 each from different places: standing
-  still loses in 5 to 7 s; light attacks without any defence win with 55 to 85
+  still loses in about 5 s; light attacks without any defence win with 55 to 85
   health left; stepping away and dodging wins with 85 to 100. The computer aims and
   presses perfectly, so a person will lose more. If it is too easy, more rushers
   or more health are the first things to try.
@@ -63,4 +64,6 @@ the tests.
   frame limit: 0.6 ms per frame on average and 2.2 ms at worst, at 1920×1080 and
   2560×1440. 60 frames per second need 16.7 ms.
 - Tried and rejected: walking straight at the player. Rushers then queued behind
-  the first one, so the ones behind step aside.
+  the first one, so the ones behind step aside. In 263 places where the player
+  just stood still, all three got to attack within 8 s in all but 3. Also a flat
+  warning area, which the ramp buried; it is now painted on the ground.

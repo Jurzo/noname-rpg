@@ -6,7 +6,7 @@
 [ext_resource type="Script" path="res://scenes/combat/attack_data.gd" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/combat/health_bar.tscn" id="5"]
 [ext_resource type="Shader" path="res://scenes/pixel_look/toon.gdshader" id="toon"]
-[ext_resource type="Shader" path="res://scenes/player/slash.gdshader" id="slash"]
+[ext_resource type="Shader" path="res://scenes/rusher/ground_area.gdshader" id="area"]
 
 [sub_resource type="Resource" id="attack"]
 script = ExtResource("4")
@@ -50,13 +50,11 @@ radial_segments = 8
 rings = 0
 
 [sub_resource type="ShaderMaterial" id="area"]
-shader = ExtResource("slash")
-shader_parameter/color = Color(1, 0.2, 0.12, 1)
-shader_parameter/inner = 0.0
+shader = ExtResource("area")
 
-[sub_resource type="PlaneMesh" id="area_mesh"]
+[sub_resource type="BoxMesh" id="area_mesh"]
 material = SubResource("area")
-size = Vector2(2, 2)
+size = Vector3(2, 1.2, 2)
 
 [node name="Rusher" type="CharacterBody3D" groups=["enemies"]]
 collision_layer = 4
@@ -108,7 +106,6 @@ transform = Transform3D(1, 0, 0, 0, 0.7660444, 0.6427876, 0, -0.6427876, 0.76604
 mesh = SubResource("horn_mesh")
 
 [node name="Area" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
 visible = false
 cast_shadow = 0
 mesh = SubResource("area_mesh")

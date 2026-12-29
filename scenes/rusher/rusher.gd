@@ -6,6 +6,8 @@ enum State { WAIT, CHASE, ATTACK }
 
 ## Metres from which it notices a player, unless a wall is in between.
 const NOTICE_RANGE: float = 8.0
+## Metres within which others come along when one notices a player.
+const ALERT_RANGE: float = 5.0
 ## It starts an attack when the target is within this share of its reach, so that
 ## a small step back isn't enough to get away.
 const ATTACK_WITHIN: float = 0.7
@@ -17,6 +19,10 @@ const PATH_EVERY: float = 0.2
 ## and by how many degrees.
 const CROWDED: float = 1.3
 const SIDESTEP: float = 80.0
+## Seconds that it keeps to the same side after the last one in its way.
+const KEEP_SIDE: float = 0.5
+## Seconds without getting anywhere after which it tries the other side.
+const STUCK_TIME: float = 0.3
 ## Seconds that it stands helpless after an attack that interrupts.
 const STAGGER_TIME: float = 0.6
 ## Seconds between its defeat and its removal.
@@ -35,6 +41,10 @@ var target: Player = null
 var actions: PlayerActions = PlayerActions.new()
 
 var _path_wait: float = 0.0
+var _stuck_for: float = 0.0
+var _keep_side: float = 0.0
+## 1 passes others on their left as it sees them, and -1 on their right.
+var _side: float = 1.0
 var _stagger_left: float = 0.0
 var _vanish_left: float = VANISH_TIME
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
@@ -97,6 +107,12 @@ func facing() -> Vector3:
 	return -global_basis.z
 
 
+## Starts to chase, if it was waiting.
+func wake() -> void:
+	if state == State.WAIT:
+		state = State.CHASE
+
+
 ## How much of the stagger is left, from 1 to 0.
 func stagger() -> float:
 	return maxf(0.0, _stagger_left / STAGGER_TIME)
@@ -115,13 +131,18 @@ func _players() -> Array[Player]:
 
 func _look_around() -> void:
 	var seen: Array[Player] = _players().filter(_notices)
-	if nearest(global_position, seen) != null:
-		state = State.CHASE
+	if seen.is_empty():
+		return
+	for other: Rusher in get_tree().get_nodes_in_group(&"enemies"):
+		if global_position.distance_to(other.global_position) <= ALERT_RANGE:
+			other.wake()
 
 
 func _notices(player: Player) -> bool:
 	return (
-		global_position.distance_to(player.global_position) <= NOTICE_RANGE and _sees(player)
+		not player.is_defeated()
+		and global_position.distance_to(player.global_position) <= NOTICE_RANGE
+		and _sees(player)
 	)
 
 
@@ -149,6 +170,11 @@ func _chase(delta: float) -> Vector3:
 		global_position, _agent.get_next_path_position()
 	)
 	_turn(heading, delta)
+	_keep_side -= delta
+	_stuck_for = _stuck_for + delta if get_real_velocity().length() < speed * 0.25 else 0.0
+	if _stuck_for > STUCK_TIME:
+		_stuck_for = 0.0
+		_side = -_side
 	return _around_others(heading)
 
 
@@ -165,8 +191,10 @@ func _around_others(heading: Vector3) -> Vector3:
 			continue
 		nearest_ahead = distance
 		# To the side that the other one leaves more room on.
-		var side: float = -1.0 if heading.cross(offset).y > 0.0 else 1.0
-		way = heading.rotated(Vector3.UP, side * deg_to_rad(SIDESTEP))
+		if _keep_side <= 0.0:
+			_side = -1.0 if heading.cross(offset).y > 0.0 else 1.0
+		_keep_side = KEEP_SIDE
+		way = heading.rotated(Vector3.UP, _side * deg_to_rad(SIDESTEP))
 	return way
 
 
@@ -198,5 +226,5 @@ func _on_hit(by: AttackData, _direction: Vector3) -> void:
 		actions.interrupt()
 		_stagger_left = STAGGER_TIME
 		state = State.CHASE
-	elif state == State.WAIT:
-		state = State.CHASE
+	else:
+		wake()

@@ -21,8 +21,8 @@ are triggered in special cases. The details below are proposals. `[ASSUMPTION]`
    add new roles.
 
 3. A rusher notices a player within 8 m, unless a wall is in between, and
-   follows until no player stands. It goes for the nearest one, around obstacles
-   and other enemies.
+   follows until no player stands. Others within 5 m come along. It goes for the
+   nearest player, around obstacles and other enemies.
 4. While it warns, it leans back, turns after its target, and the ground that the
    attack will cover turns red. Once it can hit, it keeps its direction.
 5. A heavy attack stops what a rusher is doing and leaves it helpless for a moment.
