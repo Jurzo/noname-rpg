@@ -1,6 +1,6 @@
 # M-0007: Concept art for the forest world
 
-Status: draft
+Status: accepted
 Board: https://github.com/Jurzo/noname-rpg/issues/17
 
 ## Goal
@@ -58,6 +58,6 @@ Project skills to read first: `create-game-assets`, `game-visuals`,
 
 ## State
 
-- Done: nothing yet.
-- Next: the owner accepts the mission.
+- Done: accepted by @Jurzo in chat on 2026-12-29. Nothing is made yet.
+- Next: make the three rough versions.
 - Tried and rejected: nothing.
