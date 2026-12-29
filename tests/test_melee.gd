@@ -206,7 +206,7 @@ func _ticks_of(attack: AttackData, targets: int) -> int:
 
 ## Places dummies relative to the player, who faces -Z, and moves the rest away.
 func _open_room(places: Array[Vector3]) -> void:
-	_main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	_main = room_without_rushers()
 	# These tests steer the character themselves.
 	_main.get_node("PlayerInput").free()
 	_player = _main.get_node("Player")

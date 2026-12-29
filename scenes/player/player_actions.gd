@@ -43,6 +43,14 @@ func press_dodge() -> void:
 	_dodge_wait = INF if phase == Phase.WIND_UP or phase == Phase.HIT else EARLY_PRESS
 
 
+## Ends an attack or dodge at once, and forgets early presses.
+func interrupt() -> void:
+	phase = Phase.FREE
+	_freeze_left = 0.0
+	_dodge_wait = 0.0
+	_attack_wait = 0.0
+
+
 func tick(delta: float) -> void:
 	if not _is_tiring():
 		stamina.refill(delta)

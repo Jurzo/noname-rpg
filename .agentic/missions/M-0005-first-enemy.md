@@ -1,6 +1,6 @@
 # M-0005: The first enemy fights back
 
-Status: accepted
+Status: done
 Board: https://github.com/Jurzo/noname-rpg/issues/8
 
 ## Goal
@@ -41,6 +41,26 @@ the tests.
 
 ## State
 
-- Done: accepted by @Jurzo in chat on 2026-12-29. Nothing is built yet.
-- Next: build it once M-0003 and M-0004 are merged.
-- Tried and rejected: nothing.
+- Done: accepted by @Jurzo in chat on 2026-12-29. The rusher, the player's defeat,
+  and three rushers in the test room, with tests for P1 to P5. R or the
+  controller's Back button starts the room over: rushers, health and places.
+- Next: the owner plays it (P6), answers whether the look and the feel are worth
+  building on (P7), and approves the merge. Record the answers here.
+- Choices the mission didn't settle, for the owner to judge: enemies don't hurt
+  each other or the dummies; a rusher never loses interest; it turns after its
+  target during the warning; a heavy attack also stops a rusher that isn't
+  attacking; the player isn't protected after a hit, so several can land at once;
+  defeat shows for 1.5 s; and the rusher's looks and numbers.
+- Simulated fights against all three, 12 each from different places: standing
+  still loses in 5 to 7 s; light attacks without any defence win with 55 to 85
+  health left; stepping away and dodging wins with 85 to 100. The computer aims and
+  presses perfectly, so a person will lose more. If it is too easy, more rushers
+  or more health are the first things to try.
+- Enemies find their way on a map worked out when the room opens
+  (`scenes/test_room/walkable.gd`). Its steps in height must stay small: with the
+  engine's default, rushers got stuck against the side of the ramp.
+- Measured on the owner's computer (RTX 3090) in constant fighting, without a
+  frame limit: 0.6 ms per frame on average and 2.2 ms at worst, at 1920×1080 and
+  2560×1440. 60 frames per second need 16.7 ms.
+- Tried and rejected: walking straight at the player. Rushers then queued behind
+  the first one, so the ones behind step aside.

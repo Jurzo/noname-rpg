@@ -6,6 +6,8 @@
 [ext_resource type="Script" path="res://scenes/player/player_input.gd" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/pixel_look/pixel_view.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://scenes/hud/hud.tscn" id="6"]
+[ext_resource type="Script" path="res://scenes/test_room/fight.gd" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/rusher/rusher.tscn" id="8"]
 
 [node name="Main" type="Node"]
 
@@ -28,3 +30,20 @@ camera_rig = NodePath("../CameraRig")
 
 [node name="Hud" parent="." node_paths=PackedStringArray("player") instance=ExtResource("6")]
 player = NodePath("../Player")
+
+[node name="Fight" type="Node" parent="."]
+script = ExtResource("7")
+
+[node name="Rusher1" parent="Fight" instance=ExtResource("8")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1.7, 0, -8)
+
+[node name="Rusher2" parent="Fight" instance=ExtResource("8")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -8.3)
+
+[node name="Rusher3" parent="Fight" instance=ExtResource("8")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.7, 0, -8)
+
+[node name="Hint" type="Label" parent="Fight"]
+offset_left = 12.0
+offset_top = 34.0
+text = "R or the Back button: start over"
