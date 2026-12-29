@@ -54,7 +54,7 @@ shader = ExtResource("area")
 
 [sub_resource type="BoxMesh" id="area_mesh"]
 material = SubResource("area")
-size = Vector3(2, 1.2, 2)
+size = Vector3(2, 2.3, 2)
 
 [node name="Rusher" type="CharacterBody3D" groups=["enemies"]]
 collision_layer = 4

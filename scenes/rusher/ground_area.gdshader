@@ -7,9 +7,10 @@ render_mode unshaded, shadows_disabled, fog_disabled, depth_test_disabled, depth
 uniform vec3 color : source_color = vec3(1.0, 0.2, 0.12);
 // Cosine of the steepest slope that counts as ground.
 uniform float flat_from = 0.8;
-// Metres above and below the box's middle that count as ground. Lower than the
-// round top of a character.
-uniform float height = 0.6;
+// Metres above and below the box's middle that count as ground. More than the
+// height of a ledge that attacks reach over, and lower than the round top of a
+// leaning character.
+uniform float height = 1.15;
 
 instance uniform float start = 0.0;
 instance uniform float end = 0.0;
