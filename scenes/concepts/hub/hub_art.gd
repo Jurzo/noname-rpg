@@ -1,5 +1,4 @@
-class_name HubArt
-extends Node3D
+extends HubConcept
 ## Concept art of the player hub (M-0006): a timber homestead in a meadow, late in
 ## the afternoon. A still scene, built from simple shapes. The approved colours,
 ## shapes and light are in `docs/features/hub/design.md`.
@@ -37,7 +36,7 @@ var _kept_clear: Array[Vector3] = []
 
 
 func build() -> void:
-	_light()
+	light(44, -36, "ffd9a0", 1.0, "9fb4e0", 0.42, "5f8f3c")
 	var grass: ShaderMaterial = ConceptKit.ground("6fa03c", "82b246", Vector2(2.4, 2.4), 0.52)
 	ConceptKit.box(self, Vector3(120, 1, 120), Vector3(0, -1, 0), grass)
 	_campfire(Vector3(-0.5, 0, 0.1))
@@ -86,24 +85,6 @@ func _upgraded() -> void:
 		Vector3(-1.6, 0, -4.6), Vector3(5.2, 0, -3.6), Vector3(-1.0, 0, 7.2)
 	] as Array[Vector3]:
 		_lantern(spot)
-
-
-func _light() -> void:
-	var sun: DirectionalLight3D = DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-44, -36, 0)
-	sun.light_color = Color("ffd9a0")
-	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 80.0
-	add_child(sun)
-	var environment: Environment = Environment.new()
-	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = Color("5f8f3c")
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color("9fb4e0")
-	environment.ambient_light_energy = 0.42
-	var world: WorldEnvironment = WorldEnvironment.new()
-	world.environment = environment
-	add_child(world)
 
 
 ## Where something stands. Plants keep away from it.

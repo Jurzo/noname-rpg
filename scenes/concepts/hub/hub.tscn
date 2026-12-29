@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scenes/concepts/hub/hub_view.gd" id="1"]
+[ext_resource type="Script" path="res://scenes/concepts/hub/hub_art.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/camera/camera_rig.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/pixel_look/pixel_view.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="4"]
