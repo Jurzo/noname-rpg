@@ -44,13 +44,15 @@ the tests.
 
 - Done: accepted by @Jurzo in chat on 2026-12-29. Attacks, stamina, dodge, four
   training dummies, and bars for health and stamina, with tests for P1 to P4.
-- Next: the owner plays it (P5, P6) and approves the merge.
+- The owner played it on 2026-12-29 and accepted it in chat (P5, P6): "PR 15
+  playtest is ok".
+- Next: the owner approves the merge.
 - For M-0005: `Hurtbox` holds health and is what attacks hit, `Melee.targets`
   finds what a swing reaches, and `AttackData` holds an attack's numbers, all in
   `scenes/combat/`. `Hurtbox.was_hit` passes on the attack, for the rule that
   heavy attacks interrupt; a dummy has nothing to interrupt. Any attacker can
   hit any hurtbox except its own, so rushers would hit each other.
-- For the owner to judge, because the mission didn't settle it: a dodge goes
+- Choices the mission didn't settle, in the version the owner played: a dodge goes
   backwards when standing still and stops dead at its end; a swing goes from
   right to left and hits targets in that order; stamina doesn't refill during a dodge or heavy
   attack, so that four dodges in a row empty it; an attack slows the walk; the

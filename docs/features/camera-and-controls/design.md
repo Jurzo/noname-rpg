@@ -27,7 +27,6 @@ with controller ok."
 | Dodge | Space | A |
 
 Attacks are on the triggers so that the right thumb can keep aiming.
-`[ASSUMPTION]`
 
 ## Numbers
 

@@ -83,4 +83,5 @@ Values for starting gear in a danger 1 world.
 - 2026-12-29: designed.
 - 2026-12-29: melee, stamina and dodge built (M-0004). The melee numbers are in
   `scenes/combat/starting_sword.tres`, and the others in `player_actions.gd`,
-  `stamina.gd` and `player.gd`. The owner hasn't played them yet.
+  `stamina.gd` and `player.gd`. The owner played them the same day and
+  accepted them.
