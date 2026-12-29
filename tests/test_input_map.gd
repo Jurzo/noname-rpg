@@ -38,17 +38,12 @@ func test_keys_go_by_place_on_the_keyboard() -> void:
 				check(key.physical_keycode != 0 and key.keycode == 0, "%s on any layout" % action)
 
 
-func test_keys_and_buttons_reach_the_game() -> void:
+func test_keys_and_buttons_turn_the_camera() -> void:
 	var main: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
-	var player: Player = main.get_node("Player")
 	var rig: CameraRig = main.get_node("CameraRig")
 	tree().root.add_child(main)
 	await run_physics(0.1)
 
-	_key(KEY_D, true)
-	await run_physics(0.2)
-	check_direction(player.velocity, Vector3(player.speed, 0, 0), "D walks right")
-	_key(KEY_D, false)
 	_key(KEY_E, true)
 	_key(KEY_E, false)
 	await run_physics(0.2)
@@ -59,20 +54,50 @@ func test_keys_and_buttons_reach_the_game() -> void:
 	await run_physics(0.2)
 	check_eq(rig.step, -1, "Q and the left shoulder button turn back")
 	_button(JOY_BUTTON_RIGHT_SHOULDER)
-	await run_physics(1.5)
 	check_eq(rig.step, 0, "the right shoulder button turns one step")
-
-	var stick: InputEventJoypadMotion = InputEventJoypadMotion.new()
-	stick.axis = JOY_AXIS_LEFT_Y
-	stick.axis_value = -1.0
-	send(stick)
-	await run_physics(0.2)
-	check_direction(player.velocity, Vector3(0, 0, -player.speed), "the left stick walks up")
-	stick = stick.duplicate()
-	stick.axis_value = 0.0
-	send(stick)
-	await run_physics(0.1)
 	main.free()
+
+
+func test_moving_follows_the_screen() -> void:
+	var main: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	var player: Player = main.get_node("Player")
+	var rig: CameraRig = main.get_node("CameraRig")
+	tree().root.add_child(main)
+	await run_physics(0.1)
+	var on_screen: Dictionary[Key, Vector2] = {
+		KEY_W: Vector2.UP, KEY_A: Vector2.LEFT, KEY_S: Vector2.DOWN, KEY_D: Vector2.RIGHT
+	}
+	# Not turned, one step and three steps.
+	for turn: int in [0, 1, 2]:
+		rig.turn(turn)
+		settle_camera(rig)
+		for key: Key in on_screen:
+			var wanted: Vector2 = on_screen[key]
+			_key(key, true)
+			await run_physics(0.2)
+			_check_walks(player, rig, wanted, OS.get_keycode_string(key))
+			_key(key, false)
+			_stick(wanted)
+			await run_physics(0.2)
+			_check_walks(player, rig, wanted, "left stick %s" % wanted)
+			_stick(Vector2.ZERO)
+	main.free()
+
+
+## Compares with the camera's own axes, not with the maths the game uses.
+func _check_walks(player: Player, rig: CameraRig, wanted: Vector2, what: String) -> void:
+	var right: Vector3 = rig.camera.global_basis.x
+	var up: Vector3 = Vector3.UP.cross(right)
+	var expected: Vector3 = (right * wanted.x - up * wanted.y) * player.speed
+	check_direction(player.velocity, expected, "%s at camera step %d" % [what, rig.step])
+
+
+func _stick(to: Vector2) -> void:
+	for axis: JoyAxis in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y]:
+		var event: InputEventJoypadMotion = InputEventJoypadMotion.new()
+		event.axis = axis
+		event.axis_value = to.x if axis == JOY_AXIS_LEFT_X else to.y
+		send(event)
 
 
 func _game_actions() -> Array[StringName]:

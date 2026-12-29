@@ -54,3 +54,10 @@ func run_physics(seconds: float, each_tick: Callable = Callable()) -> void:
 	Engine.time_scale = 1.0
 	Engine.max_physics_steps_per_frame = max_steps
 	Engine.physics_ticks_per_second = ticks
+
+
+## Finishes any turn and catch-up of the camera at once. `run_physics` can't be
+## used to wait for them, because the camera moves in drawn frames and few of
+## those happen while physics runs fast.
+func settle_camera(rig: CameraRig) -> void:
+	rig._process(10.0)

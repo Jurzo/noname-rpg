@@ -21,7 +21,7 @@ func test_faces_the_mouse() -> void:
 	await _open_room()
 	for steps: int in [0, 1, 3]:
 		_rig.turn(steps)
-		await run_physics(1.5)
+		settle_camera(_rig)
 		for angle: float in [0.0, 1.0, 2.5, 4.0, 5.5]:
 			var wanted: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, angle)
 			var on_screen: Vector2 = _rig.camera.unproject_position(_player.center() + wanted * 3.0)
@@ -47,7 +47,8 @@ func test_faces_the_right_stick() -> void:
 	await run_physics(0.1)
 	check_direction(_player.facing(), Vector3.RIGHT, "stick right")
 	_rig.turn(2)
-	await run_physics(1.5)
+	settle_camera(_rig)
+	await run_physics(0.1)
 	check_direction(_player.facing(), Vector3.FORWARD, "stick right, camera a quarter turned")
 	_move_stick(JOY_AXIS_RIGHT_X, 0.0)
 	await run_physics(0.1)

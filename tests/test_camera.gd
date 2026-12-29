@@ -10,8 +10,17 @@ func test_follows_equally_fast_at_any_frame_rate() -> void:
 	check_near(5.0 * SECONDS - at_144.x, 0.5, 0.01, "how far it trails a walking character")
 
 
+func test_the_camera_itself_follows_its_target() -> void:
+	var at_30: Vector3 = _follow_with_rig(30)
+	var at_144: Vector3 = _follow_with_rig(144)
+	check(at_30.distance_to(at_144) < 0.001, "30 fps: %s, 144 fps: %s" % [at_30, at_144])
+	check_near(5.0 * SECONDS - at_144.x, 0.5, 0.01, "how far it trails a walking character")
+
+
 func test_turns_equally_fast_at_any_frame_rate() -> void:
-	check_near(_turn_angle(30), _turn_angle(144), 0.0001, "angle after half a second")
+	var at_30: float = _turn_with_rig(30)
+	check_near(at_30, _turn_with_rig(144), 0.0001, "angle after a sixth of a second")
+	check(at_30 > 0.1 and at_30 < PI / 4, "still turning, at %s" % at_30)
 
 
 func test_turns_in_equal_steps_and_comes_back() -> void:
@@ -20,7 +29,7 @@ func test_turns_in_equal_steps_and_comes_back() -> void:
 	var before: Vector3 = start
 	for step: int in CameraRig.STEPS_PER_TURN:
 		rig.turn(1)
-		_settle(rig)
+		settle_camera(rig)
 		var now: Vector3 = _view_direction(rig)
 		check_near(before.signed_angle_to(now, Vector3.UP), PI / 4, 0.001, "step %d" % step)
 		before = now
@@ -34,7 +43,7 @@ func test_quick_presses_add_up() -> void:
 		rig.turn(1)
 	rig._process(0.05)
 	check(rig.yaw > 0.0, "keeps turning the way it was asked")
-	_settle(rig)
+	settle_camera(rig)
 	check_near(rig.yaw, 5 * PI / 4, 0.001, "five steps")
 	rig.free()
 
@@ -57,11 +66,32 @@ func _follow_walker(fps: int) -> Vector3:
 	return camera
 
 
-## The angle after half a second of turning towards 1 radian.
-func _turn_angle(fps: int) -> float:
-	var angle: float = 0.0
-	for _frame: int in fps / 2.0:
-		angle = CameraMotion.approach_angle(angle, 1.0, 2.0, 1.0 / fps)
+## Like `_follow_walker`, but with the camera scene and a real target.
+func _follow_with_rig(fps: int) -> Vector3:
+	var rig: CameraRig = _new_rig()
+	var target: Node3D = Node3D.new()
+	target.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	tree().root.add_child(target)
+	rig.target = target
+	rig.snap_to_target()
+	for frame: int in fps * SECONDS:
+		target.global_position = Vector3(5.0 * (frame + 1) / fps, 0, 0)
+		rig._process(1.0 / fps)
+	var end: Vector3 = rig.global_position
+	target.free()
+	rig.free()
+	return end
+
+
+## The angle a sixth of a second into a step, a whole number of frames for both
+## 30 and 144 frames per second.
+func _turn_with_rig(fps: int) -> float:
+	var rig: CameraRig = _new_rig()
+	rig.turn(1)
+	for _frame: int in roundi(fps / 6.0):
+		rig._process(1.0 / fps)
+	var angle: float = rig.rotation.y
+	rig.free()
 	return angle
 
 
@@ -71,11 +101,6 @@ func _new_rig() -> CameraRig:
 	tree().root.add_child(rig)
 	rig.set_process(false)
 	return rig
-
-
-func _settle(rig: CameraRig) -> void:
-	for _frame: int in 120:
-		rig._process(1.0 / 60.0)
 
 
 func _view_direction(rig: CameraRig) -> Vector3:
