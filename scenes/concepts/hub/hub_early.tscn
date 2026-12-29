@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/concepts/hub/hub.tscn" id="1"]
+
+[node name="HubEarly" instance=ExtResource("1")]
+early = true

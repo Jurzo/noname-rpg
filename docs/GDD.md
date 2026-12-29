@@ -74,7 +74,7 @@ Material names and the number of steps are placeholders. `[ASSUMPTION]`
 | Inventory and equipment | designed | first version | All three weapon types, but limited space on a trip | [design](features/inventory/design.md) |
 | Smithing | idea | first version | Process ore, then make weapons, armour and tools | — |
 | Enchanting | idea | first version | Add magical effects to items that already exist | — |
-| Hub stations | idea | first version | Processing and crafting stations with upgrades | — |
+| Hub stations | idea | first version | Processing and crafting stations with upgrades | [look](features/hub/design.md) |
 | Save and load | idea | first version | Hub, character and open worlds survive quitting | — |
 | Rescued NPCs | idea | first version | Found in worlds, live in the hub, improve it | — |
 | Food and potions | idea | later | Temporary benefits | — |
