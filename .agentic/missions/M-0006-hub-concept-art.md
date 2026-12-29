@@ -62,10 +62,14 @@ Project skills to read first: `create-game-assets`, `game-visuals`,
 
 ## State
 
-- Done: accepted by @Jurzo in chat on 2026-12-29. Three rough versions are built
-  in `scenes/concepts/hub/`: `hub_timber` (A, a timber homestead in a meadow, late
-  afternoon), `hub_ruins` (B, a camp in stone ruins, at night) and `hub_domes` (C,
-  white domed houses on a rock in the sea, at noon). They use only Godot's own
-  shapes, from `concept_kit.gd`. `PixelView.zoom_out` pulls the camera back.
-- Next: the owner chooses one or a mix (P1). Then finish it, and delete the others.
-- Tried and rejected: an orange portal in C, because it looked like a pizza.
+- Done: accepted by @Jurzo in chat on 2026-12-29. Three rough versions were shown:
+  A, a timber homestead in the late afternoon; B, stone ruins at night; C, white
+  domes on a rock in the sea. The owner chose A on 2026-12-29: "Let's go with A"
+  (P1). It is finished in `scenes/concepts/hub/` as `hub.tscn` and
+  `hub_early.tscn`, with the colours, shapes and light in
+  `docs/features/hub/design.md` (P6). The other two were removed; they are in
+  commit 3a7a013.
+- Next: the owner looks at the pictures, names the places and turns the camera
+  (P2 to P5, P7).
+- Tried and rejected: thin upright blades of grass, because the outlines turned
+  them black. They lie flat instead. Blender wasn't needed.
