@@ -1,9 +1,15 @@
 [gd_scene format=3]
 
+[ext_resource type="Shader" path="res://scenes/pixel_look/toon.gdshader" id="toon"]
+[ext_resource type="Script" path="res://scenes/test_room/frame_time.gd" id="frame_time"]
+
 [sub_resource type="Shader" id="floor_shader"]
 code = "shader_type spatial;
+render_mode specular_disabled;
 
 // A one-metre checkerboard, so that speed and distance can be judged.
+#include \"res://scenes/pixel_look/toon_light.gdshaderinc\"
+
 varying vec3 world;
 
 void vertex() {
@@ -19,18 +25,20 @@ void fragment() {
 [sub_resource type="ShaderMaterial" id="floor_material"]
 shader = SubResource("floor_shader")
 
-[sub_resource type="StandardMaterial3D" id="wall_material"]
-albedo_color = Color(0.5, 0.47, 0.44, 1)
+[sub_resource type="ShaderMaterial" id="wall_material"]
+shader = ExtResource("toon")
+shader_parameter/color = Color(0.5, 0.47, 0.44, 1)
 
-[sub_resource type="StandardMaterial3D" id="solid_material"]
-albedo_color = Color(0.68, 0.5, 0.36, 1)
+[sub_resource type="ShaderMaterial" id="solid_material"]
+shader = ExtResource("toon")
+shader_parameter/color = Color(0.68, 0.5, 0.36, 1)
 
 [sub_resource type="Environment" id="environment"]
 background_mode = 1
 background_color = Color(0.1, 0.11, 0.14, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.7, 0.78, 0.9, 1)
-ambient_light_energy = 0.5
+ambient_light_energy = 0.4
 
 [sub_resource type="BoxMesh" id="floor_mesh"]
 material = SubResource("floor_material")
@@ -113,6 +121,7 @@ environment = SubResource("environment")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.8191521, -0.4698463, 0.3289899, 0, 0.5735765, 0.8191521, -0.5735764, -0.6710101, 0.4698463, 0, 10, 0)
+light_energy = 0.7
 shadow_enabled = true
 directional_shadow_max_distance = 60.0
 
@@ -209,3 +218,8 @@ mesh = SubResource("lowwall_mesh")
 
 [node name="Shape" type="CollisionShape3D" parent="LowWall"]
 shape = SubResource("lowwall_shape")
+
+[node name="FrameTime" type="Label" parent="."]
+offset_left = 12.0
+offset_top = 8.0
+script = ExtResource("frame_time")
