@@ -51,7 +51,8 @@ the tests.
   heavy attacks interrupt; a dummy has nothing to interrupt. Any attacker can
   hit any hurtbox except its own, so rushers would hit each other.
 - For the owner to judge, because the mission didn't settle it: a dodge goes
-  backwards when standing still; stamina doesn't refill during a dodge or heavy
+  backwards when standing still and stops dead at its end; a swing goes from
+  right to left and hits targets in that order; stamina doesn't refill during a dodge or heavy
   attack, so that four dodges in a row empty it; an attack slows the walk; the
   body turns bright while it is untouchable; the buttons; and all timings that
   were not in the design note before.
