@@ -8,6 +8,8 @@ extends CanvasLayer
 
 ## Must be orthographic. Its size is set here, to fit the window.
 @export var source: Camera3D
+## Draws each pixel this many screen pixels smaller, to show more of the world.
+@export var zoom_out: int = 0
 
 @onready var viewport: SubViewport = $Viewport
 @onready var camera: Camera3D = $Viewport/Camera
@@ -29,7 +31,7 @@ func _process(_delta: float) -> void:
 
 func update() -> void:
 	var window: Vector2 = get_viewport().get_visible_rect().size
-	var pixel: int = PixelGrid.scale_for(window)
+	var pixel: int = maxi(1, PixelGrid.scale_for(window) - zoom_out)
 	var size: Vector2i = PixelGrid.picture_size(window, pixel)
 	if viewport.size != size:
 		viewport.size = size
