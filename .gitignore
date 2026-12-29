@@ -1,0 +1,8 @@
+# Godot cache and exports
+.godot/
+build/
+
+# Path to Godot on this machine, read by tools/check.py
+.godot-bin
+
+__pycache__/
