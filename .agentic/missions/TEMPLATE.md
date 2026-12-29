@@ -1,6 +1,7 @@
 # M-NNNN: Title
 
 Status: draft
+Board:
 
 ## Goal
 

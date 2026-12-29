@@ -9,6 +9,10 @@ Two kinds of files live here:
 
 Ids count up and are never reused.
 
+The files are the source of truth. The owner follows progress on the
+[board](https://github.com/users/Jurzo/projects/2), which mirrors them: every
+mission links to its board item, a GitHub issue, in its `Board:` line.
+
 ## When a mission is needed
 
 Any new feature, or any change to how the game behaves. Typos, comments and
@@ -16,15 +20,21 @@ small fixes with an obvious result go straight to a pull request.
 
 ## Steps
 
-1. **Agree.** Draft the mission. The owner accepts it, and its status becomes
-   `accepted`. A clear request from the owner to build it counts as acceptance.
+1. **Agree.** Draft the mission and run `python tools/board.py M-NNNN`, which
+   creates its board item. The owner accepts it in chat, and that is enough: no
+   signature or approval file. A clear request to build it counts too.
 2. **Build.** Work on a branch named `m-NNNN-slug`. Every acceptance item names
    its check: a test where possible, otherwise what the owner looks at.
+   If it changes how the game looks, sounds or feels, one item is for the owner
+   to play it.
 3. **Verify.** `python tools/check.py` passes, without lowering a check.
 4. **Hand over.** Open a pull request with the template filled in, and put the
-   result and evidence for every acceptance item in it.
-5. **Merge.** The owner approves each merge, in chat or on GitHub. Nobody merges
-   past a failing check.
+   result and evidence for every acceptance item in it. Put `Closes #N` in it,
+   with the number of the board item. If the change can be seen or felt, add
+   screenshots and a recording, and say what the owner should play and try.
+5. **Merge.** The owner approves each merge, in chat or on GitHub. GitHub blocks
+   direct pushes to `main`, and merges whose check fails or that are behind
+   `main`.
 
 For a bug, first write a test that fails because of it, or exact steps to see
 it. Then fix it, and leave unrelated code alone.
@@ -33,8 +43,19 @@ it. Then fix it, and leave unrelated code alone.
 
 The mission's State section is the handoff record: the next agent resumes from
 it, not from chat history. Update it in the same commit as the work, and before
-stopping. When the mission ends, record what was delivered and set the status
-to `done` or `dropped`.
+stopping. The last commit of a mission's pull request records what was
+delivered and sets the status to `done`.
+
+Run `python tools/board.py M-NNNN` after every status change:
+
+| Status in the file | Column on the board |
+| --- | --- |
+| `draft` | Backlog |
+| `accepted` | Ready |
+| `in progress` | In progress |
+| `done`, not merged yet | In review |
+| `done`, merged | Done, moved by GitHub when the merge closes the issue |
+| `dropped` | Done, with the issue closed as not planned |
 
 ## Ask first
 
@@ -46,7 +67,7 @@ answer, before you:
   license)
 - change the Godot version, renderer, language or target platforms
 - change the format of saved games
-- change `AGENTS.md`, this file, `tools/check.py`, the CI workflow or the
+- change `AGENTS.md`, this file, the scripts in `tools/`, the CI workflow or the
   warning settings in `project.godot`
 
 A direct request from the owner is an answer; record it only if later work

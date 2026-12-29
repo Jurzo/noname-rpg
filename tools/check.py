@@ -20,7 +20,8 @@ from concurrent.futures import ThreadPoolExecutor
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 MISSIONS = ROOT / ".agentic" / "missions"
 SECTIONS = ["Goal", "Not included", "Acceptance", "Plan", "State"]
-STATUS = re.compile(r"^Status: (draft|accepted|done|dropped)$", re.MULTILINE)
+STATUS = re.compile(r"^Status: (draft|accepted|in progress|done|dropped)$", re.MULTILINE)
+BOARD = re.compile(r"^Board: (https://github\.com/Jurzo/noname-rpg/issues/\d+)$", re.MULTILINE)
 ACCEPTANCE = re.compile(r"^- P\d+: .*(?:\n  .*)*", re.MULTILINE)
 # Godot can print these and still exit 0.
 PROBLEM = re.compile(r"^\s*(?:\w+ )*(?:ERROR|WARNING):", re.MULTILINE)
@@ -41,7 +42,14 @@ def check_missions() -> list[str]:
         seen.add(name[1])
         text = path.read_text(encoding="utf-8")
         if not STATUS.search(text):
-            errors.append(f"{path.name}: needs 'Status: draft|accepted|done|dropped'")
+            errors.append(f"{path.name}: needs 'Status: draft|accepted|in progress|done|dropped'")
+        board = BOARD.search(text)
+        if not board:
+            errors.append(f"{path.name}: no board item, run python tools/board.py {name[1]}")
+        elif board[1] in seen:
+            errors.append(f"{path.name}: another mission has the same board item")
+        else:
+            seen.add(board[1])
         for section in SECTIONS:
             if f"\n## {section}\n" not in text:
                 errors.append(f"{path.name}: missing section '## {section}'")
