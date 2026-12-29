@@ -44,8 +44,11 @@ the tests.
 - Done: accepted by @Jurzo in chat on 2026-12-29. The rusher, the player's defeat,
   and three rushers in the test room, with tests for P1 to P5. R or the
   controller's Back button starts the room over: rushers, health and places.
-- Next: the owner plays it (P6), answers whether the look and the feel are worth
-  building on (P7), and approves the merge. Record the answers here.
+- The owner played it on 2026-12-29 and answered in chat. On whether three at once
+  are fair and every hit was understood (P6): "Three at once is fair for a starter
+  fight with only a sword." On whether the look and the feel are worth building on
+  (P7): "For basic rusher enemies this is ok".
+- Next: the owner approves the merge.
 - Choices the mission didn't settle, for the owner to judge: enemies don't hurt
   each other or the dummies; a rusher that notices the player wakes the others
   within 5 m; a rusher never loses interest; it turns after its
