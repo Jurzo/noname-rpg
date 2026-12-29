@@ -1,6 +1,6 @@
 # noname-rpg: Game Design Document
 
-**Version:** 0.3 · **Updated:** 2026-12-29 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
+**Version:** 0.4 · **Updated:** 2026-12-29 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
 
 How to read this: anything marked `[ASSUMPTION]` is a proposal the owner hasn't
 confirmed, and so is every value in a Numbers table. A decision id (`D-NNNN`)
@@ -68,7 +68,7 @@ Material names and the number of steps are placeholders. `[ASSUMPTION]`
 | Enemies and bosses | designed | first version | Few base enemies varied by modifiers; one boss per portal | [design](features/enemies/design.md) |
 | Skill paths | designed | first version | Six disciplines that grow through use and unlocks | [design](features/skill-paths/design.md) |
 | Portals and worlds | designed | first version | Ingredients decide the generated world | [design](features/portals/design.md) |
-| Camera and controls | idea | first version | Angled camera, aiming with mouse or stick | — |
+| Camera and controls | implemented | first version | Angled camera, aiming with mouse or stick | [design](features/camera-and-controls/design.md) |
 | Pixelated cel-shaded look | idea | first version | Low-resolution picture, stepped light, outlines | — |
 | Gathering | idea | first version | Trees, ore and plants; tools decide what can be gathered | — |
 | Inventory and equipment | designed | first version | All three weapon types, but limited space on a trip | [design](features/inventory/design.md) |
@@ -160,6 +160,8 @@ Risks, and how to find out:
   only a number. Check after M3 before adding skills.
 
 ## Change log
+
+**0.4 (2026-12-29):** camera and controls built and accepted ([design](features/camera-and-controls/design.md)).
 
 **0.3 (2026-12-29):** three weapons at once and limited travel space ([inventory](features/inventory/design.md)).
 

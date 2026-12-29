@@ -47,9 +47,9 @@ the tests.
 
 - Done: the room, character, camera, controls and tests for P1 to P5. Built on
   the branch `claude/project-thread-82tjwm`, the only one the cloud session could push to.
-- Next: the owner plays it (P5, P6) and approves the merge. When the values feel
-  right, write them in a design note for camera and controls.
-- For the owner to judge, because the mission didn't settle it: with a controller
-  and the right stick let go, the character faces where it walks.
+- The owner played it and accepted it in chat on 2026-12-29 (P5, P6), including
+  that the character faces where it walks when the right stick is let go. Merged
+  in pull request 11. The values are in `docs/features/camera-and-controls/design.md`.
+- Next: nothing. M-0003 builds on it.
 - Tried and rejected: the common camera smoothing `lerp(target, 1 - exp(-rate * dt))`,
   because it trails a walking character less at 30 than at 144 frames per second.
