@@ -44,8 +44,8 @@ in `.godot-version`.
 ## Workflow
 
 Follow [.agentic/workflow.md](.agentic/workflow.md). In short: agree on a
-mission, work on a branch, prove each acceptance item, open a pull request, and
-the owner approves the merge.
+mission, work on a branch, prove each acceptance item, open a pull request, have
+[another agent review it](.agentic/review.md), and the owner approves the merge.
 
 ## Godot conventions
 
