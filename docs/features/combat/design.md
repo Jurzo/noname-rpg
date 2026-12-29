@@ -6,15 +6,16 @@ Fights are short and readable: see the enemy prepare, move out of the way, strik
 back. Melee, ranged and magic are three ways to solve the same fight, and the
 player can mix them. Serves "Readable before pretty".
 
-The brief asks for action combat with melee, ranged and magic. Every rule and
-number below is a first proposal. `[ASSUMPTION]`
+The brief asks for action combat with melee, ranged and magic. Unless a
+rule says otherwise, the rules and numbers below are first proposals. `[ASSUMPTION]`
 
 ## Rules
 
 1. The player moves in any direction and faces the aim point: the mouse, or the
    right stick.
-2. The player carries two weapons and switches between them at any time outside
-   an attack. A weapon is melee, ranged or magic.
+2. The player carries a melee, a ranged and a magic weapon at once, as the owner
+   decided on 2026-12-29, and switches between them at any time outside an
+   attack. [Inventory](../inventory/design.md) says what else fits on a trip.
 3. **Melee** has a light attack and a slower heavy attack. Heavy attacks
    interrupt normal enemies.
 4. **Ranged** draws while the button is held. A full draw does more damage and

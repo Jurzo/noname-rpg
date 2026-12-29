@@ -1,6 +1,6 @@
 # noname-rpg: Game Design Document
 
-**Version:** 0.2 · **Updated:** 2026-12-29 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
+**Version:** 0.3 · **Updated:** 2026-12-29 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
 
 How to read this: anything marked `[ASSUMPTION]` is a proposal the owner hasn't
 confirmed, and so is every value in a Numbers table. A decision id (`D-NNNN`)
@@ -40,14 +40,14 @@ All four are proposals drawn from the brief. `[ASSUMPTION]`
 ## Core loop
 
 ```
-make a portal → explore, fight, gather, rescue → return → process and craft
+make a portal → pack → explore, fight, gather, rescue → return → process and craft
      ↑                                                          ↓
      └──── better portals ← better hub, gear and skills ←───────┘
 ```
 
 - **Seconds:** read an enemy, attack, dodge, use a skill ([combat](features/combat/design.md)); strike a tree or ore vein.
 - **Minutes:** choose where to go in the world, and whether to push on or carry the haul home ([portals](features/portals/design.md)).
-- **Between trips:** craft, improve a station, choose skills ([skill paths](features/skill-paths/design.md)), and plan the next portal.
+- **Between trips:** craft, improve a station, choose skills ([skill paths](features/skill-paths/design.md)), plan the next portal and pack for it ([inventory](features/inventory/design.md)).
 
 ### Progression ladder
 
@@ -71,7 +71,7 @@ Material names and the number of steps are placeholders. `[ASSUMPTION]`
 | Camera and controls | idea | first version | Angled camera, aiming with mouse or stick | — |
 | Pixelated cel-shaded look | idea | first version | Low-resolution picture, stepped light, outlines | — |
 | Gathering | idea | first version | Trees, ore and plants; tools decide what can be gathered | — |
-| Inventory and storage | idea | first version | Limited bag, larger storage in the hub | — |
+| Inventory and equipment | designed | first version | All three weapon types, but limited space on a trip | [design](features/inventory/design.md) |
 | Smithing | idea | first version | Process ore, then make weapons, armour and tools | — |
 | Enchanting | idea | first version | Add magical effects to items that already exist | — |
 | Hub stations | idea | first version | Processing and crafting stations with upgrades | — |
@@ -160,6 +160,8 @@ Risks, and how to find out:
   only a number. Check after M3 before adding skills.
 
 ## Change log
+
+**0.3 (2026-12-29):** three weapons at once and limited travel space ([inventory](features/inventory/design.md)).
 
 **0.2 (2026-12-29):** bosses and enemy modifiers designed ([enemies](features/enemies/design.md)).
 

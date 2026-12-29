@@ -80,8 +80,6 @@ are triggered in special cases. The details below are proposals. `[ASSUMPTION]`
 
 ## Open questions
 
-- The player carries two weapons ([combat](../combat/design.md)). Is that enough
-  for bosses that favour three kinds of attack, or should there be three slots?
 - Can bosses have modifiers too? Assumed: not in the first version.
 
 ## History
