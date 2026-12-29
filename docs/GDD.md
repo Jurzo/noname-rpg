@@ -41,8 +41,8 @@ All four are proposals drawn from the brief. `[ASSUMPTION]`
 
 ```
 make a portal → pack → explore, fight, gather, rescue → return → process and craft
-     ↑                                                          ↓
-     └──── better portals ← better hub, gear and skills ←───────┘
+     ↑                                                                 ↓
+     └────────── better portals ← better hub, gear and skills ←────────┘
 ```
 
 - **Seconds:** read an enemy, attack, dodge, use a skill ([combat](features/combat/design.md)); strike a tree or ore vein.
