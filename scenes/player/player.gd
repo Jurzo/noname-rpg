@@ -27,15 +27,18 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	var was_dodging: bool = actions.phase == PlayerActions.Phase.DODGE
 	actions.tick(delta)
 	hurtbox.untouchable = actions.is_untouchable()
 	if actions.phase == PlayerActions.Phase.HIT:
-		_strike()
+		_strike(delta)
 	if actions.phase == PlayerActions.Phase.DODGE:
 		velocity = dodge_direction * dodge_speed + Vector3.UP * velocity.y
 	else:
 		var wanted: Vector3 = move_direction.limit_length(1.0) * speed * actions.move_share()
-		velocity = PlayerMotion.accelerate(velocity, wanted, acceleration * delta)
+		# A dodge ends at once, or its speed would carry the character on.
+		var change: float = INF if was_dodging else acceleration * delta
+		velocity = PlayerMotion.accelerate(velocity, wanted, change)
 	if is_on_floor():
 		velocity.y = 0.0
 	else:
@@ -77,9 +80,12 @@ func _aim_dodge() -> void:
 	dodge_direction = -facing() if move_direction.is_zero_approx() else move_direction.normalized()
 
 
-func _strike() -> void:
+func _strike(delta: float) -> void:
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
-	for target: Hurtbox in Melee.targets(space, center(), facing(), actions.attack, hurtbox):
+	var swept: float = actions.swept(delta)
+	for target: Hurtbox in Melee.targets(
+		space, center(), facing(), actions.attack, swept, hurtbox
+	):
 		if target in actions.struck:
 			continue
 		var away: Vector3 = PlayerMotion.direction_to_point(center(), target.global_position)

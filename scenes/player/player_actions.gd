@@ -88,6 +88,12 @@ func progress() -> float:
 	return 0.0
 
 
+## How much of its arc the weapon has come through by the end of this tick, from
+## 0 to 1, while the attack can hit.
+func swept(delta: float) -> float:
+	return minf(1.0, (_elapsed + delta + ROUNDING - attack.wind_up) / attack.hit)
+
+
 ## Stamina doesn't refill during what it was spent on.
 func _is_tiring() -> bool:
 	return phase == Phase.DODGE or phase != Phase.FREE and attack.stamina > 0.0

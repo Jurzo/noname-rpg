@@ -68,7 +68,7 @@ func test_goes_where_the_character_walks() -> void:
 		await run_physics(0.6)
 		var moved: Vector3 = _player.global_position - Vector3(0, 0, 2)
 		check_direction(moved.normalized(), direction, "direction")
-		check_near(moved.length(), 0.4 * _player.dodge_speed, 0.8, "distance")
+		check_near(moved.length(), 3.6, 0.05, "distance until it stands still")
 	_main.free()
 
 

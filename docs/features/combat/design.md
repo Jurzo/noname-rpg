@@ -31,6 +31,7 @@ rule says otherwise, the rules and numbers below are first proposals. `[ASSUMPTI
 9. At zero health the player wakes in the hub. [Portals](../portals/design.md)
    says what is lost.
 10. An attack slows the player down, and keeps its direction while it can hit.
+    The weapon swings from right to left, and hits each target as it gets there.
 11. [Enemies and bosses](../enemies/design.md) says who the player fights.
 
 ## Numbers
