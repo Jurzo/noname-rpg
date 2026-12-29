@@ -61,9 +61,10 @@ the tests.
   (`scenes/test_room/walkable.gd`). Its steps in height must stay small: with the
   engine's default, rushers got stuck against the side of the ramp.
 - Measured on the owner's computer (RTX 3090) in constant fighting, without a
-  frame limit: 0.6 ms per frame on average and 2.2 ms at worst, at 1920×1080 and
-  2560×1440. 60 frames per second need 16.7 ms.
+  frame limit: 0.6 ms per frame on average at 1920×1080 and 2560×1440, and
+  under 2.5 ms for 999 frames in 1000. The slowest single frame was 18 ms. 60 frames
+  per second need 16.7 ms.
 - Tried and rejected: walking straight at the player. Rushers then queued behind
-  the first one, so the ones behind step aside. In 263 places where the player
+  the first one, so the ones behind step aside. In 243 places where the player
   just stood still, all three got to attack within 8 s in all but 3. Also a flat
   warning area, which the ramp buried; it is now painted on the ground.
