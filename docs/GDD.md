@@ -1,6 +1,6 @@
 # noname-rpg: Game Design Document
 
-**Version:** 0.4 · **Updated:** 2026-12-29 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
+**Version:** 0.5 · **Updated:** 2026-12-29 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
 
 How to read this: anything marked `[ASSUMPTION]` is a proposal the owner hasn't
 confirmed, and so is every value in a Numbers table. A decision id (`D-NNNN`)
@@ -69,7 +69,7 @@ Material names and the number of steps are placeholders. `[ASSUMPTION]`
 | Skill paths | designed | first version | Six disciplines that grow through use and unlocks | [design](features/skill-paths/design.md) |
 | Portals and worlds | designed | first version | Ingredients decide the generated world | [design](features/portals/design.md) |
 | Camera and controls | implemented | first version | Angled camera, aiming with mouse or stick | [design](features/camera-and-controls/design.md) |
-| Pixelated cel-shaded look | idea | first version | Low-resolution picture, stepped light, outlines | — |
+| Pixelated cel-shaded look | implemented | first version | Low-resolution picture, stepped light, outlines | [design](features/pixelated-look/design.md) |
 | Gathering | idea | first version | Trees, ore and plants; tools decide what can be gathered | — |
 | Inventory and equipment | designed | first version | All three weapon types, but limited space on a trip | [design](features/inventory/design.md) |
 | Smithing | idea | first version | Process ore, then make weapons, armour and tools | — |
@@ -105,8 +105,8 @@ questions come first. `[ASSUMPTION]`
   visible, for example with a simple visor. `[ASSUMPTION]`
 - **Objects:** buildings, stations, trees and rocks are solid meshes and can be
   more detailed from the start.
-- **Look:** pixelated and cel-shaded. Starting point: a 640×360 picture scaled
-  up in whole steps, 3 steps of light, 1-pixel outlines. `[ASSUMPTION]`
+- **Look:** pixelated and cel-shaded: a 640×360 picture scaled up in whole steps,
+  3 steps of light, 1-pixel outlines ([design](features/pixelated-look/design.md)).
 - **Sound:** undecided.
 
 ### Room for co-op
@@ -160,6 +160,8 @@ Risks, and how to find out:
   only a number. Check after M3 before adding skills.
 
 ## Change log
+
+**0.5 (2026-12-29):** pixelated cel-shaded look built and accepted ([design](features/pixelated-look/design.md)).
 
 **0.4 (2026-12-29):** camera and controls built and accepted ([design](features/camera-and-controls/design.md)).
 

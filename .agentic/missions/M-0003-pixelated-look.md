@@ -46,16 +46,11 @@ the tests.
 - Done: the low-resolution picture, stepped light, outlines and frame time for
   P1 to P4, in `scenes/pixel_look/`. Built on the branch
   `claude/project-thread-m6ipuu`, the only one the cloud session could push to.
-- Next: the owner plays it (P4, P6), reads the frame time (P5) and approves the
-  merge. When the values feel right, write them in a design note for the look.
+- The owner accepted it in chat on 2026-12-29 (P4, P6). Merged in pull request
+  13. The values are in `docs/features/pixelated-look/design.md`.
+- Open: the owner was asked for the frame rate (P5) and didn't report a number.
+- Next: nothing. M-0004 builds on it.
 - A new material gets the look from `toon.gdshader`, or by including
   `toon_light.gdshaderinc` in its own shader.
-- For the owner to judge, because the mission didn't settle it: a window of
-  another shape is filled and shows more or less of the world, instead of getting
-  black bars. At 1600×900, for example, it shows 17% less height.
-- Known limit: a moving character can only be drawn on whole pixels, while the
-  view glides between them, so it can tremble by up to half a pixel while
-  running. If that bothers the owner, the other way is to move the view in whole
-  pixels with the character: steady character, but the world moves in small steps.
 - Tried and rejected: leaving physics interpolation on for the drawing camera. It
   moves the camera off the pixel grid, and thousands of pixels flicker.
