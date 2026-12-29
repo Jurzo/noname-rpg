@@ -5,7 +5,7 @@
 The player's home is a timber homestead in a meadow, late in the afternoon. On
 2026-12-29 the owner chose it from three rough versions: "Let's go with A". The
 others were stone ruins at night and white domes on a rock in the sea. The
-finished picture is waiting for the owner's approval (M-0006).
+finished version was approved for merging the same day (M-0006).
 
 This note covers only how the hub looks. How stations and upgrades work isn't
 designed yet.
@@ -17,7 +17,7 @@ and Z switches between near and far.
 ## Shapes
 
 1. Buildings have steep gabled roofs, a dark timber frame, pale walls and a stone
-   foot. Nothing is perfectly aligned: each is turned a little.
+   foot. They are turned a little, so that nothing looks lined up.
 2. Each place is told apart by its outline first, then by its colour:
 
 | Place | Outline | Colour |
@@ -81,4 +81,4 @@ that the player stands out.
 
 ## History
 
-- 2026-12-29: three rough versions, one chosen and finished (M-0006).
+- 2026-12-29: three rough versions, one chosen, finished and approved (M-0006).
