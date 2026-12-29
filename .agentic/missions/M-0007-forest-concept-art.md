@@ -1,6 +1,6 @@
 # M-0007: Concept art for the forest world
 
-Status: accepted
+Status: in progress
 Board: https://github.com/Jurzo/noname-rpg/issues/17
 
 ## Goal
@@ -58,6 +58,15 @@ Project skills to read first: `create-game-assets`, `game-visuals`,
 
 ## State
 
-- Done: accepted by @Jurzo in chat on 2026-12-29. Nothing is made yet.
-- Next: make the three rough versions.
-- Tried and rejected: nothing.
+- Done: accepted by @Jurzo in chat on 2026-12-29. Three rough versions are built
+  in `scenes/concepts/forest/`: `forest_pines` (A, a cold pine forest by a stream,
+  on a pale morning), `forest_birches` (B, white birches with wide red crowns, in
+  autumn) and `forest_giants` (C, giant old trees with pools of sunlight). In each,
+  the entrance is on the left and it gets wilder to the right.
+- The branch builds on `m-0006-hub-concept-art`, for its `concept_kit.gd`,
+  `hub_concept.gd` and `PixelView.zoom_out`, so that must be merged first.
+- Next: the owner chooses one or a mix (P1). Then finish it, and delete the others.
+- Known problem in C: when the camera turns, a giant trunk can hide a whole fight
+  (P5). The game would have to fade such trunks.
+- Tried and rejected: green ground and a tan path in C, because it looked like the
+  hub. Black enemies in B, because they vanished on the dark ground.
