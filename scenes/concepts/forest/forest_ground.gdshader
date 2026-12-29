@@ -4,6 +4,7 @@ render_mode specular_disabled;
 // uneven patches of two flat colours each.
 
 #include "res://scenes/pixel_look/toon_light.gdshaderinc"
+#include "res://scenes/concepts/hub/noise.gdshaderinc"
 
 uniform vec3 tame : source_color = vec3(0.5);
 uniform vec3 tame_other : source_color = vec3(0.6);
@@ -18,20 +19,6 @@ varying vec3 world;
 
 void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-}
-
-float random(vec2 at) {
-	// Whole numbers only, or rounding would leave straight seams in the patches.
-	uvec2 cell = uvec2(ivec2(at) + 10000) * uvec2(1597334673u, 3812015801u);
-	return float((cell.x ^ cell.y) * 1597334673u) / 4294967295.0;
-}
-
-float noise(vec2 at) {
-	vec2 i = floor(at);
-	vec2 f = smoothstep(0.0, 1.0, fract(at));
-	return mix(
-		mix(random(i), random(i + vec2(1.0, 0.0)), f.x),
-		mix(random(i + vec2(0.0, 1.0)), random(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 
 void fragment() {

@@ -58,15 +58,18 @@ Project skills to read first: `create-game-assets`, `game-visuals`,
 
 ## State
 
-- Done: accepted by @Jurzo in chat on 2026-12-29. Three rough versions are built
-  in `scenes/concepts/forest/`: `forest_pines` (A, a cold pine forest by a stream,
-  on a pale morning), `forest_birches` (B, white birches with wide red crowns, in
-  autumn) and `forest_giants` (C, giant old trees with pools of sunlight). In each,
-  the entrance is on the left and it gets wilder to the right.
-- The branch builds on `m-0006-hub-concept-art`, for its `concept_kit.gd`,
-  `hub_concept.gd` and `PixelView.zoom_out`, so that must be merged first.
-- Next: the owner chooses one or a mix (P1). Then finish it, and delete the others.
-- Known problem in C: when the camera turns, a giant trunk can hide a whole fight
-  (P5). The game would have to fade such trunks.
-- Tried and rejected: green ground and a tan path in C, because it looked like the
-  hub. Black enemies in B, because they vanished on the dark ground.
+- Done: accepted by @Jurzo in chat on 2026-12-29. Three rough versions were shown:
+  A, cold pines by a stream; B, red birches in autumn; C, giant old trees. The owner
+  chose C on 2026-12-29: "C, the objects obstructing view of the player should fade
+  slightly" (P1). It is finished in `scenes/concepts/forest/`, with the colours,
+  shapes and light in `docs/features/portals/design.md` (P6). The other two were
+  removed; they are in commit 6c018e0.
+- The fade the owner asked for is `scenes/camera/see_through.gd`, tested in
+  `tests/test_see_through.gd`. The player can walk in the scene, to try it.
+- The branch builds on `m-0006-hub-concept-art`, which must be merged first.
+- Next: the owner looks at the pictures, points out what can be gathered, and walks
+  around in the scene (P2 to P5, P7).
+- Tried and rejected: green ground and a tan path, because it looked like the hub.
+  Small glints on what can be gathered and specks of light in the air, because the
+  outlines turned them black. Fading per pixel in the shared shader, because
+  see-through materials get no outlines. Blender wasn't needed.
