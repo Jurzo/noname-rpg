@@ -1,0 +1,211 @@
+[gd_scene format=3]
+
+[sub_resource type="Shader" id="floor_shader"]
+code = "shader_type spatial;
+
+// A one-metre checkerboard, so that speed and distance can be judged.
+varying vec3 world;
+
+void vertex() {
+	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+void fragment() {
+	float odd = mod(floor(world.x) + floor(world.z), 2.0);
+	ALBEDO = mix(vec3(0.30, 0.36, 0.31), vec3(0.35, 0.41, 0.35), odd);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="floor_material"]
+shader = SubResource("floor_shader")
+
+[sub_resource type="StandardMaterial3D" id="wall_material"]
+albedo_color = Color(0.5, 0.47, 0.44, 1)
+
+[sub_resource type="StandardMaterial3D" id="solid_material"]
+albedo_color = Color(0.68, 0.5, 0.36, 1)
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 1
+background_color = Color(0.1, 0.11, 0.14, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.7, 0.78, 0.9, 1)
+ambient_light_energy = 0.5
+
+[sub_resource type="BoxMesh" id="floor_mesh"]
+material = SubResource("floor_material")
+size = Vector3(21, 1, 21)
+
+[sub_resource type="BoxShape3D" id="floor_shape"]
+size = Vector3(21, 1, 21)
+
+[sub_resource type="BoxMesh" id="wallnorth_mesh"]
+material = SubResource("wall_material")
+size = Vector3(21, 1, 0.5)
+
+[sub_resource type="BoxShape3D" id="wallnorth_shape"]
+size = Vector3(21, 5, 0.5)
+
+[sub_resource type="BoxMesh" id="wallsouth_mesh"]
+material = SubResource("wall_material")
+size = Vector3(21, 1, 0.5)
+
+[sub_resource type="BoxShape3D" id="wallsouth_shape"]
+size = Vector3(21, 5, 0.5)
+
+[sub_resource type="BoxMesh" id="wallwest_mesh"]
+material = SubResource("wall_material")
+size = Vector3(0.5, 1, 20)
+
+[sub_resource type="BoxShape3D" id="wallwest_shape"]
+size = Vector3(0.5, 5, 20)
+
+[sub_resource type="BoxMesh" id="walleast_mesh"]
+material = SubResource("wall_material")
+size = Vector3(0.5, 1, 20)
+
+[sub_resource type="BoxShape3D" id="walleast_shape"]
+size = Vector3(0.5, 5, 20)
+
+[sub_resource type="BoxMesh" id="platform_mesh"]
+material = SubResource("solid_material")
+size = Vector3(4, 1, 3)
+
+[sub_resource type="BoxShape3D" id="platform_shape"]
+size = Vector3(4, 1, 3)
+
+[sub_resource type="PrismMesh" id="ramp_mesh"]
+material = SubResource("solid_material")
+left_to_right = 0.0
+size = Vector3(4, 1, 3)
+
+[sub_resource type="ConvexPolygonShape3D" id="ramp_shape"]
+points = PackedVector3Array(-2, 0.5, -1.5, -2, 0.5, 1.5, -2, -0.5, -1.5, -2, -0.5, 1.5, 2, -0.5, -1.5, 2, -0.5, 1.5)
+
+[sub_resource type="CylinderMesh" id="pillar_mesh"]
+material = SubResource("solid_material")
+top_radius = 0.75
+bottom_radius = 0.75
+height = 2.5
+
+[sub_resource type="CylinderShape3D" id="pillar_shape"]
+height = 2.5
+radius = 0.75
+
+[sub_resource type="BoxMesh" id="crate_mesh"]
+material = SubResource("solid_material")
+size = Vector3(2, 1.5, 2)
+
+[sub_resource type="BoxShape3D" id="crate_shape"]
+size = Vector3(2, 1.5, 2)
+
+[sub_resource type="BoxMesh" id="lowwall_mesh"]
+material = SubResource("solid_material")
+size = Vector3(4, 1, 1)
+
+[sub_resource type="BoxShape3D" id="lowwall_shape"]
+size = Vector3(4, 1, 1)
+
+[node name="TestRoom" type="Node3D"]
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.8191521, -0.4698463, 0.3289899, 0, 0.5735765, 0.8191521, -0.5735764, -0.6710101, 0.4698463, 0, 10, 0)
+shadow_enabled = true
+directional_shadow_max_distance = 60.0
+
+[node name="Floor" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -0.5, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("floor_mesh")
+
+[node name="Shape" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("floor_shape")
+
+[node name="WallNorth" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.5, -10.25)
+
+[node name="Mesh" type="MeshInstance3D" parent="WallNorth"]
+mesh = SubResource("wallnorth_mesh")
+
+[node name="Shape" type="CollisionShape3D" parent="WallNorth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+shape = SubResource("wallnorth_shape")
+
+[node name="WallSouth" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.5, 10.25)
+
+[node name="Mesh" type="MeshInstance3D" parent="WallSouth"]
+mesh = SubResource("wallsouth_mesh")
+
+[node name="Shape" type="CollisionShape3D" parent="WallSouth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+shape = SubResource("wallsouth_shape")
+
+[node name="WallWest" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -10.25, 0.5, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="WallWest"]
+mesh = SubResource("wallwest_mesh")
+
+[node name="Shape" type="CollisionShape3D" parent="WallWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+shape = SubResource("wallwest_shape")
+
+[node name="WallEast" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10.25, 0.5, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="WallEast"]
+mesh = SubResource("walleast_mesh")
+
+[node name="Shape" type="CollisionShape3D" parent="WallEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+shape = SubResource("walleast_shape")
+
+[node name="Platform" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5, 0.5, -4)
+
+[node name="Mesh" type="MeshInstance3D" parent="Platform"]
+mesh = SubResource("platform_mesh")
+
+[node name="Shape" type="CollisionShape3D" parent="Platform"]
+shape = SubResource("platform_shape")
+
+[node name="Ramp" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1, 0.5, -4)
+
+[node name="Mesh" type="MeshInstance3D" parent="Ramp"]
+mesh = SubResource("ramp_mesh")
+
+[node name="Shape" type="CollisionShape3D" parent="Ramp"]
+shape = SubResource("ramp_shape")
+
+[node name="Pillar" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5, 1.25, -4.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="Pillar"]
+mesh = SubResource("pillar_mesh")
+
+[node name="Shape" type="CollisionShape3D" parent="Pillar"]
+shape = SubResource("pillar_shape")
+
+[node name="Crate" type="StaticBody3D" parent="."]
+transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, 5, 0.75, 4.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="Crate"]
+mesh = SubResource("crate_mesh")
+
+[node name="Shape" type="CollisionShape3D" parent="Crate"]
+shape = SubResource("crate_shape")
+
+[node name="LowWall" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4, 0.5, 5)
+
+[node name="Mesh" type="MeshInstance3D" parent="LowWall"]
+mesh = SubResource("lowwall_mesh")
+
+[node name="Shape" type="CollisionShape3D" parent="LowWall"]
+shape = SubResource("lowwall_shape")
