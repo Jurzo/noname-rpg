@@ -70,22 +70,23 @@ proposal. `[ASSUMPTION]`
 | Portals open at once | 1, then 2 | portals | |
 | Worlds with a person to rescue | 20, or 100 with the modifier | % | |
 
-## Look: crystal cave
+## Look of the crystal cave
 
 The inside of a giant geode, violet and dark. On 2026-12-29 the owner chose it from
 three rough versions: "Cave A". The finished picture is waiting for the owner's
 approval (M-0008).
 
-See it: open `scenes/concepts/crystal-cave/cave.tscn` and press F6. Keys 1 to 4 go
-to the entrance, the chamber, the dark passage and the boss. Q and E turn the
-camera, W A S D moves it, and Z switches between near and far.
+See it: open `scenes/concepts/crystal-cave/cave.tscn` and press F6. The player walks
+as in the game. Keys 1 to 4 go to the entrance, the chamber, the dark passage and the
+boss, and Z switches between near and far.
 
 **Shapes**
 
 - Rock is cut into large flat facets, with wavy layers on the walls.
 - It is underground because the rock above is cut away: the walls end 2.8 m up in a
-  black top. A paler rim along the cut shows where the wall is when it hides the
-  floor. Pillars with the same black top once reached the ceiling.
+  black top, with a paler rim along the cut. A piece of rock, a pillar or a bunch of
+  crystals fades while it hides the player. Pillars with the same black top once
+  reached the ceiling.
 - Scenery crystals are long, six-sided and pointed, and burst out of the foot of a
   wall in bunches, up to 6.4 m long.
 - What can be gathered stands free on the floor. Crystal is pale ice blue in a ring
@@ -114,9 +115,64 @@ passage, pink in the boss's hall. A soft light follows the player.
 | Crystal to gather | `3fa8c8`, `8df0ff`, `ffffff` |
 | Iron: stone, metal, rust | `3a3d4a`, `f0f4ff`, `c8562e` |
 | Portal stone | `8d7fae` |
+| Enemies | `d23a46`, eyes `ffd24a`, as in the forest |
 
 The floor leans to purple rather than blue, so that the player's blue (`3d8cd9`)
 stands out. The boss's looks, and the layout, are placeholders for the picture.
+
+## Look of the forest
+
+The first world is a forest of giant old trees that shut out the sky, with pools of
+sunlight. On 2026-12-29 the owner chose it from three rough versions: "C, the
+objects obstructing view of the player should fade slightly". The others were cold
+pines by a stream and red birches. The finished picture is waiting for the owner's
+approval (M-0007).
+
+See it: open `scenes/concepts/forest/forest.tscn` and press F6. The player walks as
+in the game, and Z switches between near and far. The layout is only for the
+picture.
+
+1. Trunks are as wide as a house, stand on spread roots and go up out of the
+   picture. They are scenery and can't be gathered.
+2. What can be gathered is brighter than everything around it: small yellow trees,
+   near-white blocks of stone, and dark rocks with orange lumps and green rust.
+3. The entrance is warm: brown leaves on the ground, green ferns, red mushrooms, and
+   flowers only around the portal.
+4. Farther in it gets cold and dark: violet ground, grey-blue trunks, bigger violet
+   mushrooms, bare thorns and more shade.
+5. A path of moss leads from the portal to a place of interest. Here that is a
+   hollow, broken giant with pink eyes in the dark.
+6. Unlike the hub, it has no grass, fences, straight lines or anything built, apart
+   from the portal.
+7. Enemies are red, and nothing else in the wild part is. The player's blue is only
+   in the portal and, darker, in water.
+
+| Light | Value |
+|---|---|
+| Sun | `ffe6b0`, energy 1.1, 62° above the ground, from the front left |
+| Light in the shade | `9c98d8`, energy 0.72 |
+| Shade | round patches from unseen leaves 18 m up, more and larger farther in |
+| Danger on the ground | `ff5a9a`, reaches 4.4 m |
+
+Two colours mean a surface with patches of both.
+
+| Surface | Entrance | Farther in |
+|---|---|---|
+| Ground | `a5794f`, `966c48` | `4a4668`, `423f5f` |
+| Bark | `6e4a44`, `5c3d3a` | `4a4a5a`, `3e3f50` |
+| Ferns | `5cc08a` | `3f8a8a` |
+| Mushrooms, dots | `b8563f`, `f3dfb8` | `7a4fa8`, `c79af0` |
+| Moss path | `6fae62`, `62a05a` | the same |
+| Moss on trees | `5aa86a` | the same |
+| Water | | `1f4668`, `2f6a8a` |
+
+| To gather, or to fight | Colour |
+|---|---|
+| Trees | `d8e850`, `ecf47a`; trunk `e8c08a` |
+| Stone | `e6e4de` |
+| Copper | `ff8b3a` and rust `4fd0b0` on `5b5866` |
+| Enemies | `d23a46`, eyes `ffd24a` |
+
 ## Edge cases
 
 - Quitting inside a world: the player continues in the same place after loading.
@@ -139,3 +195,4 @@ stands out. The boss's looks, and the layout, are placeholders for the picture.
 
 - 2026-12-29: designed.
 - 2026-12-29: look of the crystal cave chosen from three rough versions (M-0008).
+- 2026-12-29: look of the forest chosen from three rough versions (M-0007).

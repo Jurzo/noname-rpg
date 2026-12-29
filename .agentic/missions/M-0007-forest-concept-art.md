@@ -1,6 +1,6 @@
 # M-0007: Concept art for the forest world
 
-Status: accepted
+Status: in progress
 Board: https://github.com/Jurzo/noname-rpg/issues/17
 
 ## Goal
@@ -58,6 +58,18 @@ Project skills to read first: `create-game-assets`, `game-visuals`,
 
 ## State
 
-- Done: accepted by @Jurzo in chat on 2026-12-29. Nothing is made yet.
-- Next: make the three rough versions.
-- Tried and rejected: nothing.
+- Done: accepted by @Jurzo in chat on 2026-12-29. Three rough versions were shown:
+  A, cold pines by a stream; B, red birches in autumn; C, giant old trees. The owner
+  chose C on 2026-12-29: "C, the objects obstructing view of the player should fade
+  slightly" (P1). It is finished in `scenes/concepts/forest/`, with the colours,
+  shapes and light in `docs/features/portals/design.md` (P6). The other two were
+  removed; they are in commit 6c018e0.
+- The fade the owner asked for is `scenes/camera/see_through.gd`, tested in
+  `tests/test_see_through.gd`. The player can walk in the scene, to try it.
+- The branch builds on `m-0006-hub-concept-art`, which must be merged first.
+- Next: the owner looks at the pictures, points out what can be gathered, and walks
+  around in the scene (P2 to P5, P7).
+- Tried and rejected: green ground and a tan path, because it looked like the hub.
+  Small glints on what can be gathered and specks of light in the air, because the
+  outlines turned them black. Fading per pixel in the shared shader, because
+  see-through materials get no outlines. Blender wasn't needed.

@@ -123,6 +123,7 @@ static func _add_facet(
 		pieces[piece].set_uv(Vector2(edges[i], 0))
 		pieces[piece].add_vertex(points[i])
 
+
 ## One long crystal with a point. `size` is its length.
 static func shard(
 	parent: Node3D, size: float, width: float, at: Vector3, turned: Vector3, look: Material
@@ -209,17 +210,20 @@ static func portal(parent: Node3D, at: Vector3, yaw: float, stone: Material) -> 
 	ConceptKit.lamp(made, Vector3(0, 2, 1.8), "5fd8ff", 1.0, 5.5)
 
 
-## An enemy: a pill with a dark visor, turned towards `yaw`.
-static func enemy(parent: Node3D, at: Vector3, yaw: float) -> void:
-	ConceptKit.person(parent, at, yaw, "c23a44", "291f2e")
-	solid(parent, 0.4, at)
+## An enemy as in the forest: a red pill with yellow eyes, turned towards `yaw`.
+static func enemy(parent: Node3D, at: Vector3, yaw: float, size: float = 1.0) -> Node3D:
+	var made: Node3D = ConceptKit.person(parent, at, yaw, "d23a46", "291f2e")
+	made.scale = Vector3.ONE * size
+	var eyes: ShaderMaterial = ConceptKit.glow("ffd24a")
+	for x: float in [-0.14, 0.14] as Array[float]:
+		ConceptKit.box(made, Vector3(0.15, 0.12, 0.06), Vector3(x, 1.19, 0.44), eyes)
+	solid(parent, 0.4 * size, at)
+	return made
 
 
 ## The boss: an enemy more than twice as tall, with crystals growing on its back.
 static func boss(parent: Node3D, at: Vector3, yaw: float, look: Material) -> void:
-	var made: Node3D = ConceptKit.person(parent, at, yaw, "c23a44", "291f2e")
-	made.scale = Vector3.ONE * 2.7
-	solid(parent, 1.0, at)
+	var made: Node3D = enemy(parent, at, yaw, 2.7)
 	for i: int in 5:
 		var side: float = (i - 2) * 0.16
 		shard(

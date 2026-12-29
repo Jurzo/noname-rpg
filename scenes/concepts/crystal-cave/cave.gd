@@ -69,6 +69,7 @@ func _physics_process(_delta: float) -> void:
 	if player.position.distance_to(_arrived_at) > 0.5:
 		focus.position = player.position
 
+
 func go_to(place: int) -> void:
 	var at: Vector4 = PLACES[place]
 	focus.position = Vector3(at.x, 0, at.y)
@@ -125,7 +126,7 @@ func _chamber() -> void:
 ## The darkest part: no crystal shines here, and an enemy waits.
 func _passage() -> void:
 	_pillar(Vector3(22.4, 0, 3.6))
-	CaveKit.enemy(self, Vector3(28.6, 0, 6.2), -85)
+	CaveKit.enemy(self, Vector3(28.6, 0, 6.2), -50)
 
 
 ## The boss's place: a round hall in hot pink, ringed by leaning crystals.
@@ -182,6 +183,7 @@ func _pillar(at: Vector3) -> void:
 	var middle: Vector3 = Vector3(0, 1.7, 0)
 	ConceptKit.put(made, CaveKit.prism(7, 1.1, 0.7, 1.7, 0.0), look, Vector3.ZERO, Vector3.ZERO, 0.0)
 	ConceptKit.put(made, CaveKit.prism(7, 0.7, 1.2, 1.7, 0.0), look, middle, Vector3.ZERO, 0.0)
+
 
 ## Small crystals along the foot of the walls, pink near the boss.
 func _edge_crystals() -> void:
