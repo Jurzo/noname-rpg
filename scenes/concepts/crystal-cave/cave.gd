@@ -1,7 +1,8 @@
 extends HubConcept
 ## Concept art of the crystal cave world (M-0008): the inside of a giant geode. The
 ## way leads from the portal through a crystal chamber and a dark passage to the
-## boss. Keys 1 to 4 go to those places.
+## boss. The player walks as in the game, keys 1 to 4 go to those places, and Z
+## switches between near, as in the game, and far.
 
 const WALL: float = 2.8
 ## Where the view and the player go: the entrance, the chamber, the dark passage and
@@ -22,6 +23,7 @@ var floor_plan: Array[Vector3] = [
 ]
 var noise: FastNoiseLite = FastNoiseLite.new()
 var random: RandomNumberGenerator = RandomNumberGenerator.new()
+var _arrived_at: Vector3 = Vector3.INF
 var violet: ShaderMaterial = CaveKit.gem("6a2fd0", "a456ff", "e3b0ff")
 var pink: ShaderMaterial = CaveKit.gem("b02fa8", "f062d8", "ffc9f2")
 var ice: ShaderMaterial = CaveKit.gem("3fa8c8", "8df0ff", "ffffff")
@@ -46,18 +48,32 @@ func build() -> void:
 	ConceptKit.lamp(player, Vector3(0, 2.6, 0), "fff0d8", 0.9, 5.0)
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	super(event)
-	if event is InputEventKey and event.is_pressed() and not event.is_echo():
-		var place: int = (event as InputEventKey).physical_keycode - KEY_1
-		if place >= 0 and place < PLACES.size():
-			go_to(place)
+func _ready() -> void:
+	super()
+	player.set_physics_process(true)
+	go_to(0)
 
+
+func _unhandled_input(event: InputEvent) -> void:
+	# `PlayerInput` turns the camera here.
+	if event is InputEventKey and event.is_pressed() and not event.is_echo():
+		var key: Key = (event as InputEventKey).physical_keycode
+		if key == KEY_Z:
+			view.zoom_out = 1 - view.zoom_out
+		elif key >= KEY_1 and key < KEY_1 + PLACES.size():
+			go_to(key - KEY_1)
+
+
+## The view follows the player, except right after `go_to`, which frames a place.
+func _physics_process(_delta: float) -> void:
+	if player.position.distance_to(_arrived_at) > 0.5:
+		focus.position = player.position
 
 func go_to(place: int) -> void:
 	var at: Vector4 = PLACES[place]
 	focus.position = Vector3(at.x, 0, at.y)
-	player.position = Vector3(at.z, 0, at.w)
+	player.position = Vector3(at.z, 0.1, at.w)
+	_arrived_at = player.position
 	focus.reset_physics_interpolation()
 	player.reset_physics_interpolation()
 	rig.snap_to_target()
@@ -136,7 +152,10 @@ func _lair() -> void:
 func _cluster(
 	size: float, at: Vector3, look: Material, count: int = 6, spread: float = 38.0
 ) -> void:
-	for part: Node in CaveKit.cluster(self, size, at, look, count, spread).get_children().slice(1):
+	var made: Node3D = CaveKit.cluster(self, size, at, look, count, spread)
+	made.add_to_group(SeeThrough.GROUP)
+	CaveKit.solid(self, size * 0.2, at)
+	for part: Node in made.get_children().slice(1):
 		if _is_buried(part as MeshInstance3D):
 			part.free()
 
@@ -157,11 +176,12 @@ func _pillar(at: Vector3) -> void:
 		"wall": Color("6a56a4"), "wall_other": Color("574692"), "ground": Color("120d20"),
 		"ground_other": Color("120d20")
 	})
-	ConceptKit.put(self, CaveKit.prism(7, 1.1, 0.7, 1.7, 0.0), look, at, Vector3.ZERO, 0.0)
-	ConceptKit.put(
-		self, CaveKit.prism(7, 0.7, 1.2, 1.7, 0.0), look, at + Vector3(0, 1.7, 0), Vector3.ZERO, 0.0
-	)
-
+	var made: Node3D = ConceptKit.group(self, at)
+	made.add_to_group(SeeThrough.GROUP)
+	CaveKit.solid(made, 0.9)
+	var middle: Vector3 = Vector3(0, 1.7, 0)
+	ConceptKit.put(made, CaveKit.prism(7, 1.1, 0.7, 1.7, 0.0), look, Vector3.ZERO, Vector3.ZERO, 0.0)
+	ConceptKit.put(made, CaveKit.prism(7, 0.7, 1.2, 1.7, 0.0), look, middle, Vector3.ZERO, 0.0)
 
 ## Small crystals along the foot of the walls, pink near the boss.
 func _edge_crystals() -> void:

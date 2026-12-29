@@ -4,6 +4,12 @@ class_name CaveKit
 
 const ROCK: Shader = preload("res://scenes/concepts/crystal-cave/rock.gdshader")
 const GEM: Shader = preload("res://scenes/concepts/crystal-cave/gem.gdshader")
+## Metres across a piece of rock that fades by itself.
+const PIECE: float = 2.7
+## Rock farther than this from the floor can't hide anything on it.
+const CAN_HIDE_TO: float = 3.8
+## Stands for the floor and the far rock, which never fade.
+const SOLID: Vector2i = Vector2i(9999, 9999)
 
 
 static func rock(values: Dictionary[String, Variant]) -> ShaderMaterial:
@@ -47,7 +53,8 @@ static func prism(
 
 ## Rock from a grid of points, moved aside by up to `rough` of a cell so that every
 ## triangle is a facet. `shape` gets x and z, and returns the height and the metres
-## from the edge of the floor, which the material reads as UV.x.
+## from the edge of the floor, which the material reads as UV.x. The rock near the
+## floor is cut into pieces, so that each can fade when it hides the player.
 static func terrain(
 	parent: Node3D, area: Rect2, cell: float, shape: Callable, rough: float, look: Material
 ) -> void:
@@ -64,18 +71,57 @@ static func terrain(
 			var made: Vector2 = shape.call(x, z)
 			points.append(Vector3(x, made.x, z))
 			edges.append(made.y)
-	var tool: SurfaceTool = SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	tool.set_smooth_group(-1)
+	var pieces: Dictionary[Vector2i, SurfaceTool] = {}
 	for row: int in rows:
 		for column: int in wide:
 			var at: int = row * (wide + 1) + column
 			var below: int = at + wide + 1
-			for i: int in [at, at + 1, below + 1, at, below + 1, below] as Array[int]:
-				tool.set_uv(Vector2(edges[i], 0))
-				tool.add_vertex(points[i])
-	tool.generate_normals()
-	ConceptKit.put(parent, tool.commit(), look, Vector3.ZERO, Vector3.ZERO, 0.0)
+			_add_facet(pieces, points, edges, PackedInt32Array([at, at + 1, below + 1]))
+			_add_facet(pieces, points, edges, PackedInt32Array([at, below + 1, below]))
+	for piece: Vector2i in pieces:
+		pieces[piece].generate_normals()
+		var made: Node3D = ConceptKit.group(parent, Vector3.ZERO)
+		var rock_mesh: ArrayMesh = pieces[piece].commit()
+		ConceptKit.put(made, rock_mesh, look, Vector3.ZERO, Vector3.ZERO, 0.0)
+		body(made, rock_mesh.create_trimesh_shape())
+		if piece != SOLID:
+			made.add_to_group(SeeThrough.GROUP)
+
+
+## Something the player can't walk through.
+static func body(parent: Node3D, shape: Shape3D, at: Vector3 = Vector3.ZERO) -> void:
+	var collision: CollisionShape3D = CollisionShape3D.new()
+	collision.shape = shape
+	collision.position = at
+	var made: StaticBody3D = StaticBody3D.new()
+	made.add_child(collision)
+	parent.add_child(made)
+
+
+## An upright cylinder around `at` that the player can't walk through.
+static func solid(parent: Node3D, radius: float, at: Vector3 = Vector3.ZERO) -> void:
+	var shape: CylinderShape3D = CylinderShape3D.new()
+	shape.radius = radius
+	shape.height = 3.0
+	body(parent, shape, at + Vector3(0, 1.5, 0))
+
+
+static func _add_facet(
+	pieces: Dictionary[Vector2i, SurfaceTool], points: PackedVector3Array,
+	edges: PackedFloat32Array, corners: PackedInt32Array
+) -> void:
+	var out: float = maxf(edges[corners[0]], maxf(edges[corners[1]], edges[corners[2]]))
+	var piece: Vector2i = SOLID
+	if out > 0.0 and out < CAN_HIDE_TO:
+		var place: Vector3 = (points[corners[0]] / PIECE).floor()
+		piece = Vector2i(int(place.x), int(place.z))
+	if not pieces.has(piece):
+		pieces[piece] = SurfaceTool.new()
+		pieces[piece].begin(Mesh.PRIMITIVE_TRIANGLES)
+		pieces[piece].set_smooth_group(-1)
+	for i: int in corners:
+		pieces[piece].set_uv(Vector2(edges[i], 0))
+		pieces[piece].add_vertex(points[i])
 
 ## One long crystal with a point. `size` is its length.
 static func shard(
@@ -110,6 +156,7 @@ static func cluster(
 ## Iron that can be gathered: a dark boulder with bright metal and rust on it.
 static func iron(parent: Node3D, at: Vector3, yaw: float) -> void:
 	var made: Node3D = ConceptKit.group(parent, at, yaw)
+	solid(made, 1.0)
 	var stone: ShaderMaterial = ConceptKit.plain("3a3d4a")
 	var metal: ShaderMaterial = ConceptKit.plain("f0f4ff")
 	var rust: ShaderMaterial = ConceptKit.plain("c8562e")
@@ -141,6 +188,7 @@ static func crystal(parent: Node3D, at: Vector3, look: Material, light: String) 
 			Vector3(0, i * 40, 0), 0.0
 		)
 	cluster(parent, 1.35, at, look, 5, 34.0)
+	solid(parent, 0.7, at)
 	ConceptKit.lamp(parent, at + Vector3(0, 1.5, 0.3), light, 0.8, 3.0)
 
 
@@ -148,6 +196,8 @@ static func crystal(parent: Node3D, at: Vector3, look: Material, light: String) 
 static func portal(parent: Node3D, at: Vector3, yaw: float, stone: Material) -> void:
 	var made: Node3D = ConceptKit.group(parent, at, yaw)
 	ConceptKit.tube(made, 2.8, 2.6, 0.24, Vector3.ZERO, stone, Vector3.ZERO, 10)
+	solid(made, 0.8, Vector3(-1.2, 0, 0))
+	solid(made, 0.8, Vector3(1.2, 0, 0))
 	var middle: Vector3 = Vector3(0, 2.15, 0)
 	for i: int in 13:
 		var angle: float = TAU * i / 13.0
@@ -162,12 +212,14 @@ static func portal(parent: Node3D, at: Vector3, yaw: float, stone: Material) -> 
 ## An enemy: a pill with a dark visor, turned towards `yaw`.
 static func enemy(parent: Node3D, at: Vector3, yaw: float) -> void:
 	ConceptKit.person(parent, at, yaw, "c23a44", "291f2e")
+	solid(parent, 0.4, at)
 
 
 ## The boss: an enemy more than twice as tall, with crystals growing on its back.
 static func boss(parent: Node3D, at: Vector3, yaw: float, look: Material) -> void:
 	var made: Node3D = ConceptKit.person(parent, at, yaw, "c23a44", "291f2e")
 	made.scale = Vector3.ONE * 2.7
+	solid(parent, 1.0, at)
 	for i: int in 5:
 		var side: float = (i - 2) * 0.16
 		shard(

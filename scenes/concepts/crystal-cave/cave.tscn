@@ -4,6 +4,8 @@
 [ext_resource type="PackedScene" path="res://scenes/camera/camera_rig.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/pixel_look/pixel_view.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="4"]
+[ext_resource type="Script" path="res://scenes/camera/see_through.gd" id="5"]
+[ext_resource type="Script" path="res://scenes/player/player_input.gd" id="6"]
 
 [node name="Cave" type="Node3D"]
 script = ExtResource("1")
@@ -18,5 +20,15 @@ transform = Transform3D(-0.8660254, 0, -0.5, 0, 1, 0, 0.5, 0, -0.8660254, 2.4, 0
 target = NodePath("../Focus")
 
 [node name="PixelView" parent="." node_paths=PackedStringArray("source") instance=ExtResource("3")]
-zoom_out = 1
 source = NodePath("../CameraRig/Camera")
+
+[node name="PlayerInput" type="Node" parent="." node_paths=PackedStringArray("player", "camera_rig")]
+process_physics_priority = -1
+script = ExtResource("6")
+player = NodePath("../Player")
+camera_rig = NodePath("../CameraRig")
+
+[node name="SeeThrough" type="Node" parent="." node_paths=PackedStringArray("target", "camera")]
+script = ExtResource("5")
+target = NodePath("../Player")
+camera = NodePath("../CameraRig/Camera")
