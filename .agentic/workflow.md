@@ -32,9 +32,10 @@ small fixes with an obvious result go straight to a pull request.
    result and evidence for every acceptance item in it. Put `Closes #N` in it,
    with the number of the board item. If the change can be seen or felt, add
    screenshots and a recording, and say what the owner should play and try.
-5. **Review.** An agent that didn't write the change reviews it, as described in
-   [review.md](review.md). Ask the owner to merge only when its result is
-   `ready for the owner`, and link the result.
+5. **Review.** Unless it holds only documents, an agent that didn't write the
+   change reviews it, as described in [review.md](review.md). Ask the owner to
+   merge when the result is `ready for the owner`, and link it. If the two
+   agents still disagree after two rounds, the owner decides.
 6. **Merge.** The owner approves each merge, in chat or on GitHub. GitHub blocks
    direct pushes to `main`, and merges whose check fails or that are behind
    `main`.
