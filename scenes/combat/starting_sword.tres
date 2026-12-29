@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scenes/combat/attack_data.gd" id="1"]
+[ext_resource type="Script" path="res://scenes/combat/weapon_data.gd" id="2"]
+
+[sub_resource type="Resource" id="light"]
+script = ExtResource("1")
+damage = 10
+stamina = 0.0
+wind_up = 0.1
+hit = 0.1
+recovery = 0.2
+reach = 1.8
+arc = 120.0
+move_share = 0.5
+freeze = 0.05
+
+[sub_resource type="Resource" id="heavy"]
+script = ExtResource("1")
+damage = 25
+stamina = 30.0
+wind_up = 0.4
+hit = 0.15
+recovery = 0.35
+reach = 2.2
+arc = 160.0
+move_share = 0.25
+freeze = 0.1
+
+[resource]
+script = ExtResource("2")
+light = SubResource("light")
+heavy = SubResource("heavy")

@@ -1,0 +1,134 @@
+class_name PlayerActions
+extends RefCounted
+## What a character is busy with: an attack, a dodge or nothing. Holds the rules
+## and timing, and knows nothing about the scene.
+
+signal dodge_started
+
+enum Phase { FREE, WIND_UP, HIT, RECOVERY, DODGE }
+
+const DODGE_STAMINA: float = 25.0
+## Seconds.
+const DODGE_LENGTH: float = 0.4
+## The first part of a dodge, during which attacks pass through.
+const DODGE_UNTOUCHABLE: float = 0.25
+## A press this many seconds too early still counts.
+const EARLY_PRESS: float = 0.15
+## Ticks can add up to a hair less than the times they should reach.
+const ROUNDING: float = 0.0001
+
+var stamina: Stamina = Stamina.new()
+var phase: Phase = Phase.FREE
+## The attack under way, or the last one.
+var attack: AttackData = null
+## What the current attack has hit already.
+var struck: Array[Hurtbox] = []
+
+## Seconds since the attack or dodge began, without freezes.
+var _elapsed: float = 0.0
+var _freeze_left: float = 0.0
+## Seconds that a press still waits for its turn.
+var _dodge_wait: float = 0.0
+var _attack_wait: float = 0.0
+var _next_attack: AttackData = null
+
+
+func press_attack(wanted: AttackData) -> void:
+	_next_attack = wanted
+	_attack_wait = EARLY_PRESS
+
+
+## During an attack, the dodge waits for the end of the hit, however long.
+func press_dodge() -> void:
+	_dodge_wait = INF if phase == Phase.WIND_UP or phase == Phase.HIT else EARLY_PRESS
+
+
+func tick(delta: float) -> void:
+	if not _is_tiring():
+		stamina.refill(delta)
+	_advance(delta)
+	if _dodge_wait > 0.0 and (phase == Phase.FREE or phase == Phase.RECOVERY):
+		_start_dodge()
+	if _attack_wait > 0.0 and phase == Phase.FREE:
+		_start_attack()
+	_dodge_wait = maxf(0.0, _dodge_wait - delta)
+	_attack_wait = maxf(0.0, _attack_wait - delta)
+
+
+## Notes a target that the current attack landed on. The first one stops the
+## attacker for a moment.
+func land_on(target: Hurtbox) -> void:
+	if struck.is_empty():
+		_freeze_left = attack.freeze
+	struck.append(target)
+
+
+func is_untouchable() -> bool:
+	return phase == Phase.DODGE and _elapsed < DODGE_UNTOUCHABLE - ROUNDING
+
+
+## Share of the walking speed that the character has while it isn't dodging.
+func move_share() -> float:
+	if phase == Phase.FREE:
+		return 1.0
+	return 0.0 if _freeze_left > 0.0 else attack.move_share
+
+
+## How far the current phase has come, from 0 to 1.
+func progress() -> float:
+	match phase:
+		Phase.WIND_UP:
+			return _elapsed / attack.wind_up
+		Phase.HIT:
+			return (_elapsed - attack.wind_up) / attack.hit
+		Phase.RECOVERY:
+			return (_elapsed - attack.wind_up - attack.hit) / attack.recovery
+		Phase.DODGE:
+			return _elapsed / DODGE_LENGTH
+	return 0.0
+
+
+## How much of its arc the weapon has come through by the end of this tick, from
+## 0 to 1, while the attack can hit.
+func swept(delta: float) -> float:
+	return minf(1.0, (_elapsed + delta + ROUNDING - attack.wind_up) / attack.hit)
+
+
+## Stamina doesn't refill during what it was spent on.
+func _is_tiring() -> bool:
+	return phase == Phase.DODGE or phase != Phase.FREE and attack.stamina > 0.0
+
+
+func _advance(delta: float) -> void:
+	if phase == Phase.FREE:
+		return
+	var frozen: float = minf(_freeze_left, delta)
+	_freeze_left -= frozen
+	_elapsed += delta - frozen
+	var now: float = _elapsed + ROUNDING
+	if phase == Phase.DODGE:
+		if now >= DODGE_LENGTH:
+			phase = Phase.FREE
+	elif now >= attack.wind_up + attack.hit + attack.recovery:
+		phase = Phase.FREE
+	elif now >= attack.wind_up + attack.hit:
+		phase = Phase.RECOVERY
+	elif now >= attack.wind_up:
+		phase = Phase.HIT
+
+
+func _start_dodge() -> void:
+	_dodge_wait = 0.0
+	if stamina.spend(DODGE_STAMINA):
+		phase = Phase.DODGE
+		_elapsed = 0.0
+		dodge_started.emit()
+
+
+func _start_attack() -> void:
+	_attack_wait = 0.0
+	if stamina.spend(_next_attack.stamina):
+		attack = _next_attack
+		phase = Phase.WIND_UP
+		_elapsed = 0.0
+		struck.clear()
