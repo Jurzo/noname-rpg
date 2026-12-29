@@ -1,6 +1,6 @@
 # M-0005: The first enemy fights back
 
-Status: draft
+Status: accepted
 Board: https://github.com/Jurzo/noname-rpg/issues/8
 
 ## Goal
@@ -41,6 +41,6 @@ the tests.
 
 ## State
 
-- Done: nothing yet.
-- Next: the owner accepts the mission.
+- Done: accepted by @Jurzo in chat on 2026-12-29. Nothing is built yet.
+- Next: build it once M-0003 and M-0004 are merged.
 - Tried and rejected: nothing.

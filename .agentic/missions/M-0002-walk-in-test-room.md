@@ -1,6 +1,6 @@
 # M-0002: Walk around a test room
 
-Status: draft
+Status: accepted
 Board: https://github.com/Jurzo/noname-rpg/issues/5
 
 ## Goal
@@ -45,6 +45,6 @@ the tests.
 
 ## State
 
-- Done: nothing yet.
-- Next: the owner accepts the mission.
+- Done: accepted by @Jurzo in chat on 2026-12-29. Nothing is built yet.
+- Next: build it on a branch named `m-0002-walk-in-test-room`.
 - Tried and rejected: nothing.

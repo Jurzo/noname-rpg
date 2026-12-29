@@ -1,6 +1,6 @@
 # M-0003: Pixelated cel-shaded look
 
-Status: draft
+Status: accepted
 Board: https://github.com/Jurzo/noname-rpg/issues/6
 
 ## Goal
@@ -43,6 +43,6 @@ the tests.
 
 ## State
 
-- Done: nothing yet.
-- Next: the owner accepts the mission.
+- Done: accepted by @Jurzo in chat on 2026-12-29. Nothing is built yet.
+- Next: build it once M-0002 is merged.
 - Tried and rejected: nothing.
