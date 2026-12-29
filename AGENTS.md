@@ -17,6 +17,7 @@ any: genre, camera, controls, story and art direction come from the owner.
 | Scenes and the scripts attached to them | `scenes/` |
 | Tests | `tests/test_*.gd` |
 | Project tooling | `tools/` |
+| Game design: overview and one note per feature | `docs/GDD.md`, `docs/features/` |
 | Missions and decisions, the source of truth | `.agentic/` |
 | The owner's view of the missions | [Board](https://github.com/users/Jurzo/projects/2) |
 

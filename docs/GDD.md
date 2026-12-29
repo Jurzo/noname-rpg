@@ -1,0 +1,148 @@
+# noname-rpg: Game Design Document
+
+**Version:** 0.1 · **Updated:** 2026-12-29 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
+
+How to read this: anything marked `[ASSUMPTION]` is a proposal the owner hasn't
+confirmed, and so is every value in a Numbers table. A decision id (`D-NNNN`)
+points to the owner's answer; while that decision is open, the text follows its
+recommended option. The rest comes from the owner's brief of 2026-12-29. Don't
+build on an unconfirmed point without asking.
+
+## Summary
+
+A 3D action RPG. A portal appears in the player's home, the hub, and leads to
+another world. The player goes through to fight, gather and find people to
+rescue, brings the haul home to craft gear and improve the hub, and learns to
+make portals of their own. What goes into a portal decides what world is on the
+other side. Fighting and crafting skills grow through use and through unlocks.
+
+| | |
+|---|---|
+| Genre and camera | 3D action RPG, high angled camera that turns in steps (D-0001) |
+| Players | Single-player (D-0004) |
+| Audience | Players who like action combat and steady crafting progress `[ASSUMPTION]` |
+| Platforms and input | Windows PC; keyboard and mouse, and controller `[ASSUMPTION]` |
+| Session | One trip to a world takes 15 to 30 minutes `[ASSUMPTION]` |
+| Engine | Godot, GDScript; version in `.godot-version` |
+
+## Pillars
+
+All four are proposals drawn from the brief. `[ASSUMPTION]`
+
+1. **You make the world you visit.** Portal ingredients have effects the player
+   can predict. Rules out worlds that are only a random roll.
+2. **You become what you do.** Using a discipline improves it. Rules out
+   classes and a general character level.
+3. **Everything comes home.** Every trip gives the hub something: materials, a
+   person or knowledge. Rules out rewards that are only money or score.
+4. **Readable before pretty.** Shapes and colours show what is dangerous and
+   what is useful, even at low resolution. Rules out effects that hide attacks.
+
+## Core loop
+
+```
+make a portal → explore, fight, gather, rescue → return → process and craft
+     ↑                                                          ↓
+     └──── better portals ← better hub, gear and skills ←───────┘
+```
+
+- **Seconds:** read an enemy, attack, dodge, use a skill ([combat](features/combat/design.md)); strike a tree or ore vein.
+- **Minutes:** choose where to go in the world, and whether to push on or carry the haul home ([portals](features/portals/design.md)).
+- **Between trips:** craft, improve a station, choose skills ([skill paths](features/skill-paths/design.md)), and plan the next portal.
+
+### Progression ladder
+
+Each step needs something from the one before, so there is always a next goal.
+Material names and the number of steps are placeholders. `[ASSUMPTION]`
+
+| Step | World danger | New material | It makes possible |
+|---|---|---|---|
+| 1 | 1, the first portal | Wood, stone, copper | Smelter, forge, copper gear, the first portal made by hand |
+| 2 | 2 | Iron, crystal | Iron gear, enchanting table, portal modifiers |
+| 3 | 3 | Silver, essence | Silver gear, stronger enchantments, a second open portal |
+
+## Feature index
+
+| Feature | Status | Scope | Summary | Docs |
+|---|---|---|---|---|
+| Combat | designed | first version | Melee, ranged and magic against enemies that show their attacks | [design](features/combat/design.md) |
+| Skill paths | designed | first version | Six disciplines that grow through use and unlocks | [design](features/skill-paths/design.md) |
+| Portals and worlds | designed | first version | Ingredients decide the generated world | [design](features/portals/design.md) |
+| Camera and controls | idea | first version | Angled camera, aiming with mouse or stick | — |
+| Pixelated cel-shaded look | idea | first version | Low-resolution picture, stepped light, outlines | — |
+| Gathering | idea | first version | Trees, ore and plants; tools decide what can be gathered | — |
+| Inventory and storage | idea | first version | Limited bag, larger storage in the hub | — |
+| Smithing | idea | first version | Process ore, then make weapons, armour and tools | — |
+| Enchanting | idea | first version | Add magical effects to items that already exist | — |
+| Hub stations | idea | first version | Processing and crafting stations with upgrades | — |
+| Save and load | idea | first version | Hub, character and open worlds survive quitting | — |
+| Rescued NPCs | idea | first version | Found in worlds, live in the hub, improve it | — |
+| Bosses | idea | later | One strong enemy that guards an unlock | — |
+| Food and potions | idea | later | Temporary benefits | — |
+
+## Milestones
+
+Each ends in something the owner can play. The order is a proposal: the riskiest
+questions come first. `[ASSUMPTION]`
+
+1. **M1, fight in a test room:** camera, look, pill-shaped player, melee, one
+   enemy. Done when the owner has played it and says the look and the feel are
+   worth building on.
+2. **M2, one full loop:** a small hub, the first portal, one generated world,
+   gathering, a smelter and a forge, saving. Done when a player can bring copper
+   home, make a sword and go back with it, also after a restart.
+3. **M3, make your own portals:** ingredients, three biomes, ranged and magic,
+   skill paths, enchanting. Done when two different portals give two clearly
+   different worlds.
+4. **M4, a living hub:** station upgrades, rescued NPCs, homes. Done when a
+   rescued NPC changes what the hub can do.
+
+## Direction
+
+- **Setting:** fantasy, with no story decided. Why the portal appears is open.
+- **Characters:** the player, NPCs and enemies are plain pill shapes at first.
+  Colour, size and held items tell them apart. `[ASSUMPTION]` Facing must be
+  visible, for example with a simple visor. `[ASSUMPTION]`
+- **Objects:** buildings, stations, trees and rocks are solid meshes and can be
+  more detailed from the start.
+- **Look:** pixelated and cel-shaded. Starting point: a 640×360 picture scaled
+  up in whole steps, 3 steps of light, 1-pixel outlines. `[ASSUMPTION]`
+- **Sound:** undecided.
+
+## Decisions
+
+The files in [.agentic/decisions](../.agentic/decisions) hold the options and the
+owner's answers.
+
+- [D-0001](../.agentic/decisions/D-0001-camera.md): high angled camera, turning in steps.
+- [D-0002](../.agentic/decisions/D-0002-skill-unlocks.md): each skill opens in one way, by use or by a find.
+- [D-0003](../.agentic/decisions/D-0003-world-lifetime.md): how long does a world last? Open.
+- [D-0004](../.agentic/decisions/D-0004-players.md): single-player or co-op? Open.
+
+## Open questions
+
+The draft works without answers to these, but each needs one before its feature
+is built.
+
+- **Goal of the game:** is there an ending? Assumed: no ending in the first
+  version; mastering portals is the goal.
+- **Survival:** the brief's survival disciplines are gathering, smithing and
+  enchanting. Assumed: no hunger, thirst or temperature.
+- **Hub layout:** assumed: stations and homes go on fixed plots, not placed
+  freely.
+- **Hub safety:** assumed: the hub is never attacked.
+- **NPC roles:** assumed: each has one profession that improves one station or
+  teaches a skill. No friendships or daily routines.
+
+Risks, and how to find out:
+
+- **Do the low resolution and a moving camera look good together?** M1 tests it
+  before other art is made.
+- **Do generated worlds feel different, or only look different?** M3 compares
+  worlds from different portals in play.
+- **Is six disciplines too many?** Each must change what the player does, not
+  only a number. Check after M3 before adding skills.
+
+## Change log
+
+**0.1 (2026-12-29):** first draft from the owner's brief.
