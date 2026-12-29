@@ -1,6 +1,6 @@
 # D-0004: Single-player or co-op?
 
-Status: open
+Status: answered
 Mission: none
 
 ## Options
@@ -16,4 +16,5 @@ already broad.
 
 ## Answer
 
-None yet. Asked in chat on 2026-12-29.
+@Jurzo, in chat on 2026-12-29: B, single-player now, built so that co-op can be
+added later.

@@ -1,6 +1,6 @@
 # D-0003: How long does a world last once its portal is made?
 
-Status: open
+Status: answered
 Mission: none
 
 ## Options
@@ -16,4 +16,6 @@ it limits what a save must hold.
 
 ## Answer
 
-None yet. Asked in chat on 2026-12-29.
+@Jurzo, in chat on 2026-12-29: A as the default. "Portals should by default stay
+open until closed by the player but let's leave open a possibility for special
+cases."

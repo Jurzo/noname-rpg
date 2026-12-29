@@ -4,9 +4,8 @@
 
 How to read this: anything marked `[ASSUMPTION]` is a proposal the owner hasn't
 confirmed, and so is every value in a Numbers table. A decision id (`D-NNNN`)
-points to the owner's answer; while that decision is open, the text follows its
-recommended option. The rest comes from the owner's brief of 2026-12-29. Don't
-build on an unconfirmed point without asking.
+points to the owner's answer. The rest comes from the owner's brief of
+2026-12-29. Don't build on an unconfirmed point without asking.
 
 ## Summary
 
@@ -19,7 +18,7 @@ other side. Fighting and crafting skills grow through use and through unlocks.
 | | |
 |---|---|
 | Genre and camera | 3D action RPG, high angled camera that turns in steps (D-0001) |
-| Players | Single-player (D-0004) |
+| Players | Single-player now, built so that co-op can be added later (D-0004) |
 | Audience | Players who like action combat and steady crafting progress `[ASSUMPTION]` |
 | Platforms and input | Windows PC; keyboard and mouse, and controller `[ASSUMPTION]` |
 | Session | One trip to a world takes 15 to 30 minutes `[ASSUMPTION]` |
@@ -109,6 +108,20 @@ questions come first. `[ASSUMPTION]`
   up in whole steps, 3 steps of light, 1-pixel outlines. `[ASSUMPTION]`
 - **Sound:** undecided.
 
+### Room for co-op
+
+Co-op isn't in the first version, but features must not make it impossible
+(D-0004). What that means in practice is a proposal: `[ASSUMPTION]`
+
+- Rules never assume there is only one player. An enemy picks a target from a
+  list of players, even while that list holds one.
+- What belongs to a character (skills, gear, bag) is stored apart from what
+  belongs to the hub and its worlds.
+- Game rules change the state in one place. Input asks for an action, and the
+  screen only shows the result.
+- A world can be rebuilt from its ingredients and seed, plus a list of changes.
+- No networking code, and no co-op testing, until co-op is planned.
+
 ## Decisions
 
 The files in [.agentic/decisions](../.agentic/decisions) hold the options and the
@@ -116,8 +129,8 @@ owner's answers.
 
 - [D-0001](../.agentic/decisions/D-0001-camera.md): high angled camera, turning in steps.
 - [D-0002](../.agentic/decisions/D-0002-skill-unlocks.md): each skill opens in one way, by use or by a find.
-- [D-0003](../.agentic/decisions/D-0003-world-lifetime.md): how long does a world last? Open.
-- [D-0004](../.agentic/decisions/D-0004-players.md): single-player or co-op? Open.
+- [D-0003](../.agentic/decisions/D-0003-world-lifetime.md): portals stay open until the player closes them, with room for special cases.
+- [D-0004](../.agentic/decisions/D-0004-players.md): single-player now, co-op later.
 
 ## Open questions
 
@@ -126,6 +139,8 @@ is built.
 
 - **Goal of the game:** is there an ending? Assumed: no ending in the first
   version; mastering portals is the goal.
+- **Co-op:** how many players, and whose hub is it? Not needed until co-op is
+  planned.
 - **Survival:** the brief's survival disciplines are gathering, smithing and
   enchanting. Assumed: no hunger, thirst or temperature.
 - **Hub layout:** assumed: stations and homes go on fixed plots, not placed

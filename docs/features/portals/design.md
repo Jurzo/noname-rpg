@@ -8,9 +8,10 @@ rescue. Serves "You make the world you visit".
 
 From the brief: a first portal appears in the hub, the player then learns to
 manage portals, and how a portal is made decides the world that is generated.
-Worlds hold resources, enemies and possibly NPCs to rescue. The rest is a
-proposal, and rules 6 to 8 depend on
-[D-0003](../../../.agentic/decisions/D-0003-world-lifetime.md). `[ASSUMPTION]`
+Worlds hold resources, enemies and possibly NPCs to rescue. Portals stay open
+until the player closes them, with room for special cases, as decided in
+[D-0003](../../../.agentic/decisions/D-0003-world-lifetime.md). The rest is a
+proposal. `[ASSUMPTION]`
 
 ## Rules
 
@@ -37,7 +38,9 @@ proposal, and rules 6 to 8 depend on
 
 **While it is open**
 
-6. The player can come and go freely. Gathered resources and defeated enemies
+6. A portal stays open until the player closes it. This is the default, not a
+   fixed rule: how a portal closes is a property of that portal, so a special one
+   can behave differently. The player can come and go freely. Gathered resources and defeated enemies
    stay gone.
 7. Closing the portal, or replacing it, removes the world for good. The game says
    what would be lost and asks first.
@@ -78,6 +81,9 @@ proposal, and rules 6 to 8 depend on
 
 ## Open questions
 
+- Which special portals should there be? None are planned yet. Ideas: an unstable
+  portal that closes after a set time, or a boss world that closes when the boss
+  falls. The player should know before stepping in.
 - Is the world one open area, or areas joined by paths? Assumed: one open area.
 - Does the player bring a rescued person home by escorting them, or do they go
   through the portal by themselves? Assumed: by themselves, once the enemies
