@@ -35,7 +35,7 @@ Attacks are on the triggers so that the right thumb can keep aiming.
 | Walking speed | 5 | m/s | `player.gd` |
 | Speeding up and stopping | 50 | m/s² | `player.gd` |
 | Camera angle | 45 | degrees above the floor | `camera_rig.tscn` |
-| Camera view, orthographic | 13 | m from top to bottom of the screen | `camera_rig.tscn` |
+| Camera view, orthographic | 13 | m from top to bottom of the screen; differs in some [window sizes](../pixelated-look/design.md) | `pixel_grid.gd` |
 | One turn | 45 | degrees | `camera_rig.gd` |
 | Follow rate | 10 | per second; trails a walking character by 0.5 m | `camera_rig.gd` |
 | Turn rate | 12 | per second; most of a turn takes 0.2 s | `camera_rig.gd` |
