@@ -1,6 +1,6 @@
 # M-0006: Concept art for the player hub
 
-Status: accepted
+Status: in progress
 Board: https://github.com/Jurzo/noname-rpg/issues/16
 
 ## Goal
@@ -62,6 +62,10 @@ Project skills to read first: `create-game-assets`, `game-visuals`,
 
 ## State
 
-- Done: accepted by @Jurzo in chat on 2026-12-29. Nothing is made yet.
-- Next: make the three rough versions.
-- Tried and rejected: nothing.
+- Done: accepted by @Jurzo in chat on 2026-12-29. Three rough versions are built
+  in `scenes/concepts/hub/`: `hub_timber` (A, a timber homestead in a meadow, late
+  afternoon), `hub_ruins` (B, a camp in stone ruins, at night) and `hub_domes` (C,
+  white domed houses on a rock in the sea, at noon). They use only Godot's own
+  shapes, from `concept_kit.gd`. `PixelView.zoom_out` pulls the camera back.
+- Next: the owner chooses one or a mix (P1). Then finish it, and delete the others.
+- Tried and rejected: an orange portal in C, because it looked like a pizza.

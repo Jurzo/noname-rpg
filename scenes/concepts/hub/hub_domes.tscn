@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/concepts/hub/hub_domes.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/camera/camera_rig.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/pixel_look/pixel_view.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="4"]
+
+[node name="HubDomes" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Focus" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.5)
+
+[node name="Player" parent="." instance=ExtResource("4")]
+transform = Transform3D(-0.8660254, 0, -0.5, 0, 1, 0, 0.5, 0, -0.8660254, 3.1, 0, -1.2)
+
+[node name="CameraRig" parent="." node_paths=PackedStringArray("target") instance=ExtResource("2")]
+target = NodePath("../Focus")
+
+[node name="PixelView" parent="." node_paths=PackedStringArray("source") instance=ExtResource("3")]
+zoom_out = 1
+source = NodePath("../CameraRig/Camera")
