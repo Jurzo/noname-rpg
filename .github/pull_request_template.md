@@ -23,3 +23,4 @@ What could break, and which decisions (`D-NNNN`) this rests on.
 
 - [ ] `python tools/check.py` passes
 - [ ] The mission's status and State section are up to date, and the board is synced
+- [ ] Agent review, if the change needs one (link to its latest result):
