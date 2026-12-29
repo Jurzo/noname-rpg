@@ -22,6 +22,11 @@ with controller ok."
 | Move | W A S D | Left stick |
 | Aim | Mouse | Right stick |
 | Turn the camera | Q, E | Shoulder buttons |
+| Light attack | Left mouse button | Right trigger |
+| Heavy attack | Right mouse button | Left trigger |
+| Dodge | Space | A |
+
+Attacks are on the triggers so that the right thumb can keep aiming.
 
 ## Numbers
 
@@ -44,3 +49,4 @@ with controller ok."
 ## History
 
 - 2026-12-29: built and accepted (M-0002).
+- 2026-12-29: attack and dodge buttons added (M-0004).

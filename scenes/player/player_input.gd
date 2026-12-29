@@ -35,6 +35,13 @@ func _physics_process(_delta: float) -> void:
 	)
 	player.move_direction = PlayerMotion.camera_relative(move, camera_rig.yaw)
 	player.face(_stick_aim() if using_controller else _mouse_aim())
+	# Not as events, because a trigger sends many of them during one press.
+	if Input.is_action_just_pressed(&"attack_light"):
+		player.attack_light()
+	if Input.is_action_just_pressed(&"attack_heavy"):
+		player.attack_heavy()
+	if Input.is_action_just_pressed(&"dodge"):
+		player.dodge()
 
 
 func _stick_aim() -> Vector3:

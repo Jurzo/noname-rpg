@@ -1,0 +1,20 @@
+class_name AttackData
+extends Resource
+## The numbers of one kind of attack. Kept in the data file of its weapon.
+
+@export var damage: int = 10
+@export var stamina: float = 0.0
+## Seconds from the press until the attack can hit.
+@export var wind_up: float = 0.1
+## Seconds during which it can hit.
+@export var hit: float = 0.1
+## Seconds after the hit until the next attack can start.
+@export var recovery: float = 0.2
+## Metres from the middle of the attacker to the nearest side of the target.
+@export var reach: float = 1.8
+## Degrees, centred on where the attacker faces.
+@export var arc: float = 120.0
+## Share of the walking speed that is left during the attack.
+@export var move_share: float = 0.5
+## Seconds that the attacker stands still when it lands, to give it weight.
+@export var freeze: float = 0.05
