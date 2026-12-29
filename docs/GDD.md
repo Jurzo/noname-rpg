@@ -1,11 +1,11 @@
 # noname-rpg: Game Design Document
 
-**Version:** 0.1 · **Updated:** 2026-12-29 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
+**Version:** 0.2 · **Updated:** 2026-12-29 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
 
 How to read this: anything marked `[ASSUMPTION]` is a proposal the owner hasn't
 confirmed, and so is every value in a Numbers table. A decision id (`D-NNNN`)
-points to the owner's answer. The rest comes from the owner's brief of
-2026-12-29. Don't build on an unconfirmed point without asking.
+points to the owner's answer. The rest comes from the owner's brief and
+messages of 2026-12-29. Don't build on an unconfirmed point without asking.
 
 ## Summary
 
@@ -65,6 +65,7 @@ Material names and the number of steps are placeholders. `[ASSUMPTION]`
 | Feature | Status | Scope | Summary | Docs |
 |---|---|---|---|---|
 | Combat | designed | first version | Melee, ranged and magic against enemies that show their attacks | [design](features/combat/design.md) |
+| Enemies and bosses | designed | first version | Few base enemies varied by modifiers; one boss per portal | [design](features/enemies/design.md) |
 | Skill paths | designed | first version | Six disciplines that grow through use and unlocks | [design](features/skill-paths/design.md) |
 | Portals and worlds | designed | first version | Ingredients decide the generated world | [design](features/portals/design.md) |
 | Camera and controls | idea | first version | Angled camera, aiming with mouse or stick | — |
@@ -76,7 +77,6 @@ Material names and the number of steps are placeholders. `[ASSUMPTION]`
 | Hub stations | idea | first version | Processing and crafting stations with upgrades | — |
 | Save and load | idea | first version | Hub, character and open worlds survive quitting | — |
 | Rescued NPCs | idea | first version | Found in worlds, live in the hub, improve it | — |
-| Bosses | idea | later | One strong enemy that guards an unlock | — |
 | Food and potions | idea | later | Temporary benefits | — |
 
 ## Milestones
@@ -91,8 +91,9 @@ questions come first. `[ASSUMPTION]`
    gathering, a smelter and a forge, saving. Done when a player can bring copper
    home, make a sword and go back with it, also after a restart.
 3. **M3, make your own portals:** ingredients, three biomes, ranged and magic,
-   skill paths, enchanting. Done when two different portals give two clearly
-   different worlds.
+   skill paths, enchanting, enemy modifiers and the first boss. Done when two
+   different portals give two clearly different worlds, and beating the boss
+   rewards switching weapons.
 4. **M4, a living hub:** station upgrades, rescued NPCs, homes. Done when a
    rescued NPC changes what the hub can do.
 
@@ -159,5 +160,7 @@ Risks, and how to find out:
   only a number. Check after M3 before adding skills.
 
 ## Change log
+
+**0.2 (2026-12-29):** bosses and enemy modifiers designed ([enemies](features/enemies/design.md)).
 
 **0.1 (2026-12-29):** first draft from the owner's brief.

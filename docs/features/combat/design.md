@@ -27,8 +27,7 @@ number below is a first proposal. `[ASSUMPTION]`
 8. Damage taken is `damage × 100 / (100 + armour)`, rounded once at the end.
 9. At zero health the player wakes in the hub. [Portals](../portals/design.md)
    says what is lost.
-10. Enemies start with three roles: a rusher that closes in, a shooter that keeps
-    its distance, and a brute with slow, heavy attacks.
+10. [Enemies and bosses](../enemies/design.md) says who the player fights.
 
 ## Numbers
 

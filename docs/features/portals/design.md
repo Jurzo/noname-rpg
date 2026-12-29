@@ -27,7 +27,7 @@ proposal. `[ASSUMPTION]`
    |---|---|---|
    | Core | 1 | Biome: terrain, resources and enemy types |
    | Charge | 1 | Danger: enemy strength and material tier |
-   | Modifier | 0 to 2 | One change, such as more ore, more enemies or a sign of a lost person |
+   | Modifier | 0 to 2 | One change, such as more ore, tougher enemies or a sign of a lost person |
 
 3. Before opening, the frame shows what the player already knows about the
    ingredients. An unknown effect shows as unknown until it has been used once.
@@ -52,9 +52,9 @@ proposal. `[ASSUMPTION]`
 
 9. A world comes from its ingredients and one seed. The same two give the same
    world every time, so a problem can be repeated and tested.
-10. It is built in this order: terrain, places of interest, resources, enemies,
-    people to rescue.
-11. Every place of interest, and enough resources to pay for the next portal, can
+10. It is built in this order: terrain, places of interest, resources, enemies
+    and the boss, people to rescue.
+11. Every place of interest, the [boss](../enemies/design.md), and enough resources to pay for the next portal, can
     be reached from the entrance. A world that fails this is generated again.
 12. Danger rises with distance from the entrance. No enemy starts near it.
 
@@ -82,8 +82,7 @@ proposal. `[ASSUMPTION]`
 ## Open questions
 
 - Which special portals should there be? None are planned yet. Ideas: an unstable
-  portal that closes after a set time, or a boss world that closes when the boss
-  falls. The player should know before stepping in.
+  portal that closes after a set time. The player should know before stepping in.
 - Is the world one open area, or areas joined by paths? Assumed: one open area.
 - Does the player bring a rescued person home by escorting them, or do they go
   through the portal by themselves? Assumed: by themselves, once the enemies
