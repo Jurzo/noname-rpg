@@ -4,7 +4,6 @@ class_name CaveKit
 
 const ROCK: Shader = preload("res://scenes/concepts/crystal-cave/rock.gdshader")
 const GEM: Shader = preload("res://scenes/concepts/crystal-cave/gem.gdshader")
-const WATER: Shader = preload("res://scenes/concepts/crystal-cave/water.gdshader")
 
 
 static func rock(values: Dictionary[String, Variant]) -> ShaderMaterial:
@@ -14,12 +13,6 @@ static func rock(values: Dictionary[String, Variant]) -> ShaderMaterial:
 static func gem(dark: String, middle: String, bright: String) -> ShaderMaterial:
 	return ConceptKit.material(
 		GEM, {"dark": Color(dark), "middle": Color(middle), "bright": Color(bright)}
-	)
-
-
-static func water(deep: String, middle: String, bright: String) -> ShaderMaterial:
-	return ConceptKit.material(
-		WATER, {"deep": Color(deep), "middle": Color(middle), "bright": Color(bright)}
 	)
 
 
@@ -52,76 +45,55 @@ static func prism(
 	return tool.commit()
 
 
-## Ground from a grid of points. `height` gets x and z. With `rough`, the points
-## are moved aside by up to that share of a cell, and every triangle is flat.
+## Rock from a grid of points, moved aside by up to `rough` of a cell so that every
+## triangle is a facet. `shape` gets x and z, and returns the height and the metres
+## from the edge of the floor, which the material reads as UV.x.
 static func terrain(
-	parent: Node3D, half: Vector2, cell: float, height: Callable, rough: float, look: Material
+	parent: Node3D, area: Rect2, cell: float, shape: Callable, rough: float, look: Material
 ) -> void:
 	var random: RandomNumberGenerator = RandomNumberGenerator.new()
 	random.seed = 7
-	var wide: int = ceili(half.x * 2.0 / cell)
-	var rows: int = ceili(half.y * 2.0 / cell)
+	var wide: int = ceili(area.size.x / cell)
+	var rows: int = ceili(area.size.y / cell)
 	var points: PackedVector3Array = PackedVector3Array()
+	var edges: PackedFloat32Array = PackedFloat32Array()
 	for row: int in rows + 1:
 		for column: int in wide + 1:
-			var x: float = -half.x + (column + random.randf_range(-rough, rough)) * cell
-			var z: float = -half.y + (row + random.randf_range(-rough, rough)) * cell
-			var y: float = height.call(x, z)
-			points.append(Vector3(x, y, z))
+			var x: float = area.position.x + (column + random.randf_range(-rough, rough)) * cell
+			var z: float = area.position.y + (row + random.randf_range(-rough, rough)) * cell
+			var made: Vector2 = shape.call(x, z)
+			points.append(Vector3(x, made.x, z))
+			edges.append(made.y)
 	var tool: SurfaceTool = SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	tool.set_smooth_group(-1 if rough > 0.0 else 0)
+	tool.set_smooth_group(-1)
 	for row: int in rows:
 		for column: int in wide:
 			var at: int = row * (wide + 1) + column
 			var below: int = at + wide + 1
 			for i: int in [at, at + 1, below + 1, at, below + 1, below] as Array[int]:
+				tool.set_uv(Vector2(edges[i], 0))
 				tool.add_vertex(points[i])
 	tool.generate_normals()
 	ConceptKit.put(parent, tool.commit(), look, Vector3.ZERO, Vector3.ZERO, 0.0)
 
-
-## Six-sided stone columns, packed like a honeycomb. `height` gets x and z, and
-## leaves a column out by returning a value under `bottom`.
-static func columns(
-	parent: Node3D, half: Vector2, radius: float, bottom: float, height: Callable, look: Material
-) -> void:
-	var places: Array[Transform3D] = []
-	var step: Vector2 = Vector2(radius * sqrt(3.0), radius * 1.5)
-	var rows: int = ceili(half.y * 2.0 / step.y)
-	var count: int = ceili(half.x * 2.0 / step.x)
-	for row: int in rows:
-		for i: int in count:
-			var x: float = -half.x + (i + 0.5 * (row % 2)) * step.x
-			var z: float = -half.y + row * step.y
-			var top: float = height.call(x, z)
-			if top > bottom:
-				var stretch: Basis = Basis.from_scale(Vector3(1, top - bottom, 1))
-				places.append(Transform3D(stretch.rotated(Vector3.UP, PI / 6.0), Vector3(x, bottom, z)))
-	var many: MultiMesh = MultiMesh.new()
-	many.transform_format = MultiMesh.TRANSFORM_3D
-	many.mesh = prism(6, radius, radius, 1.0, 0.0)
-	many.instance_count = places.size()
-	for i: int in places.size():
-		many.set_instance_transform(i, places[i])
-	var made: MultiMeshInstance3D = MultiMeshInstance3D.new()
-	made.multimesh = many
-	made.material_override = look
-	parent.add_child(made)
-
-
 ## One long crystal with a point. `size` is its length.
 static func shard(
 	parent: Node3D, size: float, width: float, at: Vector3, turned: Vector3, look: Material
-) -> void:
+) -> MeshInstance3D:
 	var mesh: ArrayMesh = prism(6, width * 0.8, width, size - width * 1.5, width * 1.5)
-	ConceptKit.put(parent, mesh, look, at, turned, 0.0)
+	return ConceptKit.put(parent, mesh, look, at, turned, 0.0)
+
+
+## Where the point of a shard is in the world.
+static func point_of(of: MeshInstance3D) -> Vector3:
+	return of.global_transform * Vector3(0, of.mesh.get_aabb().end.y, 0)
 
 
 ## Crystals that spread out from one spot, the longest in the middle.
 static func cluster(
 	parent: Node3D, size: float, at: Vector3, look: Material, count: int = 6, spread: float = 38.0
-) -> void:
+) -> Node3D:
 	var made: Node3D = ConceptKit.group(parent, at, fposmod(at.x * 53.0 + at.z * 31.0, 60.0))
 	shard(made, size, size * 0.16, Vector3.ZERO, Vector3(4, 0, -5), look)
 	for i: int in count:
@@ -132,6 +104,7 @@ static func cluster(
 			made, length, length * 0.17, Vector3(cos(angle), 0, sin(angle)) * size * 0.14,
 			Vector3(sin(angle) * lean, 0, -cos(angle) * lean), look
 		)
+	return made
 
 
 ## Iron that can be gathered: a dark boulder with bright metal and rust on it.
@@ -188,9 +161,16 @@ static func portal(parent: Node3D, at: Vector3, yaw: float, stone: Material) -> 
 
 ## An enemy: a pill with a dark visor, turned towards `yaw`.
 static func enemy(parent: Node3D, at: Vector3, yaw: float) -> void:
-	ConceptKit.person(parent, at, yaw, "b8333d", "291f2e")
+	ConceptKit.person(parent, at, yaw, "c23a44", "291f2e")
 
 
-## Light around the player, so that they stand out wherever they are.
-static func player_light(parent: Node3D, at: Vector3) -> void:
-	ConceptKit.lamp(parent, at + Vector3(0, 2.4, 0.8), "fff0d8", 0.9, 5.0)
+## The boss: an enemy more than twice as tall, with crystals growing on its back.
+static func boss(parent: Node3D, at: Vector3, yaw: float, look: Material) -> void:
+	var made: Node3D = ConceptKit.person(parent, at, yaw, "c23a44", "291f2e")
+	made.scale = Vector3.ONE * 2.7
+	for i: int in 5:
+		var side: float = (i - 2) * 0.16
+		shard(
+			made, 0.95 - absf(side) * 1.2, 0.13, Vector3(side, 1.0 - absf(side) * 0.6, -0.22),
+			Vector3(-38, 0, -side * 170.0), look
+		)

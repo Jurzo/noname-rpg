@@ -62,14 +62,15 @@ Project skills to read first: `create-game-assets`, `game-visuals`,
 
 ## State
 
-- Done: accepted by @Jurzo in chat on 2026-12-29. Three rough versions are built
-  in `scenes/concepts/crystal-cave/`: `cave_geode` (A, violet crystals in a room
-  cut out of dark rock), `cave_flooded` (B, pale dripstone, glowing water and a
-  shaft of daylight) and `cave_abyss` (C, basalt columns over a drop, lit by amber
-  crystals from below). They share `cave_kit.gd`, and use `ConceptKit` and
-  `HubConcept` from the hub's branch (M-0006), which is merged into this one.
-- Underground is shown by cutting the rock away under a black top (A, B), and by a
-  deep drop and pillars that go on up (C).
-- Next: the owner chooses one or a mix (P1). Then finish it, and delete the others.
-  This branch holds M-0006 at 67bbc30. The hub's pull request (22) merges first.
-- Tried and rejected: a bright B, because it looked like a meadow.
+- Done: accepted by @Jurzo in chat on 2026-12-29. Three rough versions were shown:
+  A, a violet geode; B, a flooded cave of pale dripstone; C, basalt columns over a
+  drop, lit by amber crystals. The owner chose A on 2026-12-29: "Cave A" (P1). It is
+  built in `scenes/concepts/crystal-cave/cave.tscn`, with the colours, shapes and
+  light in `docs/features/portals/design.md` (P6). The other two were removed; they
+  are in commit 0692355.
+- This branch holds M-0006 at 67bbc30. The hub's pull request (22) merges first.
+- Next: the owner also said "the objects obstructing view of the player should fade
+  slightly". M-0007 builds that; use it here for the rock, which is one mesh. Then
+  the pictures beside the forest (P4), and the owner's look (P2, P3, P5, P7).
+- Tried and rejected: a bright B, because it looked like a meadow. A blue floor in
+  A, because the player stood out less. Blender wasn't needed.

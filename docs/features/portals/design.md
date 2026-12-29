@@ -70,6 +70,53 @@ proposal. `[ASSUMPTION]`
 | Portals open at once | 1, then 2 | portals | |
 | Worlds with a person to rescue | 20, or 100 with the modifier | % | |
 
+## Look: crystal cave
+
+The inside of a giant geode, violet and dark. On 2026-12-29 the owner chose it from
+three rough versions: "Cave A". The finished picture is waiting for the owner's
+approval (M-0008).
+
+See it: open `scenes/concepts/crystal-cave/cave.tscn` and press F6. Keys 1 to 4 go
+to the entrance, the chamber, the dark passage and the boss. Q and E turn the
+camera, W A S D moves it, and Z switches between near and far.
+
+**Shapes**
+
+- Rock is cut into large flat facets, with wavy layers on the walls.
+- It is underground because the rock above is cut away: the walls end 2.8 m up in a
+  black top. A paler rim along the cut shows where the wall is when it hides the
+  floor. Pillars with the same black top once reached the ceiling.
+- Scenery crystals are long, six-sided and pointed, and burst out of the foot of a
+  wall in bunches, up to 6.4 m long.
+- What can be gathered stands free on the floor. Crystal is pale ice blue in a ring
+  of dark stones, a colour no scenery has. Iron is a dark boulder with bright metal
+  and rust.
+- The portal home is the hub's ring of rough stones, in this world's stone.
+
+**Light:** crystals light the floor around them, and they get hotter in colour
+towards the boss: blue-violet at the entrance, violet in the chamber, none in the
+passage, pink in the boss's hall. A soft light follows the player.
+
+| Light | Value |
+|---|---|
+| From above | `c8b6f4`, energy 0.55, 56° above the ground |
+| In the shade | `8674c0`, energy 0.42 |
+| Crystals on the ground | `8f78ff` entrance, `a860ff` and `c070ff` chamber, `ff5cc8` boss |
+| Around the player | `fff0d8`, energy 0.9, reaches 5 m |
+
+| Surface | Colour |
+|---|---|
+| Floor | `72639a`, `7f70a8` |
+| Walls | `5b4692`, `4a3880` |
+| Rim and top of the cut rock | `33285c`, `120d20` |
+| Violet crystal | `6a2fd0`, `a456ff`, `e3b0ff` |
+| Pink crystal | `b02fa8`, `f062d8`, `ffc9f2` |
+| Crystal to gather | `3fa8c8`, `8df0ff`, `ffffff` |
+| Iron: stone, metal, rust | `3a3d4a`, `f0f4ff`, `c8562e` |
+| Portal stone | `8d7fae` |
+
+The floor leans to purple rather than blue, so that the player's blue (`3d8cd9`)
+stands out. The boss's looks, and the layout, are placeholders for the picture.
 ## Edge cases
 
 - Quitting inside a world: the player continues in the same place after loading.
@@ -91,3 +138,4 @@ proposal. `[ASSUMPTION]`
 ## History
 
 - 2026-12-29: designed.
+- 2026-12-29: look of the crystal cave chosen from three rough versions (M-0008).
