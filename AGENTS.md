@@ -17,7 +17,8 @@ any: genre, camera, controls, story and art direction come from the owner.
 | Scenes and the scripts attached to them | `scenes/` |
 | Tests | `tests/test_*.gd` |
 | Project tooling | `tools/` |
-| Missions and decisions | `.agentic/` |
+| Missions and decisions, the source of truth | `.agentic/` |
+| The owner's view of the missions | [Board](https://github.com/users/Jurzo/projects/2) |
 
 Add folders when something needs them, and add them to this table.
 
@@ -25,11 +26,15 @@ Add folders when something needs them, and add them to this table.
 
 ```
 python tools/check.py
+python tools/board.py M-NNNN
 ```
 
-This is the one gate, and CI runs the same script. It checks the mission files,
-the Godot version, the import, every script's compilation, the tests, and that
-the main scene starts. Any error or warning Godot prints fails it.
+The first is the one gate, and CI runs the same script. The second mirrors a
+mission to the board.
+
+The check covers the mission files, the Godot version, the import, every
+script's compilation, the tests, and that the main scene starts. Any error or
+warning Godot prints fails it.
 
 It finds Godot from the `GODOT` environment variable, a git-ignored
 `.godot-bin` file holding the path, or `godot` on PATH. The version is pinned
@@ -54,8 +59,9 @@ the owner approves the merge.
   merge badly.
 - Keep rules that can be tested without a scene in plain scripts, apart from
   the nodes that show them.
-- The check can't judge how something looks, sounds or feels. Run the game, and
-  attach a screenshot or recording to the pull request when that matters.
+- The check can't judge how something looks, sounds or feels. Run the game,
+  attach screenshots and a recording to the pull request, and ask the owner to
+  play it.
 
 ## Tests
 
