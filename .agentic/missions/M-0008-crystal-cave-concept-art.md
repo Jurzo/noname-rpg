@@ -1,0 +1,63 @@
+# M-0008: Concept art for the crystal cave world
+
+Status: draft
+Board: https://github.com/Jurzo/noname-rpg/issues/18
+
+## Goal
+
+The owner can see a world that is clearly different from the forest: a dark cave
+lit by crystals. Together, the two show whether the portal's ingredients can give
+worlds with their own character.
+
+## Not included
+
+- World generation, gathering and fighting.
+- Final models, and detailed characters. Enemies are pills.
+- The third biome, ruins.
+
+## Acceptance
+
+- P1: The owner gets three rough versions that clearly differ in colour, light and
+  shape, and chooses one. Check: owner's choice in chat, recorded in this mission
+- P2: The finished version is shown in three views: the entrance with the
+  portal, a crystal chamber, and a boss's place, all in the game's look and
+  through its camera. Check: screenshots at 1920×1080
+- P3: Iron and crystal that can be gathered are told apart from scenery at a
+  glance. Check: the owner points them out in the screenshots
+- P4: Beside the forest pictures, or the game's test room if those aren't done,
+  it is plainly another world. Check: the pictures side by side
+- P5: The player, an enemy and the floor's edge can be read in the darkest part.
+  Check: screenshot
+- P6: The approved colours, shapes and light are written down for later work.
+  Check: `docs/features/portals/design.md`
+- P7: The owner wants the game to look like this. Check: owner looks at the
+  screenshots, and opens the scene and turns the camera
+
+## Plan
+
+Needs M-0003, which is merged. Follow `docs/features/pixelated-look/design.md` and
+Direction in `docs/GDD.md`. The method is a proposal the owner was asked about:
+the art is a small static scene in Godot, made of simple meshes with the shared
+toon material and seen through the game's own camera, so that approved art is
+something the game can show.
+
+Open: the camera looks down from above, so the cave has no visible ceiling. The
+rough versions should try how to show that it is underground. The light has three
+steps, so a dark place must be tried early.
+
+Work in two rounds. First three rough versions that differ in colour, light and
+shape, for the owner to choose from or combine. Then finish the chosen one.
+
+The scene goes in `scenes/concepts/crystal-cave/`, separate from the game's own
+scenes, so it doesn't collide with other missions. Pictures and the recording go
+to the owner in the thread. The approved picture and colours go in
+`docs/features/portals/design.md`, so later work can follow them.
+
+Project skills to read first: `create-game-assets`, `game-visuals`,
+`godot-3d-essentials`.
+
+## State
+
+- Done: nothing yet.
+- Next: the owner accepts the mission and chooses how the art is made.
+- Tried and rejected: nothing.
