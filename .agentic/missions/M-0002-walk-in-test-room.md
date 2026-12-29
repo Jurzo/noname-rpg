@@ -1,6 +1,6 @@
 # M-0002: Walk around a test room
 
-Status: accepted
+Status: done
 Board: https://github.com/Jurzo/noname-rpg/issues/5
 
 ## Goal
@@ -45,6 +45,11 @@ the tests.
 
 ## State
 
-- Done: accepted by @Jurzo in chat on 2026-12-29. Nothing is built yet.
-- Next: build it on a branch named `m-0002-walk-in-test-room`.
-- Tried and rejected: nothing.
+- Done: the room, character, camera, controls and tests for P1 to P5. Built on
+  the branch `claude/project-thread-82tjwm`, the only one the cloud session could push to.
+- Next: the owner plays it (P5, P6) and approves the merge. When the values feel
+  right, write them in a design note for camera and controls.
+- For the owner to judge, because the mission didn't settle it: with a controller
+  and the right stick let go, the character faces where it walks.
+- Tried and rejected: the common camera smoothing `lerp(target, 1 - exp(-rate * dt))`,
+  because it trails a walking character less at 30 than at 144 frames per second.

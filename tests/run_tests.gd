@@ -1,5 +1,6 @@
 extends SceneTree
 ## Runs every `test_*` method in `tests/test_*.gd`. Exits 1 if any fails.
+## A test may `await`, for example to let physics run.
 ## Started by `tools/check.py`, which also fails on script errors in the output.
 
 const TEST_DIR: String = "res://tests"
@@ -7,6 +8,8 @@ const TestCase: GDScript = preload("res://tests/test_case.gd")
 
 
 func _initialize() -> void:
+	# Nodes that tests add only work once the tree runs.
+	await process_frame
 	var ran: int = 0
 	var failed: int = 0
 	for file: String in DirAccess.get_files_at(TEST_DIR):
@@ -22,7 +25,7 @@ func _initialize() -> void:
 			if not method_name.begins_with("test_"):
 				continue
 			var test: TestCase = script.new()
-			test.call(method_name)
+			await test.call(method_name)
 			ran += 1
 			if test.failures.is_empty():
 				print("ok   %s %s" % [file, method_name])
