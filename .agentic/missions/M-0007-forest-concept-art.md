@@ -36,10 +36,14 @@ the entrance and wilder farther in. It is the first world players meet, and M2 i
 ## Plan
 
 Needs M-0003, which is merged. Follow `docs/features/pixelated-look/design.md` and
-Direction in `docs/GDD.md`. The method is a proposal the owner was asked about:
-the art is a small static scene in Godot, made of simple meshes with the shared
-toon material and seen through the game's own camera, so that approved art is
-something the game can show.
+Direction in `docs/GDD.md`. The owner decided on 2026-12-29 that the art is made
+as small scenes in Godot, and that models can be made in Blender if needed. The
+scene is static, uses the shared toon material and is seen through the game's own
+camera, so that approved art is something the game can show.
+
+Start with Godot's own simple meshes, and use Blender for shapes they can't make.
+Export models as `.glb`. Keep the `.blend` sources in a folder with a `.gdignore`
+file, because Godot needs Blender installed to import them and CI doesn't have it.
 
 Work in two rounds. First three rough versions that differ in colour, light and
 shape, for the owner to choose from or combine. Then finish the chosen one.
@@ -55,5 +59,5 @@ Project skills to read first: `create-game-assets`, `game-visuals`,
 ## State
 
 - Done: nothing yet.
-- Next: the owner accepts the mission and chooses how the art is made.
+- Next: the owner accepts the mission.
 - Tried and rejected: nothing.
