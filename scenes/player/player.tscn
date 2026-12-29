@@ -2,6 +2,10 @@
 
 [ext_resource type="Script" path="res://scenes/player/player.gd" id="1"]
 [ext_resource type="Shader" path="res://scenes/pixel_look/toon.gdshader" id="toon"]
+[ext_resource type="Script" path="res://scenes/combat/hurtbox.gd" id="2"]
+[ext_resource type="Script" path="res://scenes/player/player_look.gd" id="3"]
+[ext_resource type="Resource" path="res://scenes/combat/starting_sword.tres" id="4"]
+[ext_resource type="Shader" path="res://scenes/player/slash.gdshader" id="slash"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.4
@@ -24,20 +28,63 @@ shader_parameter/color = Color(0.98, 0.85, 0.3, 1)
 material = SubResource("visor")
 size = Vector3(0.6, 0.22, 0.4)
 
+[sub_resource type="ShaderMaterial" id="blade"]
+shader = ExtResource("toon")
+shader_parameter/color = Color(0.82, 0.86, 0.92, 1)
+
+[sub_resource type="BoxMesh" id="blade_mesh"]
+material = SubResource("blade")
+size = Vector3(0.14, 0.1, 1)
+
+[sub_resource type="ShaderMaterial" id="slash"]
+shader = ExtResource("slash")
+
+[sub_resource type="PlaneMesh" id="slash_mesh"]
+material = SubResource("slash")
+size = Vector2(2, 2)
+
 [node name="Player" type="CharacterBody3D"]
 collision_layer = 2
+collision_mask = 5
 floor_constant_speed = true
 floor_snap_length = 0.3
 script = ExtResource("1")
+weapon = ExtResource("4")
 
 [node name="Shape" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("shape")
 
-[node name="Body" type="MeshInstance3D" parent="."]
+[node name="Hurtbox" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("2")
+
+[node name="Shape" type="CollisionShape3D" parent="Hurtbox"]
+shape = SubResource("shape")
+
+[node name="Look" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("3")
+player = NodePath("..")
+
+[node name="Body" type="MeshInstance3D" parent="Look"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 mesh = SubResource("body_mesh")
 
-[node name="Visor" type="MeshInstance3D" parent="."]
+[node name="Visor" type="MeshInstance3D" parent="Look"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -0.35)
 mesh = SubResource("visor_mesh")
+
+[node name="Weapon" type="Node3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+
+[node name="Blade" type="MeshInstance3D" parent="Look/Weapon"]
+mesh = SubResource("blade_mesh")
+
+[node name="Slash" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("slash_mesh")

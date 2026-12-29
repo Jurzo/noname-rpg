@@ -1,7 +1,6 @@
 class_name HubConcept
 extends Node3D
-## Concept art of the player hub (M-0006): a still scene seen through the game's
-## own camera. Q and E turn the camera, W A S D moves the view, and Z switches
+## Base for concept art: a still scene seen through the game's own camera. Q and E turn the camera, W A S D moves the view, and Z switches
 ## between near, as in the game, and far.
 
 const VIEW_SPEED: float = 12.0
@@ -13,12 +12,12 @@ const VIEW_SPEED: float = 12.0
 
 
 func _ready() -> void:
-	# There is nothing to stand on. It is only here to be seen.
-	player.process_mode = Node.PROCESS_MODE_DISABLED
+	# There is nothing to stand on. The player is only here to be seen.
+	player.set_physics_process(false)
 	build()
 
 
-## Each version builds its own.
+## Each scene builds its own.
 func build() -> void:
 	pass
 

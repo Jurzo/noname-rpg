@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/camera/camera_rig.tscn" id="3"]
 [ext_resource type="Script" path="res://scenes/player/player_input.gd" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/pixel_look/pixel_view.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/hud/hud.tscn" id="6"]
 
 [node name="Main" type="Node"]
 
@@ -24,3 +25,6 @@ process_physics_priority = -1
 script = ExtResource("4")
 player = NodePath("../Player")
 camera_rig = NodePath("../CameraRig")
+
+[node name="Hud" parent="." node_paths=PackedStringArray("player") instance=ExtResource("6")]
+player = NodePath("../Player")

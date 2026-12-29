@@ -23,12 +23,16 @@ rule says otherwise, the rules and numbers below are first proposals. `[ASSUMPTI
 5. **Magic** spends focus, which refills over time. Without enough focus, the
    spell doesn't start.
 6. A dodge costs stamina and makes the player untouchable for part of it. Heavy
-   attacks also cost stamina. Light attacks don't.
+   attacks also cost stamina. Light attacks don't. Stamina doesn't refill during
+   a dodge or heavy attack. A dodge goes where the player walks, or backwards
+   when standing still.
 7. Every enemy attack shows a warning before it can hit.
 8. Damage taken is `damage × 100 / (100 + armour)`, rounded once at the end.
 9. At zero health the player wakes in the hub. [Portals](../portals/design.md)
    says what is lost.
-10. [Enemies and bosses](../enemies/design.md) says who the player fights.
+10. An attack slows the player down, and keeps its direction while it can hit.
+    The weapon swings from right to left, and hits each target as it gets there.
+11. [Enemies and bosses](../enemies/design.md) says who the player fights.
 
 ## Numbers
 
@@ -42,6 +46,12 @@ Values for starting gear in a danger 1 world.
 | Light attack | 10 | damage | |
 | Heavy attack | 25 | damage | Is it ever worth the wait? |
 | Heavy attack stamina | 30 | points | |
+| Light attack, wind-up / hit / recovery | 0.1 / 0.1 / 0.2 | s | Does it answer at once? |
+| Heavy attack, wind-up / hit / recovery | 0.4 / 0.15 / 0.35 | s | |
+| Reach, light / heavy | 1.8 / 2.2 | m from the player's middle to the target's side | Misses that look like hits |
+| Width of the swing, light / heavy | 120 / 160 | degrees | |
+| Walking speed during an attack, light / heavy | 50 / 25 | % | |
+| Pause when an attack lands, light / heavy | 0.05 / 0.1 | s, only for the attacker | Weight, without feeling stuck |
 | Bow, quick / full draw | 8 / 20 | damage | Safer than melee, so it should kill slower |
 | Bow full draw time | 0.8 | s | |
 | Magic bolt | 15 | damage | |
@@ -50,12 +60,16 @@ Values for starting gear in a danger 1 world.
 | Stamina, total / refill | 100 / 30 | points / points per s | |
 | Dodge stamina | 25 | points | Four dodges in a row, then a pause |
 | Dodge length / untouchable | 0.4 / 0.25 | s | |
+| Dodge speed | 9 | m/s, so 3.6 m in all | |
+| Early press that still counts | 0.15 | s | Presses that seem lost |
 | Shortest enemy warning | 0.5 | s | Hits that feel unfair |
 
 ## Edge cases
 
-- A dodge pressed during an attack starts when the attack's hit is over.
-- One swing hits each enemy at most once.
+- A dodge pressed during an attack starts when the attack's hit is over. It cuts the recovery short, but never the hit.
+- One swing hits each enemy at most once. A target that dodges through its start
+  can still be hit by its end.
+- Attacks don't go through walls.
 - Attacks don't hurt NPCs.
 - Changing gear keeps current health, limited to the new maximum, so it never heals.
 
@@ -67,3 +81,7 @@ Values for starting gear in a danger 1 world.
 ## History
 
 - 2026-12-29: designed.
+- 2026-12-29: melee, stamina and dodge built (M-0004). The melee numbers are in
+  `scenes/combat/starting_sword.tres`, and the others in `player_actions.gd`,
+  `stamina.gd` and `player.gd`. The owner played them the same day and
+  accepted them.

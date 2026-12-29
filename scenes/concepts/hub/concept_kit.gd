@@ -95,18 +95,6 @@ static func ball(parent: Node3D, size: Vector3, at: Vector3, look: Material) -> 
 	return made
 
 
-static func dome(
-	parent: Node3D, radius: float, height: float, at: Vector3, look: Material
-) -> MeshInstance3D:
-	var mesh: SphereMesh = SphereMesh.new()
-	mesh.is_hemisphere = true
-	mesh.radius = radius
-	mesh.height = height
-	mesh.radial_segments = 24
-	mesh.rings = 10
-	return put(parent, mesh, look, at, Vector3.ZERO, height / 2.0)
-
-
 ## A gable: a triangle across X, as deep as `size.z`.
 static func wedge(
 	parent: Node3D, size: Vector3, at: Vector3, look: Material, turned: Vector3 = Vector3.ZERO
@@ -131,7 +119,7 @@ static func ring(
 
 ## A light that reaches `reach` metres and falls off in clear rings.
 static func lamp(
-	parent: Node3D, at: Vector3, hex: String, energy: float, reach: float, shadow: bool = false
+	parent: Node3D, at: Vector3, hex: String, energy: float, reach: float
 ) -> void:
 	var made: OmniLight3D = OmniLight3D.new()
 	made.position = at
@@ -139,7 +127,6 @@ static func lamp(
 	made.light_energy = energy
 	made.omni_range = reach
 	made.omni_attenuation = 0.35
-	made.shadow_enabled = shadow
 	parent.add_child(made)
 
 
@@ -157,6 +144,9 @@ static func roof(
 			parent, Vector3(width + overhang * 2.0, 0.16, length),
 			at + Vector3(0, height, 0) + middle, look, Vector3(rad_to_deg(angle) * front, 0, 0)
 		)
+	# A cap hides the gap where the slopes meet.
+	var cap: Vector3 = Vector3(width + overhang * 2.0 + 0.1, 0.24, 0.42)
+	box(parent, cap, at + Vector3(0, height + 0.04, 0), look)
 
 
 ## A resident, drawn as a pill with a visor. Faces +Z, towards the camera.
@@ -243,19 +233,18 @@ static func book(parent: Node3D, at: Vector3, cover: Material, page: Material) -
 
 
 ## A crystal with a point at both ends. `at` is the lower one.
-static func crystal(
-	parent: Node3D, size: float, at: Vector3, look: Material, tilt: Vector3 = Vector3.ZERO
-) -> void:
-	var made: Node3D = group(parent, at)
-	made.rotation_degrees = tilt
-	tube(made, 0.0, size * 0.28, size * 0.4, Vector3.ZERO, look, Vector3.ZERO, 6)
-	tube(made, size * 0.28, 0.0, size * 0.6, Vector3(0, size * 0.4, 0), look, Vector3.ZERO, 6)
+static func crystal(parent: Node3D, size: float, at: Vector3, look: Material) -> void:
+	tube(parent, 0.0, size * 0.28, size * 0.4, at, look, Vector3.ZERO, 6)
+	var upper: Vector3 = at + Vector3(0, size * 0.4, 0)
+	tube(parent, size * 0.28, 0.0, size * 0.6, upper, look, Vector3.ZERO, 6)
 
 
 static func smoke(parent: Node3D, at: Vector3, look: Material) -> void:
 	for i: int in 4:
 		var size: float = 0.45 + i * 0.22
-		ball(parent, Vector3.ONE * size, at + Vector3(0.1 + i * i * 0.13, i * 0.6, -i * 0.1), look)
+		var puff: Vector3 = at + Vector3(0.1 + i * i * 0.13, i * 0.6, -i * 0.1)
+		var made: MeshInstance3D = ball(parent, Vector3.ONE * size, puff, look)
+		made.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 static func fence(parent: Node3D, from: Vector3, to: Vector3, wood: Material) -> void:
@@ -273,13 +262,3 @@ static func disc(
 	parent: Node3D, radius: float, at: Vector3, height: float, look: Material
 ) -> void:
 	tube(parent, radius, radius, 0.001, at + Vector3(0, height, 0), look, Vector3.ZERO, 16)
-
-
-## A trodden path: overlapping patches of slightly different size.
-static func trail(
-	parent: Node3D, from: Vector3, to: Vector3, radius: float, look: Material
-) -> void:
-	var count: int = ceili(from.distance_to(to) / 0.6)
-	for i: int in count + 1:
-		var size: float = radius * (1.0 + 0.16 * sin(i * 2.3))
-		disc(parent, size, from.lerp(to, float(i) / count), 0.02, look)
