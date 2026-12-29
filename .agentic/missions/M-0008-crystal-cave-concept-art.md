@@ -71,5 +71,5 @@ Project skills to read first: `create-game-assets`, `game-visuals`,
 - Underground is shown by cutting the rock away under a black top (A, B), and by a
   deep drop and pillars that go on up (C).
 - Next: the owner chooses one or a mix (P1). Then finish it, and delete the others.
-  This branch must take in M-0006's final version before its pull request.
+  This branch holds M-0006 at 67bbc30. The hub's pull request (22) merges first.
 - Tried and rejected: a bright B, because it looked like a meadow.

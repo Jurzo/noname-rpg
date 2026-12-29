@@ -5,7 +5,7 @@ render_mode specular_disabled;
 // another colour in clear steps.
 
 #include "res://scenes/pixel_look/toon_light.gdshaderinc"
-#include "noise.gdshaderinc"
+#include "res://scenes/concepts/hub/noise.gdshaderinc"
 
 uniform vec3 ground : source_color = vec3(0.3);
 uniform vec3 ground_other : source_color = vec3(0.35);

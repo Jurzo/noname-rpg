@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode unshaded;
 // Water that glows from below, in three flat colours that drift slowly.
 
-#include "noise.gdshaderinc"
+#include "res://scenes/concepts/hub/noise.gdshaderinc"
 
 uniform vec3 deep : source_color = vec3(0.05, 0.3, 0.4);
 uniform vec3 middle : source_color = vec3(0.1, 0.6, 0.6);
