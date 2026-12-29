@@ -1,6 +1,6 @@
 # M-0008: Concept art for the crystal cave world
 
-Status: accepted
+Status: in progress
 Board: https://github.com/Jurzo/noname-rpg/issues/18
 
 ## Goal
@@ -62,6 +62,14 @@ Project skills to read first: `create-game-assets`, `game-visuals`,
 
 ## State
 
-- Done: accepted by @Jurzo in chat on 2026-12-29. Nothing is made yet.
-- Next: make the three rough versions.
-- Tried and rejected: nothing.
+- Done: accepted by @Jurzo in chat on 2026-12-29. Three rough versions are built
+  in `scenes/concepts/crystal-cave/`: `cave_geode` (A, violet crystals in a room
+  cut out of dark rock), `cave_flooded` (B, pale dripstone, glowing water and a
+  shaft of daylight) and `cave_abyss` (C, basalt columns over a drop, lit by amber
+  crystals from below). They share `cave_kit.gd`, and use `ConceptKit` and
+  `HubConcept` from the hub's branch (M-0006), which is merged into this one.
+- Underground is shown by cutting the rock away under a black top (A, B), and by a
+  deep drop and pillars that go on up (C).
+- Next: the owner chooses one or a mix (P1). Then finish it, and delete the others.
+  This branch must take in M-0006's final version before its pull request.
+- Tried and rejected: a bright B, because it looked like a meadow.
