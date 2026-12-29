@@ -48,6 +48,15 @@ func test_quick_presses_add_up() -> void:
 	rig.free()
 
 
+func test_a_turn_comes_to_rest() -> void:
+	var rig: CameraRig = _new_rig()
+	rig.turn(1)
+	for _frame: int in 40:
+		rig._process(1.0 / 60)
+	check_eq(rig.yaw, rig.goal_yaw(), "angle two thirds of a second later")
+	rig.free()
+
+
 func test_keeps_its_angle_above_the_floor() -> void:
 	var rig: CameraRig = _new_rig()
 	var down: float = (rig.get_node("Camera") as Node3D).global_basis.z.y

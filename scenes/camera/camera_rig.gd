@@ -4,6 +4,9 @@ extends Node3D
 ## around it in equal steps.
 
 const STEPS_PER_TURN: int = 8
+## Closer than this to the next step, in radians, a turn is over. Less than a pixel
+## at the edge of the screen; without it, pixels would flicker long after a turn.
+const TURN_DONE: float = 0.001
 
 @export var target: Node3D
 ## How tightly it follows. At 10, it trails a walking character by half a metre.
@@ -29,6 +32,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	yaw = CameraMotion.approach_angle(yaw, goal_yaw(), turn_rate, delta)
+	if absf(goal_yaw() - yaw) < TURN_DONE:
+		yaw = goal_yaw()
 	rotation.y = yaw
 	if target == null:
 		return
