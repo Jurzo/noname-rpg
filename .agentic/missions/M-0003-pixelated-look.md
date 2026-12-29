@@ -48,7 +48,7 @@ the tests.
   `claude/project-thread-m6ipuu`, the only one the cloud session could push to.
 - The owner accepted it in chat on 2026-12-29 (P4, P6). Merged in pull request
   13. The values are in `docs/features/pixelated-look/design.md`.
-- P5: the owner was asked for the frame rate and didn't report a number.
+- Open: the owner was asked for the frame rate (P5) and didn't report a number.
 - Next: nothing. M-0004 builds on it.
 - A new material gets the look from `toon.gdshader`, or by including
   `toon_light.gdshaderinc` in its own shader.
