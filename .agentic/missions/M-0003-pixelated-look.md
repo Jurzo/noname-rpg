@@ -51,8 +51,8 @@ the tests.
 - A new material gets the look from `toon.gdshader`, or by including
   `toon_light.gdshaderinc` in its own shader.
 - For the owner to judge, because the mission didn't settle it: a window of
-  another shape is filled and shows a little more or less of the world, instead of
-  getting black bars.
+  another shape is filled and shows more or less of the world, instead of getting
+  black bars. At 1600×900, for example, it shows 17% less height.
 - Known limit: a moving character can only be drawn on whole pixels, while the
   view glides between them, so it can tremble by up to half a pixel while
   running. If that bothers the owner, the other way is to move the view in whole
