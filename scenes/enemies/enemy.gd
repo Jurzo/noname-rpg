@@ -20,6 +20,10 @@ const SIDESTEP: float = 80.0
 const KEEP_SIDE: float = 0.5
 ## Seconds without getting anywhere after which it tries the other side.
 const STUCK_TIME: float = 0.3
+## Seconds in which it gets no farther than so many metres, after which it squeezes past
+## whoever gives way. Less than the slowest walk, and more than stepping from side to side.
+const HELD_UP_TIME: float = 1.0
+const HELD_UP_WITHIN: float = 1.5
 ## Seconds that it stands helpless after an attack that interrupts.
 const STAGGER_TIME: float = 0.6
 ## Seconds between its defeat and its removal.
@@ -32,6 +36,9 @@ const VANISH_TIME: float = 0.3
 ## Radians per second.
 @export var turn_rate: float = 7.0
 @export var attack: AttackData
+## Whether others that are held up may walk through it. For one that stands still to
+## attack from a distance, or it would close a narrow gap for all behind it.
+@export var gives_way: bool = false
 
 var state: State = State.WAIT
 var target: Player = null
@@ -42,6 +49,10 @@ var _stuck_for: float = 0.0
 var _keep_side: float = 0.0
 ## 1 passes others on their left as it sees them, and -1 on their right.
 var _side: float = 1.0
+var _held_up_at: Vector3 = Vector3.INF
+var _held_up_for: float = 0.0
+## Whom it walks through now.
+var _passing: Array[Enemy] = []
 var _stagger_left: float = 0.0
 var _vanish_left: float = VANISH_TIME
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
@@ -173,6 +184,7 @@ func _way_to(place: Vector3, delta: float) -> Vector3:
 ## Bends the way past the nearest enemy ahead. Without it, they would queue behind
 ## the one that got to the player first.
 func _around_others(heading: Vector3, delta: float) -> Vector3:
+	_pass_who_gives_way(heading, delta)
 	_keep_side -= delta
 	_stuck_for = _stuck_for + delta if get_real_velocity().length() < speed * 0.25 else 0.0
 	if _stuck_for > STUCK_TIME:
@@ -180,7 +192,9 @@ func _around_others(heading: Vector3, delta: float) -> Vector3:
 		_side = -_side
 	var nearest_ahead: float = CROWDED
 	var way: Vector3 = heading
-	for other: Node3D in get_tree().get_nodes_in_group(&"enemies"):
+	for other: Enemy in get_tree().get_nodes_in_group(&"enemies"):
+		if other in _passing:
+			continue
 		var offset: Vector3 = other.global_position - global_position
 		offset.y = 0.0
 		var distance: float = offset.length()
@@ -193,6 +207,30 @@ func _around_others(heading: Vector3, delta: float) -> Vector3:
 		_keep_side = KEEP_SIDE
 		way = heading.rotated(Vector3.UP, _side * deg_to_rad(SIDESTEP))
 	return way
+
+
+## Lets it walk through those who give way, once it is held up, until it is past them.
+func _pass_who_gives_way(heading: Vector3, delta: float) -> void:
+	_passing = _passing.filter(func(other: Variant) -> bool: return is_instance_valid(other))
+	for other: Enemy in _passing.duplicate():
+		if global_position.distance_to(other.global_position) > CROWDED:
+			remove_collision_exception_with(other)
+			other.remove_collision_exception_with(self)
+			_passing.erase(other)
+	_held_up_for += delta
+	if not _held_up_at.is_finite() or global_position.distance_to(_held_up_at) > HELD_UP_WITHIN:
+		_held_up_at = global_position
+		_held_up_for = 0.0
+	if _held_up_for < HELD_UP_TIME:
+		return
+	for other: Enemy in get_tree().get_nodes_in_group(&"enemies"):
+		var offset: Vector3 = other.global_position - global_position
+		if other == self or not other.gives_way or other in _passing or offset.length() > CROWDED:
+			continue
+		if heading.dot(offset) > 0.0:
+			add_collision_exception_with(other)
+			other.add_collision_exception_with(self)
+			_passing.append(other)
 
 
 func _turn(direction: Vector3, delta: float) -> void:

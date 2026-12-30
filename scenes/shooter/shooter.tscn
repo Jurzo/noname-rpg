@@ -89,6 +89,7 @@ floor_constant_speed = true
 floor_snap_length = 0.3
 script = ExtResource("1")
 speed = 3.5
+gives_way = true
 attack = SubResource("attack")
 
 [node name="Shape" type="CollisionShape3D" parent="."]

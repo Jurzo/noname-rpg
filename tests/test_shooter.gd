@@ -63,6 +63,43 @@ func test_finds_a_place_that_it_can_shoot_from() -> void:
 	_close_room()
 
 
+func test_walks_around_the_player_and_not_past() -> void:
+	await _open_room(Vector3(0, 0, -3))
+	_shooter.target = _player
+	var aside: float = _shooter._cost_of_way(PLAYER_AT + Vector3(-7, 0, 0))
+	var behind: float = _shooter._cost_of_way(PLAYER_AT + Vector3(0, 0, 1))
+	check(behind > aside, "a place behind the player costs %s, one aside %s" % [behind, aside])
+	_close_room()
+
+
+func test_a_shot_needs_room_beside_it() -> void:
+	await _open_room(Vector3(0, 0, -3))
+	_shooter.target = _player
+	var from: Vector3 = _shooter.hurtbox.global_position
+	check(_shooter._can_hit_from(from, Shooter.SHOT_SIDE), "nothing is in the way")
+	var crate: Node3D = _main.get_node("TestRoom/Crate")
+	# It is 1 m wide, and its side is 0.2 m from the middle of the shot.
+	crate.global_transform = Transform3D(Basis.from_scale(Vector3(0.5, 2, 0.5)), Vector3(0.7, 1, 1))
+	await run_physics(0.05)
+	check(not _shooter._can_hit_from(from, Shooter.SHOT_SIDE), "the crate would be grazed")
+	check(_shooter._can_hit_from(from, 0.0), "but not hit")
+	_close_room()
+
+
+func test_the_red_lane_ends_where_the_shot_does() -> void:
+	await _open_room(Vector3(0, 0, -3))
+	var crate: Node3D = _main.get_node("TestRoom/Crate")
+	crate.global_transform = Transform3D(Basis.from_scale(Vector3(1.5, 2, 0.1)), PLAYER_AT + Vector3(0, 1, 2))
+	await _wait_for_warning()
+	# Time to turn to the player.
+	await run_physics(0.6)
+	var look: EnemyLook = _shooter.get_node("Look")
+	look._physics_process(0.0)
+	var length: float = (_shooter.get_node("Lane") as Node3D).scale.z
+	check_near(length, 5.9 - _shooter.global_position.z, 0.1, "metres to the crate")
+	_close_room()
+
+
 func test_two_do_not_share_a_place() -> void:
 	await _open_room(Vector3(0.5, 0, -8))
 	var other: Shooter = _spawn(Vector3(-0.5, 0, -8))

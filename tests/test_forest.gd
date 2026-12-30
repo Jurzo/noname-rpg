@@ -94,6 +94,14 @@ func test_nobody_leaves_the_forest() -> void:
 	_open()
 	_clear_fights()
 	await _wait_for_map()
+	# Walls that can't be seen go on above the hedge.
+	var space: PhysicsDirectSpaceState3D = _player.get_world_3d().direct_space_state
+	for i: int in 40:
+		var at: Vector3 = Vector3(1.5 * i - 29.25, 3.5, -ForestLayout.HALF + 2.0)
+		for side: int in 4:
+			var from: Vector3 = at.rotated(Vector3.UP, side * PI / 2)
+			var to: Vector3 = (at + Vector3.FORWARD * 3.0).rotated(Vector3.UP, side * PI / 2)
+			check(Melee.wall_between(space, from, to), "closed beyond %s" % from)
 	for i: int in 24:
 		var out: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, TAU * i / 24)
 		# Just inside the hedge.
@@ -161,6 +169,44 @@ func test_enemies_find_their_way_and_do_not_get_stuck() -> void:
 			for enemy: Enemy in waiting:
 				check(false, "%s fight: %s is stuck at %s, player at %s" % [fight, enemy.name, enemy.position, _player.position])
 			_main.free()
+
+
+## The ways into these corners are so narrow that a shooter can fill them.
+func test_a_shooter_does_not_close_a_narrow_way() -> void:
+	for place: Vector3 in [
+		Vector3(26.23, 0, 23.73), Vector3(27, 0, 27), Vector3(25.23, 0, 23.73), Vector3(24, 0, 20.75)
+	]:
+		_open()
+		await _wait_for_map()
+		_main.get_node("Fight/First").free()
+		_main.get_node("Fight/Second").free()
+		_player.position = _walkable(place)
+		_player.hurtbox.health = Health.new(100000)
+		for enemy: Enemy in _enemies("Third"):
+			enemy.wake()
+		await run_physics(20.0)
+		var idle: Array[Enemy] = _enemies("Third")
+		await run_physics(5.0, func() -> void:
+			for enemy: Enemy in idle.duplicate():
+				var close: bool = _flat_distance(enemy.position, _player.position) < BEHIND
+				if enemy.state == Enemy.State.ATTACK or enemy is Rusher and close:
+					idle.erase(enemy)
+		)
+		for enemy: Enemy in idle:
+			check(false, "player at %s, %s does nothing at %s" % [_player.position, enemy.name, enemy.position])
+		_main.free()
+
+
+## Giants reach above the usual place of the camera.
+func test_the_camera_stands_above_the_trees() -> void:
+	_open()
+	var usual: CameraRig = (load("res://scenes/camera/camera_rig.tscn") as PackedScene).instantiate()
+	tree().root.add_child(usual)
+	var rig: CameraRig = _main.get_node("CameraRig")
+	check_near(rig.camera.position.distance_to(usual.camera.position), 34.0, 0.01, "metres back")
+	check_near(rig.camera.far - usual.camera.far, 34.0, 0.01, "metres that it sees farther")
+	usual.free()
+	_main.free()
 
 
 func _enemies(fight: String) -> Array[Enemy]:

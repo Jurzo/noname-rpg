@@ -57,6 +57,9 @@ Project skills to read first: `game-ai`, `level-design`, `godot-3d-essentials`.
   shot will go. It warns for 0.7 s, walks at 3.5 m/s, stays within 6 to 9 m instead of 10, so
   that it is in the picture, and its shot flies 13 m. The fights hold 2 rushers and 1
   shooter, 3 and 2, and 4 and 3. Health doesn't come back between them.
+- The review of f2d551a found that a shooter in a narrow way closed it for the rushers behind
+  it. Now an enemy that gets nowhere for a second walks through a shooter, so for a moment
+  the two overlap. Without a good place to shoot from, a shooter shoots from closer by.
 - Solid things are now only as high as they look, up to 4 m, so that shots pass over low
   ones. Before, the concept's were all higher.
 - Hidden weaknesses, freezing and immunity to poison, which the owner suggested on

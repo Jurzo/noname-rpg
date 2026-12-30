@@ -31,7 +31,8 @@ are triggered in special cases. The details below are proposals. `[ASSUMPTION]`
    whatever is solid, so a tree or a rock gives cover.
 7. A shooter keeps its distance and backs off from a player who comes close. It is slower
    than the player, so it can be caught. When something is in the way of its shot, it walks
-   to the nearest place with a free line. Two shooters don't share a place.
+   to the nearest place with a free line. Two shooters don't share a place. Others that are
+   held up for a second walk through a shooter, so it can't close a narrow way.
 8. A rusher is a dark red pill with horns. A shooter is slimmer and coral, with a dark
    pointed hat and an ember, so that they can be told apart at a glance.
 

@@ -31,6 +31,9 @@ const SHOOT_EVERY: float = 2.0
 ## Where it is going, or not finite when it stays.
 var place: Vector3 = Vector3.INF
 
+## Metres beside a shot that must be free now. None while there is no good place, or it
+## would press against a player who stands close to a wall, without ever shooting.
+var _room: float = SHOT_SIDE
 var _look_wait: float = 0.0
 var _shot_wait: float = 0.0
 
@@ -47,7 +50,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _chase(delta: float) -> Vector3:
-	var free: bool = _can_hit_from(hurtbox.global_position)
+	var free: bool = _can_hit_from(hurtbox.global_position, _room)
 	if free and _shot_wait <= 0.0 and _distance_from(global_position) <= FARTHEST:
 		_shot_wait = SHOOT_EVERY
 		state = State.ATTACK
@@ -93,6 +96,7 @@ func _choose_place(free: bool) -> void:
 	place = Vector3.INF
 	if not free or here < NEAREST or here > FARTHEST:
 		place = _find_place()
+		_room = SHOT_SIDE if place.is_finite() else 0.0
 		if not place.is_finite() and (not free or here > FARTHEST):
 			# No good place is left, so at least closer.
 			place = target.global_position
@@ -150,7 +154,7 @@ func _is_good(there: Vector3) -> bool:
 
 
 ## Whether nothing solid is between a point and the target, and `room` metres beside that.
-func _can_hit_from(from: Vector3, room: float = SHOT_SIDE) -> bool:
+func _can_hit_from(from: Vector3, room: float) -> bool:
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
 	var to: Vector3 = target.center()
 	var side: Vector3 = _flat(to - from).normalized().cross(Vector3.UP) * room
