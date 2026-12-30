@@ -1,6 +1,6 @@
 # M-0008: Concept art for the crystal cave world
 
-Status: accepted
+Status: done
 Board: https://github.com/Jurzo/noname-rpg/issues/18
 
 ## Goal
@@ -62,6 +62,31 @@ Project skills to read first: `create-game-assets`, `game-visuals`,
 
 ## State
 
-- Done: accepted by @Jurzo in chat on 2026-12-29. Nothing is made yet.
-- Next: make the three rough versions.
-- Tried and rejected: nothing.
+- Done: accepted by @Jurzo in chat on 2026-12-29. Three rough versions were shown:
+  A, a violet geode; B, a flooded cave of pale dripstone; C, basalt columns over a
+  drop, lit by amber crystals. The owner chose A on 2026-12-29: "Cave A" (P1). It is
+  built in `scenes/concepts/crystal-cave/cave.tscn`, with the colours, shapes and
+  light in `docs/features/portals/design.md` (P6). The other two were removed; they
+  are in commit 0692355.
+- Also done: the player walks through the whole cave, and rock, pillars and
+  crystals fade while they hide the player, with M-0007's `SeeThrough`. Everything
+  that looks solid stops the player, after the owner found things to walk through in
+  the forest. The line in the forest's shadows isn't in the cave.
+- The owner's look on 2026-12-30: "The gatherable crystals and ores in the caves
+  could be located on the walls so that they are less likely to obstruct the
+  players movement in narrow passageways. The iron ore could be colored to be more
+  accurate to actual iron ore. Otherwise it looks ok." Both are done.
+- The first agent review found that the player could get stuck between crystals, and
+  that the portal and the boss didn't fade. The portal now does. Enemies and the boss
+  don't, because the owner said on 2026-12-30: "Enemies should stay solid".
+- The pull request is 24. M-0006 and M-0007, which it builds on, are merged.
+- The second and third agent reviews found nothing that must be fixed.
+- The owner approved on 2026-12-30: "ore and crystals are ok and 24 can be merged"
+  (P3, P7).
+- Next: nothing here. M2 builds the real cave from
+  `docs/features/portals/design.md`. A highlighted outline for a hidden player is a
+  mission of its own.
+- Tried and rejected: a bright B, because it looked like a meadow. A blue floor in
+  A, because the player stood out less. Blender wasn't needed.
+  Convex collision shapes with many corners, because Godot's physics now and then
+  holds the player at them for good. Boxes and cylinders don't.
