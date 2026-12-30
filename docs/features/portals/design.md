@@ -70,6 +70,62 @@ proposal. `[ASSUMPTION]`
 | Portals open at once | 1, then 2 | portals | |
 | Worlds with a person to rescue | 20, or 100 with the modifier | % | |
 
+## Look of the forest
+
+The first world is a forest of giant old trees that shut out the sky, with pools of
+sunlight. On 2026-12-29 the owner chose it from three rough versions: "C, the
+objects obstructing view of the player should fade slightly". The others were cold
+pines by a stream and red birches. The owner approved the finished
+picture on 2026-12-30: "Forest looks great" (M-0007).
+
+See it: open `scenes/concepts/forest/forest.tscn` and press F6. The player walks as
+in the game, and Z switches between near and far. The layout is only for the
+picture.
+
+1. Trunks are as wide as a house, stand on spread roots and go up out of the
+   picture. They are scenery and can't be gathered.
+2. What can be gathered is brighter than everything around it: small yellow trees,
+   near-white blocks of stone, and dark rocks with orange lumps and green rust.
+3. The entrance is warm: brown leaves on the ground, green ferns, red mushrooms, and
+   flowers only around the portal.
+4. Farther in it gets cold and dark: violet ground, grey-blue trunks, bigger violet
+   mushrooms, bare thorns and more shade.
+5. A path of moss leads from the portal to a place of interest. Here that is a
+   hollow, broken giant with pink eyes in the dark.
+6. Unlike the hub, it has no grass, fences, straight lines or anything built, apart
+   from the portal.
+7. Enemies are red, and nothing else in the wild part is. The player's blue is only
+   in the portal and, darker, in water.
+
+8. Whatever looks solid stops the player: trunks, roots, logs, rocks, stumps,
+   mushrooms and thorns. Ferns, flowers, leaves, moss paths and shallow water don't.
+
+| Light | Value |
+|---|---|
+| Sun | `ffe6b0`, energy 1.1, 62° above the ground, from the front left |
+| Light in the shade | `9c98d8`, energy 0.72 |
+| Shade | round patches from unseen leaves 18 m up, more and larger farther in |
+| Danger on the ground | `ff5a9a`, reaches 4.4 m |
+
+Two colours mean a surface with patches of both.
+
+| Surface | Entrance | Farther in |
+|---|---|---|
+| Ground | `a5794f`, `966c48` | `4a4668`, `423f5f` |
+| Bark | `6e4a44`, `5c3d3a` | `4a4a5a`, `3e3f50` |
+| Ferns | `5cc08a` | `3f8a8a` |
+| Mushrooms, dots | `b8563f`, `f3dfb8` | `7a4fa8`, `c79af0` |
+| Moss path | `6fae62`, `62a05a` | the same |
+| Moss on trees | `5aa86a` | the same |
+| Water | | `1f4668`, `2f6a8a` |
+
+| To gather, or to fight | Colour |
+|---|---|
+| Trees | `d8e850`, `ecf47a`; trunk `e8c08a` |
+| Stone | `e6e4de` |
+| Copper | `ff8b3a` and rust `4fd0b0` on `5b5866` |
+| Enemies | `d23a46`, eyes `ffd24a` |
+
 ## Edge cases
 
 - Quitting inside a world: the player continues in the same place after loading.
@@ -91,3 +147,5 @@ proposal. `[ASSUMPTION]`
 ## History
 
 - 2026-12-29: designed.
+- 2026-12-29: look of the forest chosen from three rough versions (M-0007).
+- 2026-12-30: look of the forest approved (M-0007).

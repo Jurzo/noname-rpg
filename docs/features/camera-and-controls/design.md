@@ -16,6 +16,11 @@ with controller ok."
 3. The device used last decides the aim, without a setting.
 4. The camera turns in equal steps. Quick presses add up.
 5. The camera follows equally fast at any frame rate.
+6. Whatever hides the character from the camera fades while it is in the way. The
+   owner asked for it on 2026-12-29: "the objects obstructing view of the player
+   should fade slightly", and on 2026-12-30: "The fade strength level is ok". An object fades as a whole and loses its outline
+   meanwhile. It is an object that is in the group `can_hide`, in a scene with a
+   `SeeThrough` node. So far that is only the forest concept (M-0007).
 
 | | Keyboard and mouse | Controller |
 |---|---|---|
@@ -39,14 +44,21 @@ Attacks are on the triggers so that the right thumb can keep aiming.
 | One turn | 45 | degrees | `camera_rig.gd` |
 | Follow rate | 10 | per second; trails a walking character by 0.5 m | `camera_rig.gd` |
 | Turn rate | 12 | per second; most of a turn takes 0.2 s | `camera_rig.gd` |
+| Fade of what is in the way | 65 | % see-through | `see_through.gd` |
+| Time to fade | 0.2 | s | `see_through.gd` |
 | Stick dead zone | 0.2 | of full tilt | `project.godot` |
 
 ## Open questions
 
-- Tall objects can hide the character. Turning the camera helps; is it enough
-  in a generated world?
+- Should things that hide an enemy fade too? Now only what hides the player does.
+- Should a big enemy fade when it hides the player? Now it doesn't.
+- Trees taller than about 20 m reach above the camera, which then cuts through
+  them. The forest concept moves the camera 34 m further back. How far the
+  camera sees must grow by the same amount, or shadows get paler near the top of
+  the picture. The game needs the same once it has such trees.
 
 ## History
 
 - 2026-12-29: built and accepted (M-0002).
 - 2026-12-29: attack and dodge buttons added (M-0004).
+- 2026-12-29: things in the way fade (M-0007).

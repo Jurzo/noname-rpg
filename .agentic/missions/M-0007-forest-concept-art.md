@@ -1,6 +1,6 @@
 # M-0007: Concept art for the forest world
 
-Status: accepted
+Status: done
 Board: https://github.com/Jurzo/noname-rpg/issues/17
 
 ## Goal
@@ -58,6 +58,32 @@ Project skills to read first: `create-game-assets`, `game-visuals`,
 
 ## State
 
-- Done: accepted by @Jurzo in chat on 2026-12-29. Nothing is made yet.
-- Next: make the three rough versions.
-- Tried and rejected: nothing.
+- Done: accepted by @Jurzo in chat on 2026-12-29. Three rough versions were shown:
+  A, cold pines by a stream; B, red birches in autumn; C, giant old trees. The owner
+  chose C on 2026-12-29: "C, the objects obstructing view of the player should fade
+  slightly" (P1). It is finished in `scenes/concepts/forest/`, with the colours,
+  shapes and light in `docs/features/portals/design.md` (P6). The other two were
+  removed; they are in commit 6c018e0.
+- The fade the owner asked for is `scenes/camera/see_through.gd`, tested in
+  `tests/test_see_through.gd`. The player can walk in the scene, to try it.
+- The owner walked in the scene on 2026-12-30: "The fade strength level is ok". Two
+  things were wrong and are fixed. Shadows got paler above a line near the top,
+  because they faded out near the end of the camera's reach. The log and other
+  solid-looking objects could be walked through. `tests/test_forest_concept.gd`
+  covers both.
+- The owner approved the look on 2026-12-30, after walking in the scene and getting
+  the new pictures: "Forest looks great" (P7).
+- The first review found that the player stuck to solid things. With one many-cornered
+  shape for each object, the player got stuck for good 5 times in 4,161 pushes in
+  random directions. With boxes and cylinders it was 0 in 4,320. It was also 0 with
+  the same many-cornered shapes in Jolt, Godot's newer physics engine, which the
+  project doesn't use. That is worth a mission before worlds are generated.
+- Asked on 2026-12-30 whether the forest may be merged once its review passes,
+  @Jurzo answered: "yes". The second review passed. The owner was asked what looks
+  gatherable but didn't say (P3), and didn't comment on P4 or on the enemies (P5).
+- Next: nothing here. M2 builds the real forest from
+  `docs/features/portals/design.md`.
+- Tried and rejected: green ground and a tan path, because it looked like the hub.
+  Small glints on what can be gathered and specks of light in the air, because the
+  outlines turned them black. Fading per pixel in the shared shader, because
+  see-through materials get no outlines. Blender wasn't needed.
