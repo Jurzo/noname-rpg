@@ -63,7 +63,8 @@ Project skills to read first: `godot-physics`, `physics-tuning`, and
 - The owner was asked to play the test room and the forest concept, and answered on
   2026-12-30 (P6): "game feels ok after physics change". They approved the merge the
   same day, once a review passes.
-- Next: the second review, then the merge.
+- The second review found nothing left to fix.
+- Next: nothing here. The bow (M-0016) builds on this.
 - Tried and rejected: testing with thorn bushes or roots near the middle of the world.
   They held players too seldom for a test that must fail each time. Also using
   only the thread limit against the warning: it still came in 1 of 109 runs of the tests.
