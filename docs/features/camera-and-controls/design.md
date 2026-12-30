@@ -20,7 +20,9 @@ with controller ok."
    owner asked for it on 2026-12-29: "the objects obstructing view of the player
    should fade slightly", and on 2026-12-30: "The fade strength level is ok". An object fades as a whole and loses its outline
    meanwhile. It is an object that is in the group `can_hide`, in a scene with a
-   `SeeThrough` node. So far that is only the forest concept (M-0007).
+   `SeeThrough` node. So far those are the forest and
+   the crystal cave concepts (M-0007, M-0008). Enemies never fade, as the owner
+   decided on 2026-12-30: "Enemies should stay solid".
 
 | | Keyboard and mouse | Controller |
 |---|---|---|
@@ -51,7 +53,6 @@ Attacks are on the triggers so that the right thumb can keep aiming.
 ## Open questions
 
 - Should things that hide an enemy fade too? Now only what hides the player does.
-- Should a big enemy fade when it hides the player? Now it doesn't.
 - Trees taller than about 20 m reach above the camera, which then cuts through
   them. The forest concept moves the camera 34 m further back. How far the
   camera sees must grow by the same amount, or shadows get paler near the top of
