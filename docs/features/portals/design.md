@@ -1,6 +1,6 @@
 # Portals and worlds
 
-**Status:** designed · **Updated:** 2026-12-29 · [GDD](../../GDD.md)
+**Status:** designed · **Updated:** 2026-12-30 · [GDD](../../GDD.md)
 
 A portal is a recipe for a world. The player learns what each ingredient does and
 gets better at making the world they need: more iron, a harder fight, a person to
@@ -46,7 +46,8 @@ proposal. `[ASSUMPTION]`
    what would be lost and asks first.
 8. After dying, the player wakes in the hub with all gear. Materials gathered on
    that trip stay where the player died and can be fetched while the portal is
-   open. Dying again before fetching them loses the older pile.
+   open. Dying again before fetching them loses the older pile. The experience
+   gained on that trip is lost (D-0007).
 
 **Generating a world**
 
@@ -57,6 +58,8 @@ proposal. `[ASSUMPTION]`
 11. Every place of interest, the [boss](../enemies/design.md), and enough resources to pay for the next portal, can
     be reached from the entrance. A world that fails this is generated again.
 12. Danger rises with distance from the entrance. No enemy starts near it.
+13. The biome decides the shape: a forest is one open area, and a cave branches into open
+    areas joined by paths (D-0006).
 
 ## Numbers
 
@@ -185,14 +188,15 @@ Two colours mean a surface with patches of both.
 - Closing a portal while inside its world isn't possible.
 - A person already found but not brought home is lost with the world. The
   closing message names them.
-- A new version of the game may generate worlds differently. How saved open
-  worlds survive that must be settled before saving is built.
+- A new version of the game may generate worlds differently. If an open world no
+  longer fits, it is rebuilt when the game starts (D-0008). A player who was
+  inside wakes at the camp in the hub, with what lay in the world in a loot sack, and an
+  NPC scolds them for sleeping in a dangerous place (D-0010).
 
 ## Open questions
 
 - Which special portals should there be? None are planned yet. Ideas: an unstable
   portal that closes after a set time. The player should know before stepping in.
-- Is the world one open area, or areas joined by paths? Assumed: one open area.
 - Does the player bring a rescued person home by escorting them, or do they go
   through the portal by themselves? Assumed: by themselves, once the enemies
   around them are defeated.
@@ -203,3 +207,4 @@ Two colours mean a surface with patches of both.
 - 2026-12-29: look of the crystal cave chosen from three rough versions (M-0008).
 - 2026-12-29: look of the forest chosen from three rough versions (M-0007).
 - 2026-12-30: look of the forest approved (M-0007).
+- 2026-12-30: shape of worlds, cost of dying and updates decided (D-0006 to D-0010).
