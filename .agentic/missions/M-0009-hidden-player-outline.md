@@ -70,6 +70,7 @@ Project skills to read first: `godot-shaders`, `shader-programming`.
   "outline in 26 looks ok as well" (P6).
 - The agent review found nothing that must be fixed. When a dodge leans the head into
   something solid, the part inside it gets the line too.
-- Next: the owner approves the merge of pull request 26.
+- The owner approved the merge of pull request 26 in chat on 2026-12-30, once its review
+  passed. It has.
 - Tried and rejected: a second picture of the players alone, which was the first plan.
   Marking them in the same picture needs no second camera.
