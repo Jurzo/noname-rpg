@@ -208,6 +208,22 @@ func test_does_not_hurt_other_enemies() -> void:
 	_close_room()
 
 
+func test_one_that_is_held_up_passes_it_and_then_not_any_more() -> void:
+	await _open_room(Vector3(0, 0, -3))
+	var rusher: Rusher = (load("res://scenes/rusher/rusher.tscn") as PackedScene).instantiate()
+	rusher.position = Vector3(0, 0, -4)
+	_main.add_child(rusher)
+	rusher._pass_who_gives_way(Vector3.BACK, 0.0)
+	check(rusher.get_collision_exceptions().is_empty(), "not held up yet")
+	rusher._pass_who_gives_way(Vector3.BACK, Enemy.HELD_UP_TIME)
+	check(_shooter in rusher.get_collision_exceptions(), "walks through the shooter")
+	rusher.global_position = Vector3(0, 0, -6)
+	rusher._pass_who_gives_way(Vector3.BACK, 0.0)
+	check(rusher.get_collision_exceptions().is_empty(), "solid for each other again")
+	check(_shooter.get_collision_exceptions().is_empty(), "the shooter too")
+	_close_room()
+
+
 func test_a_slow_makes_it_walk_at_half_speed() -> void:
 	await _open_room(Vector3(8, 0, -9))
 	_player.global_position = Vector3(-8, 0, 9)
