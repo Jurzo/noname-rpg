@@ -1,6 +1,6 @@
 # M-0017: Magic
 
-Status: in progress
+Status: done
 Board: https://github.com/Jurzo/noname-rpg/issues/34
 
 ## Goal
@@ -50,8 +50,10 @@ Project skills to read first: `game-visuals`, `game-feel`, `godot-shaders`.
 - Done: accepted by @Jurzo in chat on 2026-12-30. The staff, the bolt, the blast and focus
   are built, with tests for P1 to P4 and P7 in `tests/test_magic.gd` and the devices in
   `tests/test_input_map.gd`. Pictures for P2, P3, P5 and P7 are in the project thread.
-- Next: the owner plays it (P6), then approves the merge.
-- Choices the mission didn't settle, for the owner to judge: the third weapon is a staff,
+- The owner played it and approved the merge in chat on 2026-12-30 (P6): "The magic feels ok
+  and you may merge 40". The review of 3baf737 was "ready for the owner".
+- Next: nothing. M-0018 builds on it.
+- Choices the mission didn't settle, in the version the owner played: the third weapon is a staff,
   and its crystal goes dark without focus for a bolt; "Not enough focus" shows above the
   character; the bolt flies 12 m at 22 m/s and bends to enemies like an arrow; the 2.5 m
   count to an enemy's side; a blast lands in front of a wall; with a controller it looks for
@@ -60,7 +62,7 @@ Project skills to read first: `game-visuals`, `game-feel`, `godot-shaders`.
   recoveries.
 - For P5, a blast stays flat on the ground: a rim, a ring and a short wave, drawn under the
   red of a warning. Only its small sparks and a brief light rise above it.
-- Which spell has which effect is the builder's choice (P7), for the owner to judge. No spell
+- Which spell has which effect is the builder's choice (P7), and the owner played it so. No spell
   stuns, because the sword's heavy attack already leaves enemies helpless. Alternatives: the
   blast stuns briefly instead of slowing, or the bolt slows and the blast poisons. All
   three at once would need a third spell. Only enemies can be slowed so far.
