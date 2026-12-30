@@ -1,6 +1,6 @@
 # M-0019: The first boss
 
-Status: draft
+Status: accepted
 Board: https://github.com/Jurzo/noname-rpg/issues/36
 
 ## Goal
@@ -50,6 +50,6 @@ Project skills to read first: `game-ai`, `game-feel`, `game-visuals`,
 
 ## State
 
-- Done: nothing yet.
-- Next: the owner accepts the mission.
+- Done: accepted by @Jurzo in chat on 2026-12-30. Nothing is built yet.
+- Next: build it after M-0018.
 - Tried and rejected: nothing yet.

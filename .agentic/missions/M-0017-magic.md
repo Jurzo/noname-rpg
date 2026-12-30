@@ -1,6 +1,6 @@
 # M-0017: Magic
 
-Status: draft
+Status: accepted
 Board: https://github.com/Jurzo/noname-rpg/issues/34
 
 ## Goal
@@ -42,6 +42,6 @@ Project skills to read first: `game-visuals`, `game-feel`, `godot-shaders`.
 
 ## State
 
-- Done: nothing yet.
-- Next: the owner accepts the mission.
+- Done: accepted by @Jurzo in chat on 2026-12-30. Nothing is built yet.
+- Next: build it after M-0016.
 - Tried and rejected: nothing yet.
