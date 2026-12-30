@@ -1,6 +1,6 @@
 # D-0009: When does the player get the experience from a trip?
 
-Status: open
+Status: answered
 Mission: none yet. It comes with skill paths.
 
 Dying on a trip loses the experience gained on it (D-0007).
@@ -18,4 +18,4 @@ Recommended: A, because losing something never received hurts less than losing a
 
 ## Answer
 
-None yet.
+@Jurzo, in chat on 2026-12-30: A, "Only once you're home".

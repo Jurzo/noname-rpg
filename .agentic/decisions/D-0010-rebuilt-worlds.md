@@ -1,6 +1,6 @@
 # D-0010: What happens to what the player left in a world that is rebuilt?
 
-Status: open
+Status: answered
 Mission: M-0015
 
 An update that breaks open worlds rebuilds them on launch (D-0008). The rebuilt world has
@@ -18,4 +18,5 @@ Recommended: A, because an update isn't the player's fault.
 
 ## Answer
 
-None yet.
+@Jurzo, in chat on 2026-12-30: like A, but told as a small scene. "Wake up at the camp
+with a loot sack beside you and an NPC reprimanding you for sleeping in a dangerous place."

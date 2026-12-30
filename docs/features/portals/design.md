@@ -189,8 +189,9 @@ Two colours mean a surface with patches of both.
 - A person already found but not brought home is lost with the world. The
   closing message names them.
 - A new version of the game may generate worlds differently. If an open world no
-  longer fits, it is rebuilt when the game starts (D-0008). What happens to what lay in
-  it is open (D-0010).
+  longer fits, it is rebuilt when the game starts (D-0008). A player who was
+  inside wakes at the camp in the hub, with what lay in the world in a loot sack, and an
+  NPC scolds them for sleeping in a dangerous place (D-0010).
 
 ## Open questions
 
@@ -206,4 +207,4 @@ Two colours mean a surface with patches of both.
 - 2026-12-29: look of the crystal cave chosen from three rough versions (M-0008).
 - 2026-12-29: look of the forest chosen from three rough versions (M-0007).
 - 2026-12-30: look of the forest approved (M-0007).
-- 2026-12-30: shape of worlds, cost of dying and updates decided (D-0006 to D-0008).
+- 2026-12-30: shape of worlds, cost of dying and updates decided (D-0006 to D-0010).

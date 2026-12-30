@@ -59,8 +59,8 @@ one discipline takes about 4 hours to finish.
 - Finding something that teaches a skill the player already has gives experience
   instead.
 - A hit gives experience by the weapon that made it, even after switching weapons.
-- Dying on a trip loses the experience gained on it (D-0007). Assumed: experience is given
-  on coming home, so dying never takes away levels or skills. That is open (D-0009).
+- Dying on a trip loses the experience gained on it (D-0007). It is given on
+  coming home, so dying never takes away levels or skills (D-0009).
 
 ## Open questions
 
@@ -71,4 +71,4 @@ one discipline takes about 4 hours to finish.
 ## History
 
 - 2026-12-29: designed.
-- 2026-12-30: dying loses the experience of the trip (D-0007).
+- 2026-12-30: a trip's experience is given on coming home (D-0007, D-0009).

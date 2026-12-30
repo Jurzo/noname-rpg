@@ -138,8 +138,8 @@ owner's answers.
 - [D-0006](../.agentic/decisions/D-0006-world-shape.md): forests are open, caves are open areas joined by paths.
 - [D-0007](../.agentic/decisions/D-0007-cost-of-dying.md): dying leaves the trip's materials behind to fetch, and loses its experience.
 - [D-0008](../.agentic/decisions/D-0008-open-worlds-and-updates.md): an update that breaks open worlds rebuilds them on launch.
-- [D-0009](../.agentic/decisions/D-0009-experience-on-return.md), open: when the experience from a trip is given.
-- [D-0010](../.agentic/decisions/D-0010-rebuilt-worlds.md), open: what happens to what lies in a rebuilt world.
+- [D-0009](../.agentic/decisions/D-0009-experience-on-return.md): a trip's experience counts once the player is home.
+- [D-0010](../.agentic/decisions/D-0010-rebuilt-worlds.md): after a rebuild the player wakes at the camp, with a sack of what was left.
 
 ## Open questions
 
@@ -169,7 +169,7 @@ Risks, and how to find out:
 
 ## Change log
 
-**0.6 (2026-12-30):** fighting comes before the loop, and the shape of worlds, the cost of dying and updates are decided (D-0005 to D-0008).
+**0.6 (2026-12-30):** fighting comes before the loop, and the shape of worlds, the cost of dying and updates are decided (D-0005 to D-0010).
 
 **0.5 (2026-12-29):** pixelated cel-shaded look built and accepted ([design](features/pixelated-look/design.md)).
 
