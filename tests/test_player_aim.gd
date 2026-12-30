@@ -70,6 +70,25 @@ func test_faces_where_it_walks_without_the_right_stick() -> void:
 	_close_room()
 
 
+func test_the_bow_aims_at_the_enemy_under_the_mouse() -> void:
+	await _open_room()
+	var dummy: Node3D = _main.get_node("TestRoom/Dummy1")
+	dummy.global_position = _player.global_position + Vector3.RIGHT * 4.0
+	var head: Vector3 = dummy.global_position + Vector3.UP * 1.7
+	_move_mouse(_rig.camera.unproject_position(head))
+	await run_physics(0.1)
+	check(_player.facing().distance_to(Vector3.RIGHT) > 0.1, "the sword aims at the floor behind the head")
+	_player.switch_to(1)
+	await run_physics(0.1)
+	check_direction(_player.facing(), Vector3.RIGHT, "facing with the bow")
+	check_eq(_player.aim_help, 0.0, "degrees of help with a mouse")
+	_move_stick(JOY_AXIS_RIGHT_X, 1.0)
+	await run_physics(0.05)
+	check_eq(_player.aim_help, 8.0, "degrees of help with a controller")
+	_move_stick(JOY_AXIS_RIGHT_X, 0.0)
+	_close_room()
+
+
 func _open_room() -> void:
 	_main = room_without_rushers()
 	_player = _main.get_node("Player")

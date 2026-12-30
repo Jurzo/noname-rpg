@@ -5,6 +5,9 @@
 [ext_resource type="Script" path="res://scenes/combat/hurtbox.gd" id="2"]
 [ext_resource type="Script" path="res://scenes/player/player_look.gd" id="3"]
 [ext_resource type="Resource" path="res://scenes/combat/starting_sword.tres" id="4"]
+[ext_resource type="Resource" path="res://scenes/combat/starting_bow.tres" id="5"]
+[ext_resource type="Script" path="res://scenes/combat/weapon_data.gd" id="6"]
+[ext_resource type="Script" path="res://scenes/player/bow_look.gd" id="7"]
 [ext_resource type="Shader" path="res://scenes/player/slash.gdshader" id="slash"]
 [ext_resource type="Material" path="res://scenes/pixel_look/hidden_outline.tres" id="hidden"]
 
@@ -44,13 +47,37 @@ shader = ExtResource("slash")
 material = SubResource("slash")
 size = Vector2(2, 2)
 
+[sub_resource type="ShaderMaterial" id="wood"]
+shader = ExtResource("toon")
+shader_parameter/color = Color(0.62, 0.36, 0.2, 1)
+
+[sub_resource type="BoxMesh" id="limb_mesh"]
+material = SubResource("wood")
+size = Vector3(0.12, 0.12, 1)
+
+[sub_resource type="ShaderMaterial" id="string"]
+shader = ExtResource("toon")
+shader_parameter/color = Color(0.92, 0.9, 0.82, 1)
+
+[sub_resource type="BoxMesh" id="string_mesh"]
+material = SubResource("string")
+size = Vector3(0.04, 0.04, 1)
+
+[sub_resource type="ShaderMaterial" id="nocked"]
+shader = ExtResource("toon")
+shader_parameter/color = Color(0.85, 0.7, 0.45, 1)
+
+[sub_resource type="BoxMesh" id="nocked_mesh"]
+material = SubResource("nocked")
+size = Vector3(0.09, 0.09, 0.9)
+
 [node name="Player" type="CharacterBody3D" groups=["players"]]
 collision_layer = 2
 collision_mask = 5
 floor_constant_speed = true
 floor_snap_length = 0.3
 script = ExtResource("1")
-weapon = ExtResource("4")
+weapons = Array[ExtResource("6")]([ExtResource("4"), ExtResource("5")])
 
 [node name="Shape" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
@@ -86,6 +113,43 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 [node name="Blade" type="MeshInstance3D" parent="Look/Weapon"]
 material_overlay = ExtResource("hidden")
 mesh = SubResource("blade_mesh")
+
+[node name="Bow" type="Node3D" parent="Look" node_paths=PackedStringArray("player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+visible = false
+script = ExtResource("7")
+player = NodePath("../..")
+
+[node name="Grip" type="Node3D" parent="Look/Bow"]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 0, 0.1, -0.78)
+
+[node name="UpperInner" type="MeshInstance3D" parent="Look/Bow/Grip"]
+material_overlay = ExtResource("hidden")
+mesh = SubResource("limb_mesh")
+
+[node name="LowerInner" type="MeshInstance3D" parent="Look/Bow/Grip"]
+material_overlay = ExtResource("hidden")
+mesh = SubResource("limb_mesh")
+
+[node name="UpperOuter" type="MeshInstance3D" parent="Look/Bow/Grip"]
+material_overlay = ExtResource("hidden")
+mesh = SubResource("limb_mesh")
+
+[node name="LowerOuter" type="MeshInstance3D" parent="Look/Bow/Grip"]
+material_overlay = ExtResource("hidden")
+mesh = SubResource("limb_mesh")
+
+[node name="UpperString" type="MeshInstance3D" parent="Look/Bow/Grip"]
+material_overlay = ExtResource("hidden")
+mesh = SubResource("string_mesh")
+
+[node name="LowerString" type="MeshInstance3D" parent="Look/Bow/Grip"]
+material_overlay = ExtResource("hidden")
+mesh = SubResource("string_mesh")
+
+[node name="Arrow" type="MeshInstance3D" parent="Look/Bow/Grip"]
+material_overlay = ExtResource("hidden")
+mesh = SubResource("nocked_mesh")
 
 [node name="Slash" type="MeshInstance3D" parent="Look"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)

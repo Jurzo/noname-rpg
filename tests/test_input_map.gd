@@ -4,13 +4,15 @@ const WITH_BOTH: Array[StringName] = [
 	&"move_left", &"move_right", &"move_up", &"move_down", &"camera_turn_left", &"camera_turn_right",
 	&"dodge", &"restart_room"
 ]
-const MOUSE_AND_CONTROLLER: Array[StringName] = [&"attack_light", &"attack_heavy"]
+const MOUSE_AND_CONTROLLER: Array[StringName] = [&"attack_light", &"attack_heavy", &"weapon_next"]
+## A controller goes through the weapons with one button instead.
+const KEYBOARD_ONLY: Array[StringName] = [&"weapon_1", &"weapon_2"]
 ## With a mouse, the cursor's place is the aim, so these have no key.
 const CONTROLLER_ONLY: Array[StringName] = [&"aim_left", &"aim_right", &"aim_up", &"aim_down"]
 
 
 func test_every_action_has_its_bindings() -> void:
-	for action: StringName in WITH_BOTH:
+	for action: StringName in WITH_BOTH + KEYBOARD_ONLY:
 		check(_has_key(action), "%s has a key" % action)
 	for action: StringName in MOUSE_AND_CONTROLLER:
 		check(_has_mouse_button(action), "%s has a mouse button" % action)
@@ -21,7 +23,8 @@ func test_every_action_has_its_bindings() -> void:
 func test_no_action_is_missing_from_this_test() -> void:
 	for action: StringName in _game_actions():
 		check(
-			action in WITH_BOTH + MOUSE_AND_CONTROLLER + CONTROLLER_ONLY, "%s is listed here" % action
+			action in WITH_BOTH + MOUSE_AND_CONTROLLER + CONTROLLER_ONLY + KEYBOARD_ONLY,
+			"%s is listed here" % action
 		)
 
 
@@ -37,7 +40,7 @@ func test_no_binding_is_shared() -> void:
 
 
 func test_keys_go_by_place_on_the_keyboard() -> void:
-	for action: StringName in WITH_BOTH:
+	for action: StringName in WITH_BOTH + KEYBOARD_ONLY:
 		for event: InputEvent in InputMap.action_get_events(action):
 			if event is InputEventKey:
 				var key: InputEventKey = event
@@ -132,6 +135,58 @@ func test_holding_a_trigger_attacks_once() -> void:
 	main.free()
 
 
+func test_every_device_switches_weapons() -> void:
+	var main: Node = room_without_rushers()
+	var player: Player = main.get_node("Player")
+	tree().root.add_child(main)
+	await run_physics(0.1)
+	# One flick of the wheel turns it by several notches, and counts once.
+	var flick: Callable = func(index: MouseButton) -> void:
+		for _notch: int in 4:
+			_mouse_button(index)
+			await run_physics(0.05)
+	for press: Array in [
+		[_tap.bind(KEY_2), "Bow", "2"],
+		[_tap.bind(KEY_2), "Bow", "2 again"],
+		[_tap.bind(KEY_1), "Sword", "1"],
+		[_button.bind(JOY_BUTTON_Y), "Bow", "Y"],
+		[_button.bind(JOY_BUTTON_Y), "Sword", "Y again"],
+		[flick.bind(MOUSE_BUTTON_WHEEL_DOWN), "Bow", "the wheel down"],
+		[flick.bind(MOUSE_BUTTON_WHEEL_UP), "Sword", "the wheel up"],
+	]:
+		await (press[0] as Callable).call()
+		await run_physics(0.3)
+		check_eq(player.weapon.title, press[1], "weapon after %s" % press[2])
+	main.free()
+
+
+func test_every_device_draws_and_shoots() -> void:
+	var main: Node = room_without_rushers()
+	var player: Player = main.get_node("Player")
+	tree().root.add_child(main)
+	player.switch_to(1)
+	await run_physics(0.1)
+	var shots: Array[float] = []
+	player.actions.shot.connect(func(drawn: float) -> void: shots.append(drawn))
+	for hold: Callable in [
+		func(down: bool) -> void: _mouse_button_to(MOUSE_BUTTON_LEFT, down),
+		func(down: bool) -> void: _axis(JOY_AXIS_TRIGGER_RIGHT, float(down)),
+	]:
+		shots.clear()
+		hold.call(true)
+		await run_physics(1.0)
+		check_eq(shots.size(), 0, "shots while held")
+		hold.call(false)
+		await run_physics(0.6)
+		check_eq(shots, [1.0] as Array[float], "shots after letting go")
+		hold.call(true)
+		hold.call(false)
+		await run_physics(0.6)
+		check_eq(shots.size(), 2, "shots after a quick press")
+		check_near(shots.back(), 0.0, 0.01, "draw of a quick press")
+	main.free()
+
+
 ## Compares with the camera's own axes, not with the maths the game uses.
 func _check_walks(player: Player, rig: CameraRig, wanted: Vector2, what: String) -> void:
 	var right: Vector3 = rig.camera.global_basis.x
@@ -197,9 +252,18 @@ func _button(index: JoyButton) -> void:
 		send(event)
 
 
+func _tap(code: Key) -> void:
+	_key(code, true)
+	_key(code, false)
+
+
 func _mouse_button(index: MouseButton) -> void:
 	for pressed: bool in [true, false]:
-		var event: InputEventMouseButton = InputEventMouseButton.new()
-		event.button_index = index
-		event.pressed = pressed
-		send(event)
+		_mouse_button_to(index, pressed)
+
+
+func _mouse_button_to(index: MouseButton, pressed: bool) -> void:
+	var event: InputEventMouseButton = InputEventMouseButton.new()
+	event.button_index = index
+	event.pressed = pressed
+	send(event)

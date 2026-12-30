@@ -21,18 +21,49 @@ border_width_right = 3
 border_width_bottom = 3
 border_color = Color(0.1, 0.09, 0.13, 1)
 
+[sub_resource type="StyleBoxFlat" id="slot"]
+content_margin_left = 10.0
+content_margin_top = 2.0
+content_margin_right = 10.0
+content_margin_bottom = 2.0
+bg_color = Color(0.1, 0.09, 0.13, 0.85)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.1, 0.09, 0.13, 1)
+
+[sub_resource type="StyleBoxFlat" id="in_hand"]
+content_margin_left = 10.0
+content_margin_top = 2.0
+content_margin_right = 10.0
+content_margin_bottom = 2.0
+bg_color = Color(0.27, 0.36, 0.55, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.95, 0.88, 0.6, 1)
+
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("1")
+slot_style = SubResource("slot")
+in_hand_style = SubResource("in_hand")
 
 [node name="Bars" type="VBoxContainer" parent="."]
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 24.0
-offset_top = -84.0
+offset_top = -119.0
 offset_right = 304.0
 offset_bottom = -24.0
 grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Weapons" type="HBoxContainer" parent="Bars"]
+layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 
