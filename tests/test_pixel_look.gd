@@ -49,6 +49,23 @@ func test_the_picture_matches_the_smooth_camera_and_fills_the_window() -> void:
 	tree().root.size = window_before
 
 
+func test_zooming_out_shows_more_in_smaller_pixels() -> void:
+	var main: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	var view: PixelView = main.get_node("PixelView")
+	var window_before: Vector2i = tree().root.size
+	tree().root.add_child(main)
+	tree().root.size = Vector2i(1920, 1080)
+	view.zoom_out = 1
+	view.update()
+	check_eq(view.picture.size, Vector2(view.viewport.size * 2), "2 screen pixels instead of 3")
+	check_near(view.source.size, 19.5, 0.001, "metres from top to bottom")
+	view.zoom_out = 9
+	view.update()
+	check_eq(view.picture.size, Vector2(view.viewport.size), "never smaller than a screen pixel")
+	main.free()
+	tree().root.size = window_before
+
+
 func test_the_picture_follows_by_itself() -> void:
 	var main: Node = room_without_rushers()
 	var rig: CameraRig = main.get_node("CameraRig")

@@ -1,6 +1,6 @@
 # M-0006: Concept art for the player hub
 
-Status: accepted
+Status: done
 Board: https://github.com/Jurzo/noname-rpg/issues/16
 
 ## Goal
@@ -62,6 +62,16 @@ Project skills to read first: `create-game-assets`, `game-visuals`,
 
 ## State
 
-- Done: accepted by @Jurzo in chat on 2026-12-29. Nothing is made yet.
-- Next: make the three rough versions.
-- Tried and rejected: nothing.
+- Done: accepted by @Jurzo in chat on 2026-12-29. Three rough versions were shown:
+  A, a timber homestead in the late afternoon; B, stone ruins at night; C, white
+  domes on a rock in the sea. The owner chose A on 2026-12-29: "Let's go with A"
+  (P1). It is finished in `scenes/concepts/hub/` as `hub.tscn` and
+  `hub_early.tscn`, with the colours, shapes and light in
+  `docs/features/hub/design.md` (P6). The other two were removed; they are in
+  commit 3a7a013.
+- Asked "If you like the finished hub, may I merge PR 22?", @Jurzo answered on
+  2026-12-29: "You may merge 20 and 22". That is taken as approval of the look
+  (P7). The owner didn't name the places (P3) or comment on the player (P5).
+- Next: nothing here. M2 builds the real hub from `docs/features/hub/design.md`.
+- Tried and rejected: thin upright blades of grass, because the outlines turned
+  them black. They lie flat instead. Blender wasn't needed.
