@@ -1,6 +1,6 @@
 # M-0018: An enemy that shoots, and fights in the forest
 
-Status: in progress
+Status: done
 Board: https://github.com/Jurzo/noname-rpg/issues/35
 
 ## Goal
@@ -50,8 +50,11 @@ Project skills to read first: `game-ai`, `level-design`, `godot-3d-essentials`.
   forest (`scenes/forest/`) and three fights (`scenes/main.tscn`) are built, with tests in
   `tests/test_shooter.gd` (P1 to P3) and `tests/test_forest.gd` (P5, P6). What enemies share
   is in `scenes/enemies/`. The test room's fight is `scenes/test_room/room_fight.tscn`.
-- Next: the owner looks at the pictures and the recording, plays it (P4, P5, P8) and
-  approves the merge.
+- The owner played it on 2026-12-30 and said about P8: "The ranged enemies felt like a good
+  motivator for switching to ranged. And occasional magic use helps with clearing melee
+  enemies".
+- The owner approved the merge in chat on 2026-12-30, once the reviewer's last check passes.
+- Next: nothing. M-0019 brings the first boss.
 - Choices the mission didn't settle, for the owner to judge: a shooter is a slim coral pill
   with a dark pointed hat and an ember that grows while it warns. A red lane shows where the
   shot will go. It warns for 0.7 s, walks at 3.5 m/s, stays within 6 to 9 m instead of 10, so
