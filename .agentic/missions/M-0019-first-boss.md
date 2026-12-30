@@ -1,6 +1,6 @@
 # M-0019: The first boss
 
-Status: in progress
+Status: done
 Board: https://github.com/Jurzo/noname-rpg/issues/36
 
 ## Goal
@@ -81,6 +81,9 @@ Project skills to read first: `game-ai`, `game-feel`, `game-visuals`,
   edge of the clearing: another way of moving gave them 7 wins of 8, in about the same time.
 - The first review found a ring around the boss in which it hardly attacked. It now throws
   when it hasn't got close enough to strike for 2 s.
-- Next: review by a separate agent. The owner is asked about P7, P8 and the merge.
+- The owner played it on 2026-12-30: "The fight feels a lot better now", and "You may merge when
+  review passes". The last review found nothing that must be fixed. The owner didn't answer P7's
+  2 to 4 minutes or P8 in so many words.
+- Next: nothing. The owner asked to stop work after this merge.
 - Tried and rejected: opening the heart after every slam and sweep, and poison only through
   the heart (it left the staff too weak alone).
