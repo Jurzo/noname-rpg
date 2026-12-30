@@ -10,12 +10,13 @@ limited by focus instead of time.
 
 ## Not included
 
-- More spells, damage types such as fire, enchanting and the skill path.
+- More spells, damage types such as fire, enchanting and the skill path. Poison and a slow
+  came in later, see P7.
 
 ## Acceptance
 
-- P1: A bolt costs 10 focus and does 15 damage. A blast costs 30 focus and hits every enemy
-  within 2.5 m of the aim point once, for 20. Check: a new test
+- P1: A bolt costs 10 focus and does 5 damage. A blast costs 30 focus and hits every enemy
+  within 2.5 m of the aim point once, for 10. Check: a new test. It was 15 and 20 until P7
 - P2: Without enough focus the spell doesn't start, and the player sees why. Check: a new
   test, and a screenshot
 - P3: Focus refills by 5 points per second up to 100, and is shown beside health and
@@ -24,6 +25,10 @@ limited by focus instead of time.
 - P5: Spells never hide an enemy's warning. Check: screenshots of a blast on three rushers
 - P6: Each of the three weapons has a moment where it is the best choice. Check: owner
   plays it
+- P7: Spells do less damage and have effects instead, as the owner asked in chat on
+  2026-12-30: "The magic spells could be made less damaging and then have other effects like
+  slows, stuns and poison". A bolt poisons for 2 damage a second during 4 s, and a blast
+  slows to half speed for 3 s. Both show on the enemy. Check: a new test, and screenshots
 
 ## Plan
 
@@ -43,8 +48,8 @@ Project skills to read first: `game-visuals`, `game-feel`, `godot-shaders`.
 ## State
 
 - Done: accepted by @Jurzo in chat on 2026-12-30. The staff, the bolt, the blast and focus
-  are built, with tests for P1 to P4 in `tests/test_magic.gd` and the devices in
-  `tests/test_input_map.gd`. Pictures for P2, P3 and P5 are in the project thread.
+  are built, with tests for P1 to P4 and P7 in `tests/test_magic.gd` and the devices in
+  `tests/test_input_map.gd`. Pictures for P2, P3, P5 and P7 are in the project thread.
 - Next: the owner plays it (P6), then approves the merge.
 - Choices the mission didn't settle, for the owner to judge: the third weapon is a staff,
   and its crystal goes dark without focus for a bolt; "Not enough focus" shows above the
@@ -55,11 +60,17 @@ Project skills to read first: `game-visuals`, `game-feel`, `godot-shaders`.
   recoveries.
 - For P5, a blast stays flat on the ground: a rim, a ring and a short wave, drawn under the
   red of a warning. Only its small sparks and a brief light rise above it.
+- Which spell has which effect is the builder's choice (P7), for the owner to judge. No spell
+  stuns, because the sword's heavy attack already leaves enemies helpless. Alternatives: the
+  blast stuns briefly instead of slowing, or the bolt slows and the blast poisons. All
+  three at once would need a third spell. Only enemies can be slowed so far.
 - Simulated fights against three rushers from the 10 places of
-  `tests/test_weapon_fights.gd`, starting with full focus: the staff ends with 97 health on
-  average after 3.4 s without avoiding attacks, and 100 after 3.6 s when it dodges. The
-  sword had 57 after 4.0 s and the bow 78 after 6.9 s. The staff spent 73 focus, which takes
-  about 15 s to refill, so it wins one group fast but not the next one. The simulation was a
-  one-off, and the computer aims perfectly.
+  `tests/test_weapon_fights.gd`, starting with full focus. Average health and seconds,
+  without avoiding attacks: sword 57 after 4.0 s, bow 78 after 6.9 s, staff alone 86 after
+  10.7 s with one fight lost and no focus left, blasts and the sword 76 after 3.8 s, blasts
+  and the bow 96 after 5.6 s. So the staff helps the other weapons, and is weak alone. With
+  the first numbers (15 and 20 damage, no effects) it beat both alone: 97 after 3.4 s. The
+  simulation was a one-off, and the computer aims perfectly.
 - `Stamina` became `Reserve`, which holds stamina and focus.
-- Tried and rejected: nothing yet.
+- Tried and rejected: spells that only do damage, see above. Cutting the mouse ray at the
+  height of the feet: blasts missed the cursor on higher and lower ground.

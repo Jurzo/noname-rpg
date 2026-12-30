@@ -8,7 +8,9 @@
 
 [sub_resource type="Resource" id="light"]
 script = ExtResource("1")
-damage = 15
+damage = 5
+poison_damage = 2
+poison_time = 4.0
 focus = 10.0
 wind_up = 0.1
 draw_time = 0.0
@@ -22,7 +24,9 @@ projectile = ExtResource("4")
 
 [sub_resource type="Resource" id="heavy"]
 script = ExtResource("2")
-damage = 20
+damage = 10
+slowed_to = 0.5
+slow_time = 3.0
 focus = 30.0
 wind_up = 0.15
 hit = 0.0

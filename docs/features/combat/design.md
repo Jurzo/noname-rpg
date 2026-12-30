@@ -27,6 +27,10 @@ rule says otherwise, the rules and numbers below are first proposals. `[ASSUMPTI
    character. The light attack is a bolt, which hits the first thing in its way. The
    heavy one is a blast: a ring on the ground shows where it will hit, and then it hits
    every enemy inside once. It doesn't interrupt enemies.
+   Spells do less damage than weapons and have effects instead, as the owner asked on
+   2026-12-30: a bolt poisons, and a blast slows. The same effect again starts its time
+   over, but doesn't add up. A slowed enemy walks slower, but its attacks keep their
+   timing. Poison shows as green bubbles, and a slow as a ring around the body.
 6. A dodge costs stamina and makes the player untouchable for part of it. Heavy
    attacks also cost stamina. Light attacks don't. Stamina doesn't refill during
    a dodge or heavy attack. A dodge goes where the player walks, or backwards
@@ -69,11 +73,13 @@ Values for starting gear in a danger 1 world.
 | Arrow speed | 35 | m/s | Aiming ahead of moving enemies |
 | Walking speed while drawing | 50 | % | |
 | Controller, a shot bends within | 8 | degrees | Shots at the wrong enemy |
-| Magic bolt | 15 | damage | |
+| Magic bolt | 5 | damage, before the poison | |
+| Poison | 2 for 4 | damage per s / s | Is it worth moving on to the next enemy? |
 | Magic bolt focus | 10 | points | |
 | Magic bolt, wind-up / recovery | 0.1 / 0.3 | s | |
 | Magic bolt, flight / speed | 12 / 22 | m / m/s | |
-| Blast | 20 | damage | Is it worth it on a single enemy? |
+| Blast | 10 | damage | Is it worth it on a single enemy? |
+| Slow | 50 for 3 | % of the walking speed that is left / s | Does it give time to switch weapons? |
 | Blast focus | 30 | points | |
 | Blast radius | 2.5 | m from its middle to the target's side | |
 | Blast, farthest / without an enemy ahead | 10 / 6 | m | |

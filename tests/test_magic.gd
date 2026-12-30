@@ -12,18 +12,18 @@ var _player: Player
 var _dummies: Array[TrainingDummy] = []
 
 
-func test_a_bolt_costs_10_focus_and_does_15_damage() -> void:
+func test_a_bolt_costs_10_focus_and_does_5_damage_at_once() -> void:
 	await _open_room([Vector3(0, 0, -5), Vector3(0, 0, -7)])
 	_player.attack_light()
 	await run_physics(TICK)
 	check_near(_focus(), 90.0, 0.2, "focus")
 	await run_physics(1.0)
-	check_eq(_health(0), 15, "health of the first in its way")
+	check_eq(_health(0), 25, "health of the first in its way")
 	check_eq(_health(1), 30, "health of the one behind")
 	_close_room()
 
 
-func test_a_blast_costs_30_focus_and_does_20_damage_once() -> void:
+func test_a_blast_costs_30_focus_and_does_10_damage_once() -> void:
 	await _open_room([Vector3(0, 0, -6)])
 	var hits: Array[int] = [0]
 	_dummies[0].hurtbox.was_hit.connect(
@@ -33,7 +33,7 @@ func test_a_blast_costs_30_focus_and_does_20_damage_once() -> void:
 	await run_physics(TICK)
 	check_near(_focus(), 70.0, 0.2, "focus")
 	await run_physics(1.5)
-	check_eq(_health(0), 10, "health")
+	check_eq(_health(0), 20, "health")
 	check_eq(hits[0], 1, "hits")
 	check_eq(_blasts().size(), 0, "blasts left")
 	_close_room()
@@ -50,8 +50,75 @@ func test_a_blast_hits_everyone_within_2_5_m() -> void:
 	_player.aim_point = PLAYER_AT + aim
 	_player.attack_heavy()
 	await run_physics(1.0)
-	check_eq([_health(0), _health(1), _health(2), _health(3)], [10, 10, 10, 30], "health")
+	check_eq([_health(0), _health(1), _health(2), _health(3)], [20, 20, 20, 30], "health")
 	check_eq(_player.hurtbox.health.current, 100, "health of the caster")
+	_close_room()
+
+
+func test_a_bolt_poisons_for_2_damage_a_second_during_4_s() -> void:
+	await _open_room([Vector3(0, 0, -4)])
+	_dummies[0].hurtbox.take(_staff.light, Vector3.FORWARD)
+	# Seconds later, health left.
+	for look: Array in [[0.9, 25], [0.2, 23], [1.0, 21], [1.0, 19], [1.0, 17], [2.0, 17]]:
+		await run_physics(look[0])
+		check_eq(_health(0), look[1], "health, %s s after the last look" % look[0])
+	_close_room()
+
+
+func test_poison_starts_over_but_does_not_add_up() -> void:
+	var effects: Effects = Effects.new()
+	var losses: Array[int] = [0]
+	var wait: Callable = func(seconds: float) -> void:
+		for _i: int in roundi(seconds / TICK):
+			losses[0] += int(effects.tick(TICK))
+	effects.add(_staff.light, Vector3.FORWARD)
+	# Hits that come faster than the poison don't hold it off.
+	for _hit: int in 4:
+		wait.call(0.5)
+		effects.add(_staff.light, Vector3.FORWARD)
+	check_eq(losses[0], 2, "losses in the first 2 s")
+	check_eq(effects.poison.damage, 2, "damage of one loss after five hits")
+	wait.call(10.0)
+	check_eq(losses[0], 6, "losses in all")
+	check(not effects.is_poisoned(), "it ends")
+
+
+func test_poison_defeats() -> void:
+	await _open_room([])
+	var rusher: Rusher = (load("res://scenes/rusher/rusher.tscn") as PackedScene).instantiate()
+	rusher.position = PLAYER_AT + Vector3(0, 0, -8)
+	_main.add_child(rusher)
+	await run_physics(0.05)
+	rusher.hurtbox.health.current = 6
+	rusher.hurtbox.take(_staff.light, Vector3.FORWARD)
+	check(not rusher.is_defeated(), "stands after the hit")
+	await run_physics(1.1)
+	check(rusher.is_defeated(), "falls to the poison")
+	check(not rusher.hurtbox.effects.is_poisoned(), "nothing is left on it")
+	await run_physics(0.5)
+	check(not is_instance_valid(rusher), "vanishes")
+	_close_room()
+
+
+func test_a_blast_slows_to_half_speed_for_3_s() -> void:
+	await _open_room([])
+	_player.position = Vector3(-9, 0, 9)
+	var rusher: Rusher = (load("res://scenes/rusher/rusher.tscn") as PackedScene).instantiate()
+	rusher.position = Vector3(9, 0, 9)
+	_main.add_child(rusher)
+	await run_physics(0.05)
+	rusher.wake()
+	await run_physics(0.5)
+	check_near(rusher.velocity.length(), 4.5, 0.05, "speed before")
+	rusher.hurtbox.take(_staff.heavy, Vector3.FORWARD)
+	await run_physics(0.3)
+	check_near(rusher.velocity.length(), 2.25, 0.05, "speed when slowed")
+	check((rusher.get_node("Effects/Ring") as Node3D).visible, "the ring shows")
+	await run_physics(2.6)
+	check_near(rusher.velocity.length(), 2.25, 0.05, "speed just before 3 s")
+	await run_physics(0.4)
+	check_near(rusher.velocity.length(), 4.5, 0.05, "speed after 3 s")
+	check(not (rusher.get_node("Effects/Ring") as Node3D).visible, "the ring is gone")
 	_close_room()
 
 
@@ -195,7 +262,7 @@ func test_a_blast_does_not_hit_through_walls() -> void:
 	await run_physics(0.05)
 	_player.attack_heavy()
 	await run_physics(1.0)
-	check_eq(_health(0), 10, "health on this side")
+	check_eq(_health(0), 20, "health on this side")
 	check_eq(_health(1), 30, "health behind the wall")
 	_close_room()
 
@@ -208,7 +275,7 @@ func test_a_dodge_can_follow_a_spell_at_once() -> void:
 	await run_physics(0.2)
 	check_eq(_player.actions.phase, PlayerActions.Phase.DODGE, "phase")
 	await run_physics(0.6)
-	check_eq(_health(0), 10, "the blast hits all the same")
+	check_eq(_health(0), 20, "the blast hits all the same")
 	_close_room()
 
 

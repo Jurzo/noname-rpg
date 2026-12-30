@@ -124,7 +124,9 @@ func test_a_blast_lands_under_the_mouse_at_any_height() -> void:
 		_player.global_position = places[0]
 		_player.switch_to(2)
 		await run_physics(0.05)
-		_rig.global_position = _player.global_position
+		settle_camera(_rig)
+		# Or it could still move between the mouse and the blast.
+		_rig.set_process(false)
 		_move_mouse(_rig.camera.unproject_position(places[1]))
 		await run_physics(0.05)
 		_player.attack_heavy()
