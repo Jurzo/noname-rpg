@@ -55,12 +55,15 @@ Project skills to read first: `godot-physics`, `physics-tuning`, and
   fails the check. They run physics up to 100 times faster than the game and got ahead of
   Godot's worker threads. `run_physics` now lets the threads catch up. After that, the
   warning never came in 4.4 million ticks; before, it took 2,000 to 50,000.
+- Godot now uses at most 8 worker threads (P5). With the 32 it takes by itself on the
+  owner's computer, frames of 20 to 74 ms came a few times a minute with Jolt. The likely
+  reason is that each tick waits for the slowest thread. With 8, the two slowest moments
+  in 4 minutes were 19 and 15 ms. With the old physics and 32 threads, 1 of 14 runs
+  had such a frame.
 - The owner was asked to play the test room and the forest concept, and answered on
-  2026-12-30 (P6): "game feels ok after physics change". They played it with a limit on
-  the worker threads, which is gone again and gave the same measurements.
-- The first review asked for a better fix of the warning than that limit. The owner
-  approved the merge on 2026-12-30, once a review passes.
+  2026-12-30 (P6): "game feels ok after physics change". They approved the merge the
+  same day, once a review passes.
 - Next: the second review, then the merge.
 - Tried and rejected: testing with thorn bushes or roots near the middle of the world.
-  They held players too seldom for a test that must fail each time. Also at most 8
-  worker threads: the warning became rare but still came in 1 of 109 runs of the tests.
+  They held players too seldom for a test that must fail each time. Also using
+  only the thread limit against the warning: it still came in 1 of 109 runs of the tests.

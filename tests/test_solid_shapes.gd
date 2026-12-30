@@ -26,6 +26,12 @@ func test_the_game_runs_on_jolt() -> void:
 	check_eq(ProjectSettings.get_setting("physics/3d/physics_engine"), "Jolt Physics", "engine")
 
 
+## Every physics tick waits for the threads that took part. With the 32 of a big
+## computer, a slow one now and then held up the picture for up to 74 ms.
+func test_physics_waits_for_few_threads() -> void:
+	check_eq(ProjectSettings.get_setting("threading/worker_pool/max_threads"), 8, "threads")
+
+
 func test_the_player_gets_away_from_shapes_with_many_corners() -> void:
 	_random.seed = 1
 	_open_world()
