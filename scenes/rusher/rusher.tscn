@@ -86,9 +86,9 @@ path_desired_distance = 0.5
 target_desired_distance = 0.5
 path_height_offset = 0.5
 
-[node name="Look" type="Node3D" parent="." node_paths=PackedStringArray("rusher")]
+[node name="Look" type="Node3D" parent="." node_paths=PackedStringArray("enemy")]
 script = ExtResource("2")
-rusher = NodePath("..")
+enemy = NodePath("..")
 
 [node name="Body" type="MeshInstance3D" parent="Look"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)

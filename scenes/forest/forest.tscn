@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/forest/forest_layout.gd" id="1"]
+[ext_resource type="Script" path="res://scenes/enemies/walkable.gd" id="2"]
+
+[sub_resource type="NavigationMesh" id="walkable"]
+geometry_parsed_geometry_type = 1
+geometry_collision_mask = 1
+geometry_source_geometry_mode = 1
+geometry_source_group_name = &"walkable_source"
+cell_height = 0.05
+agent_height = 2.0
+agent_max_climb = 0.1
+filter_baking_aabb = AABB(-31, -1, -31, 62, 3, 62)
+
+[node name="Forest" type="Node3D" groups=["walkable_source"]]
+
+[node name="Layout" type="Node3D" parent="."]
+script = ExtResource("1")
+
+[node name="Walkable" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("walkable")
+script = ExtResource("2")

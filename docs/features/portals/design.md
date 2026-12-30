@@ -155,6 +155,13 @@ picture.
 
 8. Whatever looks solid stops the player: trunks, roots, logs, rocks, stumps,
    mushrooms and thorns. Ferns, flowers, leaves, moss paths and shallow water don't.
+   It is only as high as it looks, so that shots pass over what is low.
+
+The game starts in a fixed forest of 60 × 60 m, `scenes/forest/`, until worlds are
+generated (M-0018). Logs and thorns close it off. The start is in the west, and three
+clearings with enemies lie along the moss path, each harder than the one before. Trunks
+stand beside and behind a clearing, seen with the camera as it starts, because they would
+hide the fight. Lower things give cover inside.
 
 | Light | Value |
 |---|---|
@@ -207,4 +214,5 @@ Two colours mean a surface with patches of both.
 - 2026-12-29: look of the crystal cave chosen from three rough versions (M-0008).
 - 2026-12-29: look of the forest chosen from three rough versions (M-0007).
 - 2026-12-30: look of the forest approved (M-0007).
+- 2026-12-30: a fixed forest to fight in (M-0018).
 - 2026-12-30: shape of worlds, cost of dying and updates decided (D-0006 to D-0010).

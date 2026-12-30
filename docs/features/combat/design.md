@@ -129,3 +129,5 @@ Values for starting gear in a danger 1 world.
   `scenes/combat/starting_bow.tres`, and the controller's help in `player_input.gd`.
 - 2026-12-30: magic built (M-0017). The numbers of the spells are in
   `scenes/combat/starting_staff.tres`, and the focus refill in `player_actions.gd`.
+- 2026-12-30: enemies that shoot, and fights in the forest (M-0018). Until there is a hub,
+  defeat starts the forest over. Health doesn't come back between the fights.

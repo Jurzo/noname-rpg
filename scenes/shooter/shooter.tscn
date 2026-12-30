@@ -1,0 +1,155 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/shooter/shooter.gd" id="1"]
+[ext_resource type="Script" path="res://scenes/shooter/shooter_look.gd" id="2"]
+[ext_resource type="Script" path="res://scenes/combat/hurtbox.gd" id="3"]
+[ext_resource type="Script" path="res://scenes/combat/shot_data.gd" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/combat/health_bar.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/shooter/shot.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/combat/effect_look.tscn" id="effects"]
+[ext_resource type="Shader" path="res://scenes/pixel_look/toon.gdshader" id="toon"]
+[ext_resource type="Shader" path="res://scenes/shooter/ground_lane.gdshader" id="lane"]
+
+[sub_resource type="Resource" id="attack"]
+script = ExtResource("4")
+damage = 10
+wind_up = 0.7
+draw_time = 0.0
+hit = 0.0
+recovery = 0.3
+move_share = 0.0
+freeze = 0.0
+flight = 13.0
+speed = 9.0
+projectile = ExtResource("6")
+
+[sub_resource type="CapsuleShape3D" id="shape"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="ShaderMaterial" id="body"]
+shader = ExtResource("toon")
+shader_parameter/color = Color(0.93, 0.42, 0.3, 1)
+
+[sub_resource type="CapsuleMesh" id="body_mesh"]
+material = SubResource("body")
+radius = 0.32
+height = 1.55
+
+[sub_resource type="ShaderMaterial" id="cloth"]
+shader = ExtResource("toon")
+shader_parameter/color = Color(0.16, 0.12, 0.18, 1)
+
+[sub_resource type="CylinderMesh" id="hat_mesh"]
+material = SubResource("cloth")
+top_radius = 0.0
+bottom_radius = 0.42
+height = 0.95
+radial_segments = 10
+rings = 0
+
+[sub_resource type="CylinderMesh" id="brim_mesh"]
+material = SubResource("cloth")
+top_radius = 0.6
+bottom_radius = 0.6
+height = 0.1
+radial_segments = 14
+rings = 0
+
+[sub_resource type="StandardMaterial3D" id="eyes"]
+shading_mode = 0
+albedo_color = Color(1, 0.824, 0.29, 1)
+
+[sub_resource type="BoxMesh" id="eye_mesh"]
+material = SubResource("eyes")
+size = Vector3(0.13, 0.13, 0.1)
+
+[sub_resource type="StandardMaterial3D" id="ember"]
+shading_mode = 0
+albedo_color = Color(1, 0.3, 0.16, 1)
+
+[sub_resource type="SphereMesh" id="ember_mesh"]
+material = SubResource("ember")
+radius = 0.3
+height = 0.6
+radial_segments = 12
+rings = 6
+
+[sub_resource type="ShaderMaterial" id="lane"]
+shader = ExtResource("lane")
+
+[sub_resource type="BoxMesh" id="lane_mesh"]
+material = SubResource("lane")
+size = Vector3(2, 2.3, 2)
+
+[node name="Shooter" type="CharacterBody3D" groups=["enemies"]]
+collision_layer = 4
+collision_mask = 7
+floor_constant_speed = true
+floor_snap_length = 0.3
+script = ExtResource("1")
+speed = 3.5
+attack = SubResource("attack")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("shape")
+
+[node name="Hurtbox" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("3")
+max_health = 20
+is_enemy = true
+
+[node name="Shape" type="CollisionShape3D" parent="Hurtbox"]
+shape = SubResource("shape")
+
+[node name="NavigationAgent" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.5
+target_desired_distance = 0.3
+path_height_offset = 0.5
+
+[node name="Look" type="Node3D" parent="." node_paths=PackedStringArray("enemy")]
+script = ExtResource("2")
+enemy = NodePath("..")
+
+[node name="Body" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.775, 0)
+mesh = SubResource("body_mesh")
+
+[node name="Brim" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.42, 0)
+mesh = SubResource("brim_mesh")
+
+[node name="Hat" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 0.9659258, 0.25881904, 0, -0.25881904, 0.9659258, 0, 1.88, 0.1)
+mesh = SubResource("hat_mesh")
+
+[node name="EyeLeft" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.13, 1.15, -0.29)
+mesh = SubResource("eye_mesh")
+
+[node name="EyeRight" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.13, 1.15, -0.29)
+mesh = SubResource("eye_mesh")
+
+[node name="Ember" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, -0.7)
+visible = false
+cast_shadow = 0
+mesh = SubResource("ember_mesh")
+
+[node name="Lane" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+mesh = SubResource("lane_mesh")
+
+[node name="Effects" parent="." node_paths=PackedStringArray("hurtbox") instance=ExtResource("effects")]
+hurtbox = NodePath("../Hurtbox")
+
+[node name="HealthBar" parent="." node_paths=PackedStringArray("hurtbox") instance=ExtResource("5")]
+height = 1.8
+hurtbox = NodePath("../Hurtbox")

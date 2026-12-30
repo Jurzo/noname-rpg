@@ -2,7 +2,7 @@
 
 [ext_resource type="Shader" path="res://scenes/pixel_look/toon.gdshader" id="toon"]
 [ext_resource type="Script" path="res://scenes/test_room/frame_time.gd" id="frame_time"]
-[ext_resource type="Script" path="res://scenes/test_room/walkable.gd" id="walkable"]
+[ext_resource type="Script" path="res://scenes/enemies/walkable.gd" id="walkable"]
 [ext_resource type="PackedScene" path="res://scenes/training_dummy/training_dummy.tscn" id="dummy"]
 
 [sub_resource type="Shader" id="floor_shader"]
