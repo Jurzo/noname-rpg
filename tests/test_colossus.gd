@@ -341,14 +341,28 @@ func test_only_throws_small_stones_while_helpers_fight() -> void:
 	var used: Array[AttackData] = []
 	_boss.actions.attack_started.connect(func() -> void: used.append(_boss.actions.attack))
 	var most: Array[int] = [0]
+	var closest: Array[float] = [INF]
+	var warned: Dictionary[int, float] = {}
 	await run_physics(10.0, func() -> void:
-		most[0] = maxi(most[0], _world.get_children().filter(
+		var stones: Array[Node] = _world.get_children().filter(
 			func(node: Node) -> bool: return node is Boulder
-		).size())
+		)
+		most[0] = maxi(most[0], stones.size())
+		for stone: Boulder in stones:
+			if not stone._landed:
+				var id: int = stone.get_instance_id()
+				warned[id] = warned.get(id, 0.0) + TICK
+			for other: Boulder in stones:
+				if other != stone:
+					closest[0] = minf(closest[0], _flat(stone, other))
 	)
 	check(used.size() >= 3, "%d volleys" % used.size())
 	check(used.all(func(one: AttackData) -> bool: return one == _boss.volley), "only volleys")
 	check_eq(most[0], 3, "stones at once")
+	check(closest[0] >= 2.0, "%s m between two stones" % closest[0])
+	# The last ones may still fly.
+	var times: Array[float] = warned.values().slice(0, 6)
+	check(times.min() >= SHORTEST_WARNING, "stones land after %s s" % [times])
 	for helper: Enemy in _helpers():
 		helper.free()
 	used.clear()
@@ -380,6 +394,7 @@ func test_returns_to_full_health_when_the_player_leaves_or_dies() -> void:
 		check(_boss.hurtbox.health.current < FULL * 0.6, "still hurt during the fight")
 		_player.global_position = Vector3(5, 0, 5)
 		await run_physics(1.0)
+		_boss._strikes_done = 2
 		(_boss.hurtbox as ArmouredHurtbox).take_on_weak_spot(
 			_player.weapons[STAFF].light, Vector3.FORWARD
 		)
@@ -397,6 +412,13 @@ func test_returns_to_full_health_when_the_player_leaves_or_dies() -> void:
 		check_eq(_helpers().size(), 0, "helpers " + how)
 		check(_boss.global_position.distance_to(HOME) < 0.5, "is home " + how)
 		check_eq(_boss.hurtbox.health.current, FULL, "health later, " + how)
+		check_eq(_boss._strikes_done, 0, "attacks in a row " + how)
+		if not dies:
+			_player.global_position = NEAR
+			await run_physics(0.2)
+			_boss.hurtbox.health.lose(roundi(FULL * 0.6))
+			await run_physics(5.0)
+			check_eq(_helpers().size(), 2, "helpers in the next fight")
 		_close()
 
 
