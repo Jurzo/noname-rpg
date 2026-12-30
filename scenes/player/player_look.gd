@@ -15,8 +15,13 @@ const DODGE_LEAN: float = 35.0
 ## How much the body brightens while attacks pass through it.
 const UNTOUCHABLE_GLOW: float = 0.55
 const SLASH_STRENGTH: float = 0.7
+## Seconds to fall over at zero health.
+const FALL_TIME: float = 0.35
 
 @export var player: Player
+
+## From 0, standing, to 1, on the ground.
+var _fallen: float = 0.0
 
 @onready var _weapon: Node3D = $Weapon
 @onready var _blade: MeshInstance3D = $Weapon/Blade
@@ -25,10 +30,13 @@ const SLASH_STRENGTH: float = 0.7
 
 
 # In physics ticks, so that the engine smooths it between them like the body.
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	_show_weapon(player.actions)
 	_show_slash(player.actions)
 	basis = _lean(player.actions)
+	if player.is_defeated():
+		_fallen = minf(1.0, _fallen + delta / FALL_TIME)
+		basis = Basis(Vector3.RIGHT, _fallen * _fallen * PI / 2.0)
 	var glow: float = UNTOUCHABLE_GLOW if player.hurtbox.untouchable else 0.0
 	_body.set_instance_shader_parameter(&"flash", 1.0 if player.hurtbox.is_flashing() else glow)
 

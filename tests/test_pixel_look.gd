@@ -31,7 +31,7 @@ func test_the_camera_moves_in_whole_pixels() -> void:
 
 
 func test_the_picture_matches_the_smooth_camera_and_fills_the_window() -> void:
-	var main: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	var main: Node = room_without_rushers()
 	var rig: CameraRig = main.get_node("CameraRig")
 	var view: PixelView = main.get_node("PixelView")
 	var window_before: Vector2i = tree().root.size
@@ -67,7 +67,7 @@ func test_zooming_out_shows_more_in_smaller_pixels() -> void:
 
 
 func test_the_picture_follows_by_itself() -> void:
-	var main: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	var main: Node = room_without_rushers()
 	var rig: CameraRig = main.get_node("CameraRig")
 	var view: PixelView = main.get_node("PixelView")
 	tree().root.add_child(main)
@@ -82,7 +82,7 @@ func test_the_picture_follows_by_itself() -> void:
 func test_the_drawing_camera_is_not_moved_off_the_grid() -> void:
 	# Interpolation between physics ticks would. A viewport doesn't pass on the
 	# setting of the node above it, so it must be off on the camera itself.
-	var main: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	var main: Node = room_without_rushers()
 	tree().root.add_child(main)
 	var view: PixelView = main.get_node("PixelView")
 	check(not view.camera.is_physics_interpolated(), "no interpolation")

@@ -85,3 +85,5 @@ Values for starting gear in a danger 1 world.
   `scenes/combat/starting_sword.tres`, and the others in `player_actions.gd`,
   `stamina.gd` and `player.gd`. The owner played them the same day and
   accepted them.
+- 2026-12-29: enemies strike back, and the player can be defeated (M-0005). Until
+  there is a hub, defeat restarts the test room.

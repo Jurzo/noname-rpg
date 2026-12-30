@@ -1,0 +1,114 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/rusher/rusher.gd" id="1"]
+[ext_resource type="Script" path="res://scenes/rusher/rusher_look.gd" id="2"]
+[ext_resource type="Script" path="res://scenes/combat/hurtbox.gd" id="3"]
+[ext_resource type="Script" path="res://scenes/combat/attack_data.gd" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/combat/health_bar.tscn" id="5"]
+[ext_resource type="Shader" path="res://scenes/pixel_look/toon.gdshader" id="toon"]
+[ext_resource type="Shader" path="res://scenes/rusher/ground_area.gdshader" id="area"]
+
+[sub_resource type="Resource" id="attack"]
+script = ExtResource("4")
+damage = 15
+stamina = 0.0
+wind_up = 0.5
+hit = 0.1
+recovery = 0.6
+reach = 1.6
+arc = 100.0
+move_share = 0.25
+freeze = 0.05
+
+[sub_resource type="CapsuleShape3D" id="shape"]
+radius = 0.4
+height = 1.5
+
+[sub_resource type="ShaderMaterial" id="body"]
+shader = ExtResource("toon")
+shader_parameter/color = Color(0.72, 0.2, 0.24, 1)
+
+[sub_resource type="CapsuleMesh" id="body_mesh"]
+material = SubResource("body")
+radius = 0.4
+height = 1.5
+
+[sub_resource type="ShaderMaterial" id="horn"]
+shader = ExtResource("toon")
+shader_parameter/color = Color(0.16, 0.12, 0.18, 1)
+
+[sub_resource type="BoxMesh" id="visor_mesh"]
+material = SubResource("horn")
+size = Vector3(0.6, 0.18, 0.4)
+
+[sub_resource type="CylinderMesh" id="horn_mesh"]
+material = SubResource("horn")
+top_radius = 0.0
+bottom_radius = 0.13
+height = 0.5
+radial_segments = 8
+rings = 0
+
+[sub_resource type="ShaderMaterial" id="area"]
+shader = ExtResource("area")
+
+[sub_resource type="BoxMesh" id="area_mesh"]
+material = SubResource("area")
+size = Vector3(2, 2.3, 2)
+
+[node name="Rusher" type="CharacterBody3D" groups=["enemies"]]
+collision_layer = 4
+collision_mask = 7
+floor_constant_speed = true
+floor_snap_length = 0.3
+script = ExtResource("1")
+attack = SubResource("attack")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("shape")
+
+[node name="Hurtbox" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("3")
+max_health = 30
+is_enemy = true
+
+[node name="Shape" type="CollisionShape3D" parent="Hurtbox"]
+shape = SubResource("shape")
+
+[node name="NavigationAgent" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.5
+target_desired_distance = 0.5
+path_height_offset = 0.5
+
+[node name="Look" type="Node3D" parent="." node_paths=PackedStringArray("rusher")]
+script = ExtResource("2")
+rusher = NodePath("..")
+
+[node name="Body" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+mesh = SubResource("body_mesh")
+
+[node name="Visor" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, -0.3)
+mesh = SubResource("visor_mesh")
+
+[node name="HornLeft" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 0.7660444, 0.6427876, 0, -0.6427876, 0.7660444, -0.26, 1.5, -0.2)
+mesh = SubResource("horn_mesh")
+
+[node name="HornRight" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 0.7660444, 0.6427876, 0, -0.6427876, 0.7660444, 0.26, 1.5, -0.2)
+mesh = SubResource("horn_mesh")
+
+[node name="Area" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+mesh = SubResource("area_mesh")
+
+[node name="HealthBar" parent="." node_paths=PackedStringArray("hurtbox") instance=ExtResource("5")]
+hurtbox = NodePath("../Hurtbox")

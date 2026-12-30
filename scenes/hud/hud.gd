@@ -7,6 +7,7 @@ const REFUSED_COLOR: Color = Color(1.0, 0.35, 0.3)
 
 @onready var _health: ProgressBar = $Bars/Health
 @onready var _stamina: ProgressBar = $Bars/Stamina
+@onready var _defeated: Label = $Defeated
 
 
 func _ready() -> void:
@@ -18,6 +19,7 @@ func _process(_delta: float) -> void:
 	_health.value = player.hurtbox.health.current
 	_stamina.max_value = Stamina.MAXIMUM
 	_stamina.value = player.actions.stamina.current
+	_defeated.visible = player.is_defeated()
 
 
 ## Blinks, so that a press without enough stamina doesn't seem lost.

@@ -26,6 +26,7 @@ reach = 2.2
 arc = 160.0
 move_share = 0.25
 freeze = 0.1
+interrupts = true
 
 [resource]
 script = ExtResource("2")

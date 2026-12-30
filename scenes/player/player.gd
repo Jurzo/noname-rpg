@@ -3,6 +3,8 @@ extends CharacterBody3D
 ## A character that moves, turns and fights as asked. It doesn't read input
 ## itself, so that anything can drive it (D-0004). See `player_input.gd`.
 
+signal defeated
+
 ## Metres per second.
 @export var speed: float = 5.0
 ## Metres per second, per second. Also used for stopping.
@@ -24,14 +26,18 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 func _ready() -> void:
 	actions.dodge_started.connect(_aim_dodge)
+	hurtbox.was_hit.connect(_on_hit)
 
 
 func _physics_process(delta: float) -> void:
+	if is_defeated():
+		move_direction = Vector3.ZERO
+		actions.interrupt()
 	var was_dodging: bool = actions.phase == PlayerActions.Phase.DODGE
 	actions.tick(delta)
 	hurtbox.untouchable = actions.is_untouchable()
 	if actions.phase == PlayerActions.Phase.HIT:
-		_strike(delta)
+		Melee.strike(actions, hurtbox, facing(), delta)
 	if actions.phase == PlayerActions.Phase.DODGE:
 		velocity = dodge_direction * dodge_speed + Vector3.UP * velocity.y
 	else:
@@ -61,8 +67,12 @@ func dodge() -> void:
 ## Turns towards a direction on the floor. Zero keeps the current facing. So does
 ## an attack while it can hit, or it could be swept around the whole character.
 func face(direction: Vector3) -> void:
-	if not direction.is_zero_approx() and actions.phase != PlayerActions.Phase.HIT:
+	if not direction.is_zero_approx() and not is_defeated() and actions.phase != PlayerActions.Phase.HIT:
 		rotation.y = PlayerMotion.facing_yaw(direction)
+
+
+func is_defeated() -> bool:
+	return hurtbox.health.is_empty()
 
 
 ## Unit direction the character faces.
@@ -80,14 +90,6 @@ func _aim_dodge() -> void:
 	dodge_direction = -facing() if move_direction.is_zero_approx() else move_direction.normalized()
 
 
-func _strike(delta: float) -> void:
-	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
-	var swept: float = actions.swept(delta)
-	for target: Hurtbox in Melee.targets(
-		space, center(), facing(), actions.attack, swept, hurtbox
-	):
-		if target in actions.struck:
-			continue
-		var away: Vector3 = PlayerMotion.direction_to_point(center(), target.global_position)
-		if target.take(actions.attack, away):
-			actions.land_on(target)
+func _on_hit(_attack: AttackData, _direction: Vector3) -> void:
+	if is_defeated():
+		defeated.emit()
