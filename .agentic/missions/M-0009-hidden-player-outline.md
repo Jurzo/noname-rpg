@@ -66,6 +66,8 @@ Project skills to read first: `godot-shaders`, `shader-programming`.
   blue; and a defeated character has no line, because it lies partly in the floor.
 - Known limits: one player hiding another gets no line. `SeeThrough` still fades things
   for one player only, as before.
-- Next: agent review, then the owner plays it (P6) and approves the merge.
+- The owner on 2026-12-30, after getting the pictures, the recording and how to play it:
+  "outline in 26 looks ok as well" (P6).
+- Next: agent review, then the owner approves the merge.
 - Tried and rejected: a second picture of the players alone, which was the first plan.
   Marking them in the same picture needs no second camera.
