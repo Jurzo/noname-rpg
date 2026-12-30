@@ -14,6 +14,12 @@ const SUN_YAW: float = -30.0
 const LEAVES: float = 18.0
 ## Metres that the camera is moved back. The picture stays the same size.
 const CAMERA_BACK: float = 34.0
+## Metres. Lower things can be stepped over.
+const LOW: float = 0.25
+## Metres. The player walks under higher things.
+const HIGH: float = 1.8
+## Plants that the player walks through.
+const SOFT: StringName = &"soft"
 ## X from which plants are the wild kind.
 const WILD_FROM: float = 4.0
 
@@ -49,6 +55,9 @@ func _ready() -> void:
 	player.set_physics_process(true)
 	# From its usual distance, the camera would cut through the tops of the trunks.
 	rig.camera.position += rig.camera.basis.z * CAMERA_BACK
+	# Shadows fade out near the end of what the camera sees.
+	rig.camera.far += CAMERA_BACK
+	view.camera.far = rig.camera.far
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -93,6 +102,7 @@ func build() -> void:
 	_plants()
 	_leaves_on_the_ground()
 	_shade()
+	_make_solid()
 
 
 ## Where something stands. Plants keep away from it.
@@ -118,15 +128,26 @@ func _body(parent: Node3D, shape: CollisionShape3D) -> void:
 	parent.add_child(body)
 
 
-## Makes an object one that the player can't walk through.
-func _solid(parent: Node3D, radius: float) -> void:
-	var cylinder: CylinderShape3D = CylinderShape3D.new()
-	cylinder.radius = radius
-	cylinder.height = 4.0
-	var shape: CollisionShape3D = CollisionShape3D.new()
-	shape.shape = cylinder
-	shape.position.y = 2.0
-	_body(parent, shape)
+## Stops the player at everything that is as high as its body, except soft plants.
+## Each shape gets upright walls around its outline seen from above, so that the
+## player can't climb a sloping root.
+func _make_solid() -> void:
+	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		var place: Transform3D = global_transform.affine_inverse() * mesh.global_transform
+		var box: AABB = place * mesh.get_aabb()
+		var passable: bool = mesh.is_in_group(SOFT) or player.is_ancestor_of(mesh)
+		if passable or box.end.y <= LOW or box.position.y >= HIGH:
+			continue
+		var walls: PackedVector3Array = []
+		for corner: Vector3 in mesh.mesh.get_faces():
+			var at: Vector3 = place * corner
+			walls.append(Vector3(at.x, 0, at.z))
+			walls.append(Vector3(at.x, 4, at.z))
+		var outline: ConvexPolygonShape3D = ConvexPolygonShape3D.new()
+		outline.points = walls
+		var shape: CollisionShape3D = CollisionShape3D.new()
+		shape.shape = outline
+		_body(self, shape)
 
 
 ## A mossy path: overlapping patches of slightly different size.
@@ -142,7 +163,6 @@ func _trail(points: Array[Vector3], radius: float) -> void:
 ## The other side of the hub's portal: the same ring, overgrown.
 func _portal(at: Node3D) -> void:
 	_can_hide(at)
-	_solid(at, 2.4)
 	_sunny.append(Vector3(at.position.x, at.position.z + 1.5, 3.6))
 	ConceptKit.tube(at, 2.9, 2.7, 0.3, Vector3.ZERO, stone, Vector3.ZERO, 9)
 	var middle: Vector3 = Vector3(0, 2.3, 0)
@@ -187,7 +207,6 @@ func _gathering_place() -> void:
 
 func _young_tree(at: Node3D) -> void:
 	_can_hide(at)
-	_solid(at, 0.4)
 	ConceptKit.tube(at, 0.3, 0.22, 2.0, Vector3.ZERO, cut, Vector3.ZERO, 7)
 	ConceptKit.ball(at, Vector3(2.1, 1.7, 2.0), Vector3(0, 1.4, 0), young)
 	ConceptKit.ball(at, Vector3(1.4, 1.1, 1.3), Vector3(0.3, 2.5, 0.1), young_top)
@@ -195,7 +214,6 @@ func _young_tree(at: Node3D) -> void:
 
 func _pale_rocks(at: Node3D) -> void:
 	_show_off(at.position)
-	_solid(at, 1.0)
 	var blocks: Array[Vector3] = [
 		Vector3(0, 1.0, 0), Vector3(0.95, 0.65, 0.25), Vector3(-0.8, 0.5, 0.45)
 	]
@@ -209,7 +227,6 @@ func _pale_rocks(at: Node3D) -> void:
 
 func _copper_rock(at: Node3D) -> void:
 	_show_off(at.position)
-	_solid(at, 1.2)
 	ConceptKit.tube(at, 1.15, 0.7, 1.3, Vector3.ZERO, ore_rock, Vector3.ZERO, 7)
 	ConceptKit.tube(at, 0.7, 0.4, 0.8, Vector3(1.1, 0, 0.3), ore_rock, Vector3.ZERO, 6)
 	var lumps: Array[Vector3] = [
@@ -251,7 +268,6 @@ func _giant(place: Vector3, look: Material) -> void:
 	var wide: float = place.y
 	var made: Node3D = _site(Vector3(place.x, 0, place.z), place.x * 7, wide * 2.3)
 	_can_hide(made)
-	_solid(made, wide * 1.2)
 	ConceptKit.tube(made, wide * 1.25, wide * 0.95, 2.2, Vector3.ZERO, look, Vector3.ZERO, 11)
 	var upper: Vector3 = Vector3(0, 2.2, 0)
 	var high: MeshInstance3D = ConceptKit.tube(
@@ -273,7 +289,6 @@ func _giant(place: Vector3, look: Material) -> void:
 ## A place of interest: a dead giant, broken off and hollow, with eyes in the dark.
 func _hollow(at: Node3D) -> void:
 	_can_hide(at)
-	_solid(at, 2.9)
 	ConceptKit.tube(at, 3.0, 2.3, 3.6, Vector3.ZERO, dark_bark, Vector3.ZERO, 11)
 	for i: int in 9:
 		var angle: float = TAU * i / 9.0
@@ -368,7 +383,8 @@ func _mushroom(at: Vector3, size: float, looks: Array[ShaderMaterial]) -> void:
 
 func _fern(at: Vector3, look: Material) -> void:
 	for i: int in 6:
-		ConceptKit.tube(self, 0.2, 0.0, 1.0, at, look, Vector3(0, i * 60 + at.x * 20, 52), 4)
+		var turned: Vector3 = Vector3(0, i * 60 + at.x * 20, 52)
+		ConceptKit.tube(self, 0.2, 0.0, 1.0, at, look, turned, 4).add_to_group(SOFT)
 
 
 ## Bare thorns. They grow only where it is wild.

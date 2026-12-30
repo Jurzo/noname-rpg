@@ -18,7 +18,7 @@ with controller ok."
 5. The camera follows equally fast at any frame rate.
 6. Whatever hides the character from the camera fades while it is in the way. The
    owner asked for it on 2026-12-29: "the objects obstructing view of the player
-   should fade slightly". An object fades as a whole and loses its outline
+   should fade slightly", and on 2026-12-30: "The fade strength level is ok". An object fades as a whole and loses its outline
    meanwhile. It is an object that is in the group `can_hide`, in a scene with a
    `SeeThrough` node. So far that is only the forest concept (M-0007).
 
@@ -52,8 +52,9 @@ Attacks are on the triggers so that the right thumb can keep aiming.
 
 - Should things that hide an enemy fade too? Now only what hides the player does.
 - Trees taller than about 20 m reach above the camera, which then cuts through
-  them. The forest concept moves the camera 34 m further back, which changes
-  nothing else in the picture. The game needs the same once it has such trees.
+  them. The forest concept moves the camera 34 m further back. How far the camera
+  and the shadows reach must grow by the same amount, or shadows get paler near
+  the top of the picture. The game needs the same once it has such trees.
 
 ## History
 
