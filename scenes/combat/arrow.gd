@@ -80,7 +80,7 @@ func _fly(delta: float) -> void:
 			return
 		var along_floor: Vector3 = Vector3(_velocity.x, 0, _velocity.z).normalized()
 		if not (_of_enemy and target.is_enemy) and target.take(_attack, along_floor):
-			queue_free()
+			_on_target()
 			return
 		_passes.append(target.get_rid())
 	global_position += step
@@ -88,8 +88,7 @@ func _fly(delta: float) -> void:
 	_flown += step.length()
 	visible = _flown >= HIDDEN
 	if _flight_left <= 0.0:
-		_velocity *= FALL_SPEED
-		_enter(State.FALLING)
+		_on_flight_over()
 
 
 ## Looks along the whole step, so that nothing is skipped at any speed.
@@ -101,6 +100,15 @@ func _first_in_way(step: Vector3, layers: int) -> Dictionary:
 	# Someone may have walked over it since the last step.
 	ray.hit_from_inside = true
 	return get_world_3d().direct_space_state.intersect_ray(ray)
+
+
+func _on_target() -> void:
+	queue_free()
+
+
+func _on_flight_over() -> void:
+	_velocity *= FALL_SPEED
+	_enter(State.FALLING)
 
 
 func _stick(at: Vector3) -> void:

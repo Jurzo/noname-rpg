@@ -6,7 +6,7 @@ const WITH_BOTH: Array[StringName] = [
 ]
 const MOUSE_AND_CONTROLLER: Array[StringName] = [&"attack_light", &"attack_heavy", &"weapon_next"]
 ## A controller goes through the weapons with one button instead.
-const KEYBOARD_ONLY: Array[StringName] = [&"weapon_1", &"weapon_2"]
+const KEYBOARD_ONLY: Array[StringName] = [&"weapon_1", &"weapon_2", &"weapon_3"]
 ## With a mouse, the cursor's place is the aim, so these have no key.
 const CONTROLLER_ONLY: Array[StringName] = [&"aim_left", &"aim_right", &"aim_up", &"aim_down"]
 
@@ -149,9 +149,10 @@ func test_every_device_switches_weapons() -> void:
 		[_tap.bind(KEY_2), "Bow", "2"],
 		[_tap.bind(KEY_2), "Bow", "2 again"],
 		[_tap.bind(KEY_1), "Sword", "1"],
-		[_button.bind(JOY_BUTTON_Y), "Bow", "Y"],
-		[_button.bind(JOY_BUTTON_Y), "Sword", "Y again"],
-		[flick.bind(MOUSE_BUTTON_WHEEL_DOWN), "Bow", "the wheel down"],
+		[_tap.bind(KEY_3), "Staff", "3"],
+		[_button.bind(JOY_BUTTON_Y), "Sword", "Y"],
+		[_button.bind(JOY_BUTTON_Y), "Bow", "Y again"],
+		[flick.bind(MOUSE_BUTTON_WHEEL_DOWN), "Staff", "the wheel down"],
 		[flick.bind(MOUSE_BUTTON_WHEEL_UP), "Sword", "the wheel up"],
 	]:
 		await (press[0] as Callable).call()
@@ -184,6 +185,27 @@ func test_every_device_draws_and_shoots() -> void:
 		await run_physics(0.6)
 		check_eq(shots.size(), 2, "shots after a quick press")
 		check_near(shots.back(), 0.0, 0.01, "draw of a quick press")
+	main.free()
+
+
+func test_every_device_casts() -> void:
+	var main: Node = room_without_rushers()
+	var player: Player = main.get_node("Player")
+	tree().root.add_child(main)
+	player.switch_to(2)
+	await run_physics(0.1)
+	var staff: WeaponData = player.weapon
+	for press: Array in [
+		[_mouse_button.bind(MOUSE_BUTTON_LEFT), staff.light, "left mouse button"],
+		[_mouse_button.bind(MOUSE_BUTTON_RIGHT), staff.heavy, "right mouse button"],
+		[_trigger.bind(JOY_AXIS_TRIGGER_RIGHT), staff.light, "right trigger"],
+		[_trigger.bind(JOY_AXIS_TRIGGER_LEFT), staff.heavy, "left trigger"],
+	]:
+		player.actions.attack = null
+		(press[0] as Callable).call()
+		await run_physics(0.1)
+		check_eq(player.actions.attack, press[1], "spell from the %s" % press[2])
+		await run_physics(1.0)
 	main.free()
 
 

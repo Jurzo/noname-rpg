@@ -4,6 +4,7 @@ extends Resource
 
 @export var damage: int = 10
 @export var stamina: float = 0.0
+@export var focus: float = 0.0
 ## Seconds from the press until the attack can hit.
 @export var wind_up: float = 0.1
 ## Seconds during which it can hit.
@@ -20,3 +21,14 @@ extends Resource
 @export var freeze: float = 0.05
 ## Whether it stops what a normal enemy is doing.
 @export var interrupts: bool = false
+## Damage of poison once a second, for so many seconds.
+@export var poison_damage: int = 0
+@export var poison_time: float = 0.0
+## Share of the walking speed that is left to an enemy, for so many seconds.
+@export var slowed_to: float = 1.0
+@export var slow_time: float = 0.0
+
+
+## Whether it is drawn while the button is held, instead of starting with the press.
+func is_drawn() -> bool:
+	return false

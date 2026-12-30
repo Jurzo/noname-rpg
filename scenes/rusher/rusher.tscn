@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scenes/combat/hurtbox.gd" id="3"]
 [ext_resource type="Script" path="res://scenes/combat/attack_data.gd" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/combat/health_bar.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/combat/effect_look.tscn" id="effects"]
 [ext_resource type="Shader" path="res://scenes/pixel_look/toon.gdshader" id="toon"]
 [ext_resource type="Shader" path="res://scenes/rusher/ground_area.gdshader" id="area"]
 
@@ -109,6 +110,9 @@ mesh = SubResource("horn_mesh")
 visible = false
 cast_shadow = 0
 mesh = SubResource("area_mesh")
+
+[node name="Effects" parent="." node_paths=PackedStringArray("hurtbox") instance=ExtResource("effects")]
+hurtbox = NodePath("../Hurtbox")
 
 [node name="HealthBar" parent="." node_paths=PackedStringArray("hurtbox") instance=ExtResource("5")]
 hurtbox = NodePath("../Hurtbox")

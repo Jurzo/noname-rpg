@@ -1,6 +1,7 @@
 extends Node3D
 ## Shows what the character does. Pills have no limbs, so the weapon's own
-## movement shows an attack, and a lean shows a dodge. `bow_look.gd` shows the bow.
+## movement shows an attack, and a lean shows a dodge. `bow_look.gd` and
+## `staff_look.gd` show the other weapons.
 
 const Phase := PlayerActions.Phase
 ## Where the weapon rests: degrees to the left of straight ahead, and upwards.

@@ -75,7 +75,7 @@ func _physics_process(delta: float) -> void:
 				heading = _chase(delta)
 			State.ATTACK:
 				heading = _attack(delta)
-	var wanted: Vector3 = heading * speed * actions.move_share()
+	var wanted: Vector3 = heading * speed * actions.move_share() * hurtbox.effects.move_share()
 	velocity = PlayerMotion.accelerate(velocity, wanted, acceleration * delta)
 	if is_on_floor():
 		velocity.y = 0.0

@@ -89,6 +89,58 @@ func test_the_bow_aims_at_the_enemy_under_the_mouse() -> void:
 	_close_room()
 
 
+func test_the_staff_points_at_the_ground_or_the_enemy_under_the_mouse() -> void:
+	await _open_room()
+	_player.switch_to(2)
+	var ground: Vector3 = _player.global_position + Vector3(3, 0, 1)
+	_move_mouse(_rig.camera.unproject_position(ground))
+	await run_physics(0.1)
+	check_direction(_player.aim_point, ground, "on the ground")
+	var dummy: TrainingDummy = _main.get_node("TestRoom/Dummy1")
+	dummy.global_position = _player.global_position + Vector3.RIGHT * 4.0
+	_move_mouse(_rig.camera.unproject_position(dummy.global_position + Vector3.UP * 1.7))
+	await run_physics(0.1)
+	check_direction(_player.aim_point, dummy.hurtbox.global_position, "on an enemy's head")
+	_move_stick(JOY_AXIS_RIGHT_X, 1.0)
+	await run_physics(0.05)
+	check(not _player.aim_point.is_finite(), "a controller gives no point")
+	_move_stick(JOY_AXIS_RIGHT_X, 0.0)
+	_close_room()
+
+
+func test_a_blast_lands_under_the_mouse_at_any_height() -> void:
+	# Where the player stands, and the ground that the mouse is on: the platform from the
+	# floor, the floor from the platform, the crate, the ramp, and the floor beyond which
+	# the south wall reaches higher than it looks.
+	for places: Array in [
+		[Vector3(-5, 0, 1), Vector3(-5, 1, -5)],
+		[Vector3(-5, 0, 1), Vector3(-5, 1, -3)],
+		[Vector3(-5, 1, -4), Vector3(-5, 0, 0)],
+		[Vector3(5, 0, 8.5), Vector3(5, 1.5, 4.5)],
+		[Vector3(-1, 0, 0), Vector3(-1, 0.5, -4)],
+		[Vector3(0, 0, 5), Vector3(0, 0, 9.5)],
+	]:
+		await _open_room()
+		_player.global_position = places[0]
+		_player.switch_to(2)
+		await run_physics(0.05)
+		settle_camera(_rig)
+		# Or it could still move between the mouse and the blast.
+		_rig.set_process(false)
+		_move_mouse(_rig.camera.unproject_position(places[1]))
+		await run_physics(0.05)
+		_player.attack_heavy()
+		await run_physics(0.25)
+		var blasts: Array[Node] = _main.get_children().filter(
+			func(node: Node) -> bool: return node is Blast
+		)
+		check_eq(blasts.size(), 1, "blasts")
+		if blasts.size() == 1:
+			var at: Vector3 = (blasts[0] as Blast).global_position
+			check(at.distance_to(places[1]) < 0.1, "mouse on %s, lands at %s" % [places[1], at])
+		_close_room()
+
+
 func _open_room() -> void:
 	_main = room_without_rushers()
 	_player = _main.get_node("Player")

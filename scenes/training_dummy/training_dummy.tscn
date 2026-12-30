@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scenes/training_dummy/training_dummy.gd" id="1"]
 [ext_resource type="Script" path="res://scenes/combat/hurtbox.gd" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/combat/health_bar.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/combat/effect_look.tscn" id="effects"]
 [ext_resource type="Shader" path="res://scenes/pixel_look/toon.gdshader" id="toon"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
@@ -58,6 +59,9 @@ mesh = SubResource("body_mesh")
 [node name="Band" type="MeshInstance3D" parent="Look"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
 mesh = SubResource("band_mesh")
+
+[node name="Effects" parent="." node_paths=PackedStringArray("hurtbox") instance=ExtResource("effects")]
+hurtbox = NodePath("../Hurtbox")
 
 [node name="HealthBar" parent="." node_paths=PackedStringArray("hurtbox") instance=ExtResource("3")]
 hurtbox = NodePath("../Hurtbox")

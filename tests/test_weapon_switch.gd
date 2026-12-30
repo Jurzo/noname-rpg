@@ -4,6 +4,7 @@ var _main: Node
 var _player: Player
 var _sword: WeaponData = load("res://scenes/combat/starting_sword.tres")
 var _bow: WeaponData = load("res://scenes/combat/starting_bow.tres")
+var _staff: WeaponData = load("res://scenes/combat/starting_staff.tres")
 
 
 func test_switches_at_once_when_free_or_dodging() -> void:
@@ -17,7 +18,7 @@ func test_switches_at_once_when_free_or_dodging() -> void:
 	_player.switch_to_next()
 	await run_physics(0.05)
 	check_eq(_player.actions.phase, PlayerActions.Phase.DODGE, "phase")
-	check_eq(_player.weapon, _sword, "weapon during the dodge")
+	check_eq(_player.weapon, _staff, "weapon during the dodge")
 	_main.free()
 
 

@@ -7,10 +7,15 @@ signal dodge_started
 signal attack_started
 ## A drawn weapon was let go, `drawn` from 0, as quickly as possible, to 1, fully.
 signal shot(drawn: float)
+## The wind-up of an attack that isn't drawn is over.
+signal wound_up
 
 enum Phase { FREE, WIND_UP, HIT, RECOVERY, DODGE, DRAW }
 
 const DODGE_STAMINA: float = 25.0
+## Points per second.
+const STAMINA_REFILL: float = 30.0
+const FOCUS_REFILL: float = 5.0
 ## Seconds.
 const DODGE_LENGTH: float = 0.4
 ## The first part of a dodge, during which attacks pass through.
@@ -20,7 +25,9 @@ const EARLY_PRESS: float = 0.15
 ## Ticks can add up to a hair less than the times they should reach.
 const ROUNDING: float = 0.0001
 
-var stamina: Stamina = Stamina.new()
+var stamina: Reserve = Reserve.new(STAMINA_REFILL)
+## What spells cost.
+var focus: Reserve = Reserve.new(FOCUS_REFILL)
 var phase: Phase = Phase.FREE
 ## The attack under way, or the last one.
 var attack: AttackData = null
@@ -74,6 +81,7 @@ func interrupt() -> void:
 func tick(delta: float) -> void:
 	if not _is_tiring():
 		stamina.refill(delta)
+	focus.refill(delta)
 	_advance(delta)
 	if _dodge_wait > 0.0 and phase in [Phase.FREE, Phase.RECOVERY, Phase.DRAW]:
 		_start_dodge()
@@ -81,7 +89,7 @@ func tick(delta: float) -> void:
 		_start_attack()
 	_dodge_wait = maxf(0.0, _dodge_wait - delta)
 	# A press that is held for a draw waits for as long as it is held.
-	if not (_held and _next_attack is ShotData):
+	if not (_held and _next_attack.is_drawn()):
 		_attack_wait = maxf(0.0, _attack_wait - delta)
 
 
@@ -145,19 +153,24 @@ func _advance(delta: float) -> void:
 	if phase == Phase.DODGE:
 		if now >= DODGE_LENGTH:
 			phase = Phase.FREE
-	elif phase == Phase.DRAW:
+		return
+	if phase == Phase.DRAW:
 		# A dodge that waits comes first, and leaves no shot.
 		if _let_go and now >= attack.wind_up and _dodge_wait <= 0.0:
 			var drawn: float = (attack as ShotData).drawn_after(now)
 			phase = Phase.RECOVERY
 			_elapsed = attack.wind_up + attack.hit
 			shot.emit(drawn)
-	elif now >= attack.wind_up + attack.hit + attack.recovery:
+		return
+	var was_winding_up: bool = phase == Phase.WIND_UP
+	if now >= attack.wind_up + attack.hit + attack.recovery:
 		phase = Phase.FREE
 	elif now >= attack.wind_up + attack.hit:
 		phase = Phase.RECOVERY
 	elif now >= attack.wind_up:
 		phase = Phase.HIT
+	if was_winding_up and phase != Phase.WIND_UP:
+		wound_up.emit()
 
 
 func _start_dodge() -> void:
@@ -170,9 +183,10 @@ func _start_dodge() -> void:
 
 func _start_attack() -> void:
 	_attack_wait = 0.0
-	if stamina.spend(_next_attack.stamina):
+	if focus.allows(_next_attack.focus) and stamina.spend(_next_attack.stamina):
 		attack = _next_attack
-		phase = Phase.DRAW if attack is ShotData else Phase.WIND_UP
+		focus.spend(attack.focus)
+		phase = Phase.DRAW if attack.is_drawn() else Phase.WIND_UP
 		_let_go = not _held
 		_elapsed = 0.0
 		struck.clear()

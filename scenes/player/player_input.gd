@@ -9,6 +9,12 @@ const STICK_AIM_HELP: float = 8.0
 ## Seconds without a notch of the mouse wheel after which the next one counts. One
 ## flick turns it by several.
 const WHEEL_PAUSE: float = 0.15
+## Cosine of the steepest slope that counts as ground under the mouse, and metres above
+## the player's feet up to which it does. Walls can reach higher than they look.
+const FLAT_FROM: float = 0.7
+const GROUND_UP_TO: float = 2.0
+## Things under the mouse that it looks behind for ground, at most.
+const LOOK_BEHIND: int = 8
 
 @export var player: Player
 @export var camera_rig: CameraRig
@@ -40,6 +46,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		player.switch_to(0)
 	elif event.is_action_pressed(&"weapon_2"):
 		player.switch_to(1)
+	elif event.is_action_pressed(&"weapon_3"):
+		player.switch_to(2)
 	elif event.is_action_pressed(&"weapon_next"):
 		if event is not InputEventMouseButton:
 			player.switch_to_next()
@@ -55,6 +63,7 @@ func _physics_process(delta: float) -> void:
 		&"move_left", &"move_right", &"move_up", &"move_down"
 	)
 	player.move_direction = PlayerMotion.camera_relative(move, camera_rig.yaw)
+	player.aim_point = Vector3.INF if using_controller else _mouse_ground()
 	player.face(_stick_aim() if using_controller else _mouse_aim())
 	player.aim_help = STICK_AIM_HELP if using_controller else 0.0
 	# Not as events, because a trigger sends many of them during one press.
@@ -77,15 +86,42 @@ func _stick_aim() -> Vector3:
 
 
 func _mouse_aim() -> Vector3:
+	var from: Vector3 = player.center()
 	var camera: Camera3D = camera_rig.camera
 	var mouse: Vector2 = camera.get_viewport().get_mouse_position()
-	var from: Vector3 = player.center()
 	var origin: Vector3 = camera.project_ray_origin(mouse)
 	var normal: Vector3 = camera.project_ray_normal(mouse)
 	var point: Vector3 = PlayerMotion.ray_at_height(origin, normal, from.y, from)
-	if player.weapon.kind == WeaponData.Kind.RANGED:
+	if player.weapon.kind != WeaponData.Kind.MELEE:
 		point = _pointed_at(origin, origin + normal * camera.far, point)
 	return PlayerMotion.direction_to_point(from, point)
+
+
+## The ground under the mouse, or the enemy. Looks behind what isn't ground, such as
+## the side of a wall. Without any ground, a place as high as the player's feet.
+func _mouse_ground() -> Vector3:
+	var camera: Camera3D = camera_rig.camera
+	var mouse: Vector2 = camera.get_viewport().get_mouse_position()
+	var origin: Vector3 = camera.project_ray_origin(mouse)
+	var normal: Vector3 = camera.project_ray_normal(mouse)
+	var feet: Vector3 = player.global_position
+	var end: Vector3 = origin + normal * camera.far
+	var point: Vector3 = PlayerMotion.ray_at_height(origin, normal, feet.y, feet)
+	var space: PhysicsDirectSpaceState3D = player.get_world_3d().direct_space_state
+	var from: Vector3 = origin
+	for _look: int in LOOK_BEHIND:
+		var hit: Dictionary = space.intersect_ray(
+			PhysicsRayQueryParameters3D.create(from, end, Melee.WORLD_LAYER)
+		)
+		if hit.is_empty():
+			break
+		var place: Vector3 = hit["position"]
+		var slope: Vector3 = hit["normal"]
+		if slope.y >= FLAT_FROM and place.y <= feet.y + GROUND_UP_TO:
+			point = place
+			break
+		from = place + normal * 0.01
+	return _pointed_at(origin, end, point)
 
 
 ## The middle of the enemy under the mouse, or `fallback` without one. The head of an
