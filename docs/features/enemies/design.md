@@ -116,7 +116,7 @@ are triggered in special cases. The details below are proposals. `[ASSUMPTION]`
 | Colossus throws after not getting close for | 2 | s | |
 | Colossus kneels, warning / fire / after the fire | 1.0 / 2.5 / 2.2 | s | Is there time for the sword? |
 | Fire, damage / radius | 8 every 0.5 s / 3 | points / m | |
-| Colossus calls helpers below | 50 and 25 | % of its health | Is the second time too much for a first boss? |
+| Colossus calls helpers below | 50 and 25 | % of its health | |
 | Colossus heals while it kneels | 25 | points/s | Is poison worth the switch? |
 | Small stones, warning / damage / radius | 1.5 / 10 / 1.2 | s / points / m | Too much together with the rushers? |
 | Colossus goes from its place at most | 7.5 | m | |

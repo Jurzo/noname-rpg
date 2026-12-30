@@ -65,10 +65,10 @@ Project skills to read first: `game-ai`, `game-feel`, `game-visuals`,
   recovery. The boss should change attack style while it's minions are in play. It could start
   throwing something or casting small indicated AoE spells". Asked whether "recovers" means that
   it heals: "yes". P6 follows D-0011.
-- On trial since the second version, in a commit of its own so that it is easy to drop: the
-  second call for helpers. @Jurzo on 2026-12-30: "The fight feels a lot better now. Maybe there
+- The second call for helpers. @Jurzo on 2026-12-30: "The fight feels a lot better now. Maybe there
   could even be 2 mob phases and the second one would even add a caster enemy in the mix. Or
-  would that be too demanding of the first boss?" In simulated fights with mixed weapons and a
+  would that be too demanding of the first boss?" After
+  trying it: "It's not too hard, let's keep it". In simulated fights with mixed weapons and a
   wait of 0.5 s, avoiding 97 % of the warnings, it takes the wins from 8 to 5 of 8, the time
   from 69 to 80 s, and the health left after a win from 68 to 46. Avoiding 90 %: from 5 to 4
   wins, 67 to 76 s, and 46 to 30 health.
@@ -81,7 +81,6 @@ Project skills to read first: `game-ai`, `game-feel`, `game-visuals`,
   edge of the clearing: another way of moving gave them 7 wins of 8, in about the same time.
 - The first review found a ring around the boss in which it hardly attacked. It now throws
   when it hasn't got close enough to strike for 2 s.
-- Next: review by a separate agent, then the owner plays it again (P7, P8) and is asked about
-  the merge.
+- Next: review by a separate agent. The owner is asked about P7, P8 and the merge.
 - Tried and rejected: opening the heart after every slam and sweep, and poison only through
   the heart (it left the staff too weak alone).
