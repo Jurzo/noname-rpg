@@ -1,6 +1,6 @@
 # M-0007: Concept art for the forest world
 
-Status: in progress
+Status: done
 Board: https://github.com/Jurzo/noname-rpg/issues/17
 
 ## Goal
@@ -71,7 +71,6 @@ Project skills to read first: `create-game-assets`, `game-visuals`,
   because they faded out near the end of the camera's reach. The log and other
   solid-looking objects could be walked through. `tests/test_forest_concept.gd`
   covers both.
-- Pull request 23 is open against `main`.
 - The owner approved the look on 2026-12-30, after walking in the scene and getting
   the new pictures: "Forest looks great" (P7).
 - The first review found that the player stuck to solid things. With one many-cornered
@@ -79,9 +78,11 @@ Project skills to read first: `create-game-assets`, `game-visuals`,
   random directions. With boxes and cylinders it was 0 in 4,320. It was also 0 with
   the same many-cornered shapes in Jolt, Godot's newer physics engine, which the
   project doesn't use. That is worth a mission before worlds are generated.
-- The owner agreed on 2026-12-30 to merge once the review passes: "yes".
-- Next: a new agent review, then merge. The owner hasn't yet pointed out what can be
-  gathered (P3).
+- Asked on 2026-12-30 whether the forest may be merged once its review passes,
+  @Jurzo answered: "yes". The second review passed. The owner was asked what looks
+  gatherable but didn't say (P3), and didn't comment on P4 or on the enemies (P5).
+- Next: nothing here. M2 builds the real forest from
+  `docs/features/portals/design.md`.
 - Tried and rejected: green ground and a tan path, because it looked like the hub.
   Small glints on what can be gathered and specks of light in the air, because the
   outlines turned them black. Fading per pixel in the shared shader, because
