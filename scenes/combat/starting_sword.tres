@@ -12,6 +12,7 @@ hit = 0.1
 recovery = 0.2
 reach = 1.8
 arc = 120.0
+weight = 1
 move_share = 0.5
 freeze = 0.05
 
@@ -27,6 +28,7 @@ arc = 160.0
 move_share = 0.25
 freeze = 0.1
 interrupts = true
+weight = 2
 
 [resource]
 script = ExtResource("2")

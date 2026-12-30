@@ -2,6 +2,8 @@ class_name AttackData
 extends Resource
 ## The numbers of one kind of attack. Kept in the data file of its weapon.
 
+enum Weight { NORMAL, LIGHT, HEAVY }
+
 @export var damage: int = 10
 @export var stamina: float = 0.0
 @export var focus: float = 0.0
@@ -21,6 +23,8 @@ extends Resource
 @export var freeze: float = 0.05
 ## Whether it stops what a normal enemy is doing.
 @export var interrupts: bool = false
+## Matters to those whose armour stops light attacks. A drawn weapon sets it with each shot.
+@export var weight: Weight = Weight.NORMAL
 ## Damage of poison once a second, for so many seconds.
 @export var poison_damage: int = 0
 @export var poison_time: float = 0.0

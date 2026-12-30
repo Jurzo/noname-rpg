@@ -12,9 +12,7 @@ const NOTICE_RANGE: float = 8.0
 const ALERT_RANGE: float = 5.0
 ## Seconds between two looks at the way to where it goes.
 const PATH_EVERY: float = 0.2
-## Metres between the middles of two enemies at which the one behind steps aside,
-## and by how many degrees.
-const CROWDED: float = 1.3
+## Degrees by which an enemy steps aside for one that is in its way.
 const SIDESTEP: float = 80.0
 ## Seconds that it keeps to the same side after the last one in its way.
 const KEEP_SIDE: float = 0.5
@@ -26,8 +24,6 @@ const HELD_UP_TIME: float = 1.0
 const HELD_UP_WITHIN: float = 1.5
 ## Seconds that it stands helpless after an attack that interrupts.
 const STAGGER_TIME: float = 0.6
-## Seconds between its defeat and its removal.
-const VANISH_TIME: float = 0.3
 
 ## Metres per second.
 @export var speed: float = 4.5
@@ -39,6 +35,10 @@ const VANISH_TIME: float = 0.3
 ## Whether others that are held up may walk through it. For one that stands still to
 ## attack from a distance, or it would close a narrow gap for all behind it.
 @export var gives_way: bool = false
+## Metres between its middle and another enemy's at which the other one steps aside for it.
+@export var crowded_within: float = 1.3
+## Seconds between its defeat and its removal.
+@export var vanish_time: float = 0.3
 
 var state: State = State.WAIT
 var target: Player = null
@@ -54,7 +54,7 @@ var _held_up_for: float = 0.0
 ## Whom it walks through now.
 var _passing: Array[Enemy] = []
 var _stagger_left: float = 0.0
-var _vanish_left: float = VANISH_TIME
+var _vanish_left: float
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 @onready var hurtbox: Hurtbox = $Hurtbox
@@ -63,6 +63,7 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 func _ready() -> void:
 	hurtbox.was_hit.connect(_on_hit)
+	_vanish_left = vanish_time
 
 
 func _physics_process(delta: float) -> void:
@@ -78,7 +79,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		match state:
 			State.WAIT:
-				_look_around()
+				heading = _wait(delta)
 			State.CHASE:
 				target = nearest(global_position, _players())
 				if target == null:
@@ -94,6 +95,12 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y -= _gravity * delta
 	move_and_slide()
+
+
+## Looks for players. Returns where to walk, as `_chase` does.
+func _wait(_delta: float) -> Vector3:
+	_look_around()
+	return Vector3.ZERO
 
 
 ## Moves towards a good place to attack `target` from, and starts attacks. Returns
@@ -141,7 +148,7 @@ func stagger() -> float:
 
 ## How far it has vanished after its defeat, from 0 to 1.
 func vanished() -> float:
-	return 1.0 - maxf(0.0, _vanish_left / VANISH_TIME)
+	return 1.0 - maxf(0.0, _vanish_left / vanish_time)
 
 
 func _players() -> Array[Player]:
@@ -190,7 +197,7 @@ func _around_others(heading: Vector3, delta: float) -> Vector3:
 	if _stuck_for > STUCK_TIME:
 		_stuck_for = 0.0
 		_side = -_side
-	var nearest_ahead: float = CROWDED
+	var nearest_ahead: float = INF
 	var way: Vector3 = heading
 	for other: Enemy in get_tree().get_nodes_in_group(&"enemies"):
 		if other in _passing:
@@ -198,7 +205,9 @@ func _around_others(heading: Vector3, delta: float) -> Vector3:
 		var offset: Vector3 = other.global_position - global_position
 		offset.y = 0.0
 		var distance: float = offset.length()
-		if other == self or distance >= nearest_ahead or heading.dot(offset) < distance * 0.5:
+		if other == self or distance >= minf(other.crowded_within, nearest_ahead):
+			continue
+		if heading.dot(offset) < distance * 0.5:
 			continue
 		nearest_ahead = distance
 		# To the side that the other one leaves more room on.
@@ -213,7 +222,7 @@ func _around_others(heading: Vector3, delta: float) -> Vector3:
 func _pass_who_gives_way(heading: Vector3, delta: float) -> void:
 	_passing = _passing.filter(func(other: Variant) -> bool: return is_instance_valid(other))
 	for other: Enemy in _passing.duplicate():
-		if global_position.distance_to(other.global_position) > CROWDED:
+		if global_position.distance_to(other.global_position) > other.crowded_within:
 			remove_collision_exception_with(other)
 			other.remove_collision_exception_with(self)
 			_passing.erase(other)
@@ -225,7 +234,7 @@ func _pass_who_gives_way(heading: Vector3, delta: float) -> void:
 		return
 	for other: Enemy in get_tree().get_nodes_in_group(&"enemies"):
 		var offset: Vector3 = other.global_position - global_position
-		if other == self or not other.gives_way or other in _passing or offset.length() > CROWDED:
+		if other == self or not other.gives_way or other in _passing or offset.length() > other.crowded_within:
 			continue
 		if heading.dot(offset) > 0.0:
 			add_collision_exception_with(other)

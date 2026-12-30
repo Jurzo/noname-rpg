@@ -1,0 +1,170 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/colossus/colossus.gd" id="1"]
+[ext_resource type="Script" path="res://scenes/colossus/colossus_look.gd" id="2"]
+[ext_resource type="Script" path="res://scenes/combat/armoured_hurtbox.gd" id="3"]
+[ext_resource type="Script" path="res://scenes/combat/attack_data.gd" id="4"]
+[ext_resource type="Script" path="res://scenes/combat/blast_data.gd" id="5"]
+[ext_resource type="Script" path="res://scenes/combat/weak_spot.gd" id="6"]
+[ext_resource type="Script" path="res://scenes/enemies/area_warning.gd" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/colossus/boulder.tscn" id="boulder"]
+[ext_resource type="PackedScene" path="res://scenes/rusher/rusher.tscn" id="rusher"]
+[ext_resource type="PackedScene" path="res://scenes/shooter/shooter.tscn" id="shooter"]
+[ext_resource type="PackedScene" path="res://scenes/combat/effect_look.tscn" id="effects"]
+[ext_resource type="Shader" path="res://scenes/rusher/ground_area.gdshader" id="area"]
+
+[sub_resource type="Resource" id="slam"]
+script = ExtResource("4")
+damage = 25
+wind_up = 1.0
+hit = 0.1
+recovery = 0.5
+reach = 4.2
+arc = 90.0
+move_share = 0.0
+freeze = 0.0
+
+[sub_resource type="Resource" id="sweep"]
+script = ExtResource("4")
+damage = 20
+wind_up = 1.1
+hit = 0.3
+recovery = 0.5
+reach = 3.6
+arc = 360.0
+move_share = 0.0
+freeze = 0.0
+
+[sub_resource type="Resource" id="throw"]
+script = ExtResource("5")
+damage = 15
+wind_up = 0.6
+hit = 0.0
+recovery = 0.3
+reach = 1.8
+move_share = 0.0
+freeze = 0.0
+delay = 0.9
+scene = ExtResource("boulder")
+
+[sub_resource type="Resource" id="volley"]
+script = ExtResource("5")
+damage = 10
+wind_up = 0.5
+hit = 0.0
+recovery = 0.3
+reach = 1.2
+move_share = 0.0
+freeze = 0.0
+delay = 1.0
+scene = ExtResource("boulder")
+
+[sub_resource type="Resource" id="kneel"]
+script = ExtResource("4")
+damage = 8
+wind_up = 1.0
+hit = 2.5
+recovery = 2.2
+reach = 3.0
+arc = 360.0
+move_share = 0.0
+freeze = 0.0
+
+[sub_resource type="Resource" id="call"]
+script = ExtResource("4")
+damage = 0
+wind_up = 0.9
+hit = 0.0
+recovery = 0.4
+move_share = 0.0
+
+[sub_resource type="CapsuleShape3D" id="standing"]
+radius = 1.1
+height = 3.8
+
+[sub_resource type="CapsuleShape3D" id="slumped"]
+radius = 1.0
+height = 2.4
+
+[sub_resource type="ShaderMaterial" id="area"]
+shader = ExtResource("area")
+
+[sub_resource type="BoxMesh" id="area_mesh"]
+material = SubResource("area")
+size = Vector3(2, 2.3, 2)
+
+[node name="Colossus" type="CharacterBody3D" node_paths=PackedStringArray("weak_spots") groups=["enemies", "bosses"]]
+collision_layer = 4
+collision_mask = 7
+floor_constant_speed = true
+floor_snap_length = 0.3
+script = ExtResource("1")
+sweep = SubResource("sweep")
+throw = SubResource("throw")
+volley = SubResource("volley")
+kneel = SubResource("kneel")
+call_helpers = SubResource("call")
+helpers = Array[PackedScene]([ExtResource("rusher"), ExtResource("rusher")])
+last_helpers = Array[PackedScene]([ExtResource("rusher"), ExtResource("shooter")])
+weak_spots = [NodePath("WeakSpot")]
+speed = 2.8
+acceleration = 12.0
+turn_rate = 2.0
+attack = SubResource("slam")
+gives_way = true
+crowded_within = 2.2
+vanish_time = 1.6
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0)
+shape = SubResource("standing")
+
+[node name="Hurtbox" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("3")
+max_health = 800
+is_enemy = true
+
+[node name="Standing" type="CollisionShape3D" parent="Hurtbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("standing")
+
+[node name="Slumped" type="CollisionShape3D" parent="Hurtbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+shape = SubResource("slumped")
+disabled = true
+
+[node name="WeakSpot" type="Area3D" parent="." node_paths=PackedStringArray("body")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, -0.65)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+script = ExtResource("6")
+body = NodePath("../Hurtbox")
+radius = 0.75
+
+[node name="NavigationAgent" type="NavigationAgent3D" parent="."]
+
+[node name="Look" type="Node3D" parent="." node_paths=PackedStringArray("enemy")]
+script = ExtResource("2")
+enemy = NodePath("..")
+
+[node name="HeartLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -2.2)
+visible = false
+light_color = Color(1, 0.353, 0.604, 1)
+omni_range = 3.5
+omni_attenuation = 0.35
+
+[node name="Area" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+mesh = SubResource("area_mesh")
+script = ExtResource("7")
+
+[node name="Effects" parent="." node_paths=PackedStringArray("hurtbox") instance=ExtResource("effects")]
+transform = Transform3D(2.6, 0, 0, 0, 2.6, 0, 0, 0, 2.6, 0, 0, 0)
+hurtbox = NodePath("../Hurtbox")

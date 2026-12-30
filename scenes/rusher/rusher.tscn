@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://scenes/combat/effect_look.tscn" id="effects"]
 [ext_resource type="Shader" path="res://scenes/pixel_look/toon.gdshader" id="toon"]
 [ext_resource type="Shader" path="res://scenes/rusher/ground_area.gdshader" id="area"]
+[ext_resource type="Script" path="res://scenes/enemies/area_warning.gd" id="warning"]
 
 [sub_resource type="Resource" id="attack"]
 script = ExtResource("4")
@@ -110,6 +111,7 @@ mesh = SubResource("horn_mesh")
 visible = false
 cast_shadow = 0
 mesh = SubResource("area_mesh")
+script = ExtResource("warning")
 
 [node name="Effects" parent="." node_paths=PackedStringArray("hurtbox") instance=ExtResource("effects")]
 hurtbox = NodePath("../Hurtbox")

@@ -66,15 +66,30 @@ are triggered in special cases. The details below are proposals. `[ASSUMPTION]`
     makes a new world with its own boss.
 14. If the player dies or leaves the fight, the boss returns to full health.
 15. Each boss has an archetype with phases that favour different tools. The right
-    tool is clearly faster, but any weapon can win, so no player gets stuck.
+    tool is clearly faster. A boss may need all three weapons, or only some of them
+    (D-0011).
 
     | Archetype | How it fights | What works best |
     |---|---|---|
-    | Colossus | Slow, armoured, weak spots open after its attacks | Heavy melee on the body, full bow draws on the weak spots |
+    | Colossus | Slow, armoured, kneels to heal after several attacks | Heavy melee on the body, full bow draws on the open heart, poison against the healing |
     | Flyer | Attacks from the air, lands when hurt | Ranged in the air, melee on the ground |
     | Summoner | Hides behind a ward and calls enemies | Magic on groups, melee to break the ward |
 
-16. A boss always drops something ordinary enemies don't: a material of the
+16. The colossus is a giant of old wood with antlers and a stone mask, about 4 m tall. Its
+    heart is behind ribs.
+17. It attacks several times in a row, more often below half health: a slam in front of it, a
+    sweep all around it, or a stone thrown at a player who is far away or keeps out of reach.
+    A red circle shows where the stone will land.
+18. Then it kneels. The ground around it turns red, and then burns everyone on it for a while.
+    Its ribs open as the fire starts, and the heart is its weak spot, which shows only from the
+    front. The fire goes out before it gets up, so there is a short time for the sword.
+19. It heals for as long as it kneels, and sparks run into its heart. Poison stops that.
+    Below half health it calls two rushers, and below a quarter a rusher and a shooter, once
+    each. While any of them stands, it only throws three small stones at a time, each with its red circle. Full heavy melee attacks on its body
+    and full bow draws on its open heart do the damage of a favoured tool. Light attacks and
+    quick draws on its body do that of a poor one. Everything else does the normal damage.
+20. Its health shows in a long bar at the bottom of the screen during the fight.
+21. A boss always drops something ordinary enemies don't: a material of the
     world's tier, and at times a [found skill](../skill-paths/design.md).
 
 ## Numbers
@@ -91,7 +106,22 @@ are triggered in special cases. The details below are proposals. `[ASSUMPTION]`
 | Shooter, warning / from one shot to the next | 0.7 / 2 | s | Hits that feel unfair |
 | Shot, speed / flight | 9 / 13 | m/s / m | Is a step aside enough? |
 | Boss fight length | 2 to 4 | min | Fights that drag |
-| Boss health | 600 | points | At danger 1 with starting gear |
+| Boss health | 800, on trial; 600 was designed | points | At danger 1 with starting gear. Is the fight long enough? |
+| Colossus, attacks before it kneels, first / second half | 3 / 5 | attacks | Is the way to the heart too long? |
+| Colossus slam, warning / damage | 1.0 / 25 | s / points | |
+| Colossus slam, reach / width | 4.2 / 90 | m / degrees | |
+| Colossus sweep, warning / damage / reach | 1.1 / 20 / 3.6 | s / points / m, all around | Can it be walked out of? |
+| Colossus throw, warning / damage / radius | 1.5 / 15 / 1.8 | s / points / m | Is keeping away too safe? |
+| Colossus throws at a player farther than | 6 for 1.2 | m for s | |
+| Colossus throws after not getting close for | 2 | s | |
+| Colossus kneels, warning / fire / after the fire | 1.0 / 2.5 / 2.2 | s | Is there time for the sword? |
+| Fire, damage / radius | 8 every 0.5 s / 3 | points / m | |
+| Colossus calls helpers below | 50 and 25 | % of its health | |
+| Colossus heals while it kneels | 25 | points/s | Is poison worth the switch? |
+| Small stones, warning / damage / radius | 1.5 / 10 / 1.2 | s / points / m | Too much together with the rushers? |
+| Colossus goes from its place at most | 7.5 | m | |
+| Colossus speed | 2.8 | m/s; the player walks 5 | |
+| The fight starts within / ends beyond | 8 / 14 | m from the boss / from its place | |
 | Damage with a favoured tool | 150 | % | Is switching worth it, without being forced? |
 | Damage with a poor tool | 75 | % | |
 | Modifiers on one enemy | 1 | modifier | |
@@ -120,3 +150,7 @@ are triggered in special cases. The details below are proposals. `[ASSUMPTION]`
   are the normal enemy's in [combat](../combat/design.md).
 - 2026-12-30: the shooter built (M-0018), in `scenes/shooter/`. What all enemies share is
   in `scenes/enemies/`.
+- 2026-12-30: the colossus built (M-0019), in `scenes/colossus/`. The owner picked its look,
+  the antlers, from three rough shapes. For its second version, the owner asked for
+  several attacks in a row, burning ground and healing while it kneels, poison against the
+  healing, and small stones while its rushers fight. The numbers are an agent's picks.

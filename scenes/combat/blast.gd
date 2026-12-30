@@ -28,6 +28,7 @@ static func cast(data: BlastData, own: Hurtbox, at: Vector3, into: Node) -> void
 	blast._own = own
 	into.add_child(blast)
 	blast.global_position = at
+	blast._show()
 	blast.reset_physics_interpolation()
 
 

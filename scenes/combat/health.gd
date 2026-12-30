@@ -20,6 +20,10 @@ func lose(points: int) -> void:
 	current = maxi(0, current - points)
 
 
+func gain(points: int) -> void:
+	current = mini(maximum, current + points)
+
+
 func refill() -> void:
 	current = maximum
 

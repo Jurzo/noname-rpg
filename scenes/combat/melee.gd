@@ -23,15 +23,17 @@ static func strike(actions: PlayerActions, own: Hurtbox, facing: Vector3, delta:
 
 ## Everything that an attack from `from` towards `facing` has reached when the
 ## weapon has come through `swept` of its arc, from 0 to 1. Leaves out `own`,
-## which is the attacker's, other enemies when it is an enemy's, and what is
-## behind a wall.
+## which is the attacker's, other enemies when it is an enemy's, what is behind a wall,
+## and weak spots, unless they are asked for: they are for shots, and the body around
+## them is hit already.
 static func targets(
 	space: PhysicsDirectSpaceState3D,
 	from: Vector3,
 	facing: Vector3,
 	attack: AttackData,
 	swept: float,
-	own: Hurtbox
+	own: Hurtbox,
+	weak_spots: bool = false
 ) -> Array[Hurtbox]:
 	var ball: SphereShape3D = SphereShape3D.new()
 	ball.radius = attack.reach
@@ -45,7 +47,7 @@ static func targets(
 	var found: Array[Hurtbox] = []
 	for result: Dictionary in space.intersect_shape(query, MAX_TARGETS):
 		var target: Hurtbox = result["collider"]
-		if own.is_enemy and target.is_enemy:
+		if own.is_enemy and target.is_enemy or target is WeakSpot and not weak_spots:
 			continue
 		var there: Vector3 = target.global_position
 		var along: float = along_arc(from, facing, there, attack.arc)
