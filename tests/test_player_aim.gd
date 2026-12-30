@@ -108,6 +108,37 @@ func test_the_staff_points_at_the_ground_or_the_enemy_under_the_mouse() -> void:
 	_close_room()
 
 
+func test_a_blast_lands_under_the_mouse_at_any_height() -> void:
+	# Where the player stands, and the ground that the mouse is on: the platform from the
+	# floor, the floor from the platform, the crate, the ramp, and the floor beyond which
+	# the south wall reaches higher than it looks.
+	for places: Array in [
+		[Vector3(-5, 0, 1), Vector3(-5, 1, -5)],
+		[Vector3(-5, 0, 1), Vector3(-5, 1, -3)],
+		[Vector3(-5, 1, -4), Vector3(-5, 0, 0)],
+		[Vector3(5, 0, 8.5), Vector3(5, 1.5, 4.5)],
+		[Vector3(-1, 0, 0), Vector3(-1, 0.5, -4)],
+		[Vector3(0, 0, 5), Vector3(0, 0, 9.5)],
+	]:
+		await _open_room()
+		_player.global_position = places[0]
+		_player.switch_to(2)
+		await run_physics(0.05)
+		_rig.global_position = _player.global_position
+		_move_mouse(_rig.camera.unproject_position(places[1]))
+		await run_physics(0.05)
+		_player.attack_heavy()
+		await run_physics(0.25)
+		var blasts: Array[Node] = _main.get_children().filter(
+			func(node: Node) -> bool: return node is Blast
+		)
+		check_eq(blasts.size(), 1, "blasts")
+		if blasts.size() == 1:
+			var at: Vector3 = (blasts[0] as Blast).global_position
+			check(at.distance_to(places[1]) < 0.1, "mouse on %s, lands at %s" % [places[1], at])
+		_close_room()
+
+
 func _open_room() -> void:
 	_main = room_without_rushers()
 	_player = _main.get_node("Player")

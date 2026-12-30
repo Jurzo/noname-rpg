@@ -93,6 +93,14 @@ func test_a_blast_without_a_mouse_finds_the_nearest_enemy_ahead() -> void:
 		_close_room()
 
 
+func test_a_blast_without_a_mouse_skips_the_defeated() -> void:
+	await _open_room([Vector3(0, 0, -4), Vector3(0, 0, -8)])
+	_dummies[0].hurtbox.health.lose(30)
+	await _cast_blast()
+	check_direction(_lands_at(), Vector3(0, 0, -8), "where it lands")
+	_close_room()
+
+
 func test_a_blast_lands_on_higher_ground() -> void:
 	await _open_room([])
 	# The platform is 1 m high.
