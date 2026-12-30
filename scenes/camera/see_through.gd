@@ -12,6 +12,8 @@ const SEEN_POINTS: Array[Vector2] = [
 ]
 ## Metres towards the camera in which something can be in the way.
 const REACH: float = 60.0
+## Lets the character's outline show behind what has faded.
+const FADED_DEPTH: Material = preload("res://scenes/pixel_look/faded_depth.tres")
 
 @export var target: Node3D
 @export var camera: Camera3D
@@ -29,6 +31,7 @@ func _process(delta: float) -> void:
 		var goal: float = faded if _any_hides(meshes, points) else 0.0
 		for mesh: MeshInstance3D in meshes:
 			mesh.transparency = move_toward(mesh.transparency, goal, step)
+			mesh.material_overlay = FADED_DEPTH if mesh.transparency > 0.0 else null
 
 
 ## Whether a mesh covers any of the points for the camera. Measured with the box

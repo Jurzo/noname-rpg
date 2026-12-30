@@ -48,6 +48,19 @@ func test_only_marked_things_fade() -> void:
 	room.free()
 
 
+func test_the_outline_shows_behind_what_fades() -> void:
+	_build()
+	var trunk: Node3D = _pillar(Vector3(0, 0, 3))
+	see_through._process(see_through.fade_time / 2.0)
+	for mesh: MeshInstance3D in trunk.get_children():
+		check_eq(mesh.material_overlay, SeeThrough.FADED_DEPTH, "from the start of the fade")
+	see_through.target.position.x = 5.0
+	see_through._process(10.0)
+	for mesh: MeshInstance3D in trunk.get_children():
+		check_eq(mesh.material_overlay, null, "not needed once solid")
+	room.free()
+
+
 func test_fading_takes_time() -> void:
 	_build()
 	var trunk: Node3D = _pillar(Vector3(0, 0, 3))

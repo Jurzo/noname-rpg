@@ -1,0 +1,32 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://scenes/pixel_look/silhouette.gdshader" id="1"]
+[ext_resource type="Shader" path="res://scenes/pixel_look/hidden_outline.gdshader" id="2"]
+
+[sub_resource type="ShaderMaterial" id="down"]
+render_priority = 12
+shader = ExtResource("2")
+shader_parameter/shift = Vector2(0, -1)
+
+[sub_resource type="ShaderMaterial" id="up"]
+render_priority = 12
+next_pass = SubResource("down")
+shader = ExtResource("2")
+shader_parameter/shift = Vector2(0, 1)
+
+[sub_resource type="ShaderMaterial" id="left"]
+render_priority = 12
+next_pass = SubResource("up")
+shader = ExtResource("2")
+shader_parameter/shift = Vector2(-1, 0)
+
+[sub_resource type="ShaderMaterial" id="right"]
+render_priority = 12
+next_pass = SubResource("left")
+shader = ExtResource("2")
+shader_parameter/shift = Vector2(1, 0)
+
+[resource]
+render_priority = 11
+next_pass = SubResource("right")
+shader = ExtResource("1")

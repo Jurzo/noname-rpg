@@ -27,6 +27,7 @@ var _fallen: float = 0.0
 @onready var _blade: MeshInstance3D = $Weapon/Blade
 @onready var _slash: MeshInstance3D = $Slash
 @onready var _body: MeshInstance3D = $Body
+@onready var _visor: MeshInstance3D = $Visor
 
 
 # In physics ticks, so that the engine smooths it between them like the body.
@@ -35,6 +36,9 @@ func _physics_process(delta: float) -> void:
 	_show_slash(player.actions)
 	basis = _lean(player.actions)
 	if player.is_defeated():
+		# It lies partly in the floor, which would count as being hidden.
+		for part: MeshInstance3D in [_body, _visor, _blade]:
+			part.material_overlay = null
 		_fallen = minf(1.0, _fallen + delta / FALL_TIME)
 		basis = Basis(Vector3.RIGHT, _fallen * _fallen * PI / 2.0)
 	var glow: float = UNTOUCHABLE_GLOW if player.hurtbox.untouchable else 0.0
