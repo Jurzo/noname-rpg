@@ -66,12 +66,14 @@ Project skills to read first: `create-game-assets`, `game-visuals`,
   removed; they are in commit 6c018e0.
 - The fade the owner asked for is `scenes/camera/see_through.gd`, tested in
   `tests/test_see_through.gd`. The player can walk in the scene, to try it.
-- Paused on 2026-12-29, because the owner asked to stop work for now. Pull request
-  23 is open against `main`, with `main` taken in and the check passing on the PC.
-- Next, when work resumes: start the agent review again, because the first one was
-  stopped before it gave a result. The owner looks at the pictures, points out what
-  can be gathered, and walks around in the scene (P2 to P5, P7). Then record the
-  answers and ask for the merge.
+- The owner walked in the scene on 2026-12-30: "The fade strength level is ok". Two
+  things were wrong and are fixed. Shadows got paler above a line near the top,
+  because they faded out near the end of the camera's reach. The log and other
+  solid-looking objects could be walked through. `tests/test_forest_concept.gd`
+  covers both.
+- Pull request 23 is open against `main`.
+- Next: the agent review. The owner points out what can be gathered and says whether
+  the look is approved (P2 to P5, P7). Then record the answers and ask for the merge.
 - Tried and rejected: green ground and a tan path, because it looked like the hub.
   Small glints on what can be gathered and specks of light in the air, because the
   outlines turned them black. Fading per pixel in the shared shader, because

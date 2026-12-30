@@ -148,6 +148,9 @@ picture.
 7. Enemies are red, and nothing else in the wild part is. The player's blue is only
    in the portal and, darker, in water.
 
+8. Whatever looks solid stops the player: trunks, roots, logs, rocks, stumps,
+   mushrooms and thorns. Ferns, flowers, leaves, moss paths and shallow water don't.
+
 | Light | Value |
 |---|---|
 | Sun | `ffe6b0`, energy 1.1, 62° above the ground, from the front left |
