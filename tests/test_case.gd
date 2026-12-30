@@ -33,6 +33,14 @@ func tree() -> SceneTree:
 	return Engine.get_main_loop() as SceneTree
 
 
+## The main scene without its fight, for tests that rushers would disturb. Not in
+## the tree yet.
+func room_without_rushers() -> Node:
+	var main: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	main.get_node("Fight").free()
+	return main
+
+
 ## Sends input as a device would. Without the flush it would wait for the next
 ## drawn frame, which is many physics ticks away in `run_physics`.
 func send(event: InputEvent) -> void:

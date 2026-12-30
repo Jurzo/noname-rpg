@@ -18,3 +18,5 @@ extends Resource
 @export var move_share: float = 0.5
 ## Seconds that the attacker stands still when it lands, to give it weight.
 @export var freeze: float = 0.05
+## Whether it stops what a normal enemy is doing.
+@export var interrupts: bool = false

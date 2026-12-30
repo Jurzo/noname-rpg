@@ -71,7 +71,7 @@ func test_faces_where_it_walks_without_the_right_stick() -> void:
 
 
 func _open_room() -> void:
-	_main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	_main = room_without_rushers()
 	_player = _main.get_node("Player")
 	_rig = _main.get_node("CameraRig")
 	tree().root.add_child(_main)

@@ -126,7 +126,7 @@ func _ticks_until_dodge(attack: AttackData, pressed_at: float) -> int:
 
 
 func _open_room() -> void:
-	_main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	_main = room_without_rushers()
 	# These tests steer the character themselves.
 	_main.get_node("PlayerInput").free()
 	_player = _main.get_node("Player")
