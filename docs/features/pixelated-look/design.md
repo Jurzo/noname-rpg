@@ -1,6 +1,6 @@
 # Pixelated cel-shaded look
 
-**Status:** implemented · **Updated:** 2026-12-29 · [GDD](../../GDD.md)
+**Status:** implemented · **Updated:** 2026-12-30 · [GDD](../../GDD.md)
 
 The world is drawn as a small picture and scaled up, with light in clear steps
 and dark outlines. Built in M-0003. The owner played it on 2026-12-29 and

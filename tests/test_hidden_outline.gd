@@ -24,7 +24,8 @@ func test_a_defeated_player_has_none() -> void:
 	var player: Player = main.get_node("Player")
 	player.hurtbox.health.lose(player.hurtbox.health.maximum)
 	await run_physics(0.1)
-	check_eq((player.get_node("Look/Body") as MeshInstance3D).material_overlay, null, "body")
+	for mesh: MeshInstance3D in player.find_children("*", "MeshInstance3D", true, false):
+		check_eq(mesh.material_overlay, null, "outline of %s" % mesh.name)
 	main.free()
 
 

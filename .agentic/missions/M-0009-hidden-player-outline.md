@@ -1,6 +1,6 @@
 # M-0009: Outline the player when hidden
 
-Status: in progress
+Status: done
 Board: https://github.com/Jurzo/noname-rpg/issues/25
 
 ## Goal
@@ -57,8 +57,8 @@ Project skills to read first: `godot-shaders`, `shader-programming`.
   be tested without a graphics card.
 - Compared with `main` pixel by pixel in 10 places at 1920x1080: in the test room only
   the line differs, and in plain view nothing does. In the forest the fade is the same;
-  two pictures differ in up to 42 pixels of the small picture, which also changes
-  between runs without the line, so it is taken to be the scene's own movement.
+  one picture with faded scenery differs in 15 more pixels of the small picture, and one
+  without in 42. Those change between runs too: the portal's swirl moves.
 - Measured on the owner's computer (RTX 3090) in a constant fight with three rushers at
   1920x1080, without a frame limit: 0.5 ms per frame on average, 1.1 ms for 999 frames
   in 1000, and 5.4 ms at most. 60 frames per second need 16.7 ms.
@@ -68,6 +68,8 @@ Project skills to read first: `godot-shaders`, `shader-programming`.
   for one player only, as before.
 - The owner on 2026-12-30, after getting the pictures, the recording and how to play it:
   "outline in 26 looks ok as well" (P6).
-- Next: agent review, then the owner approves the merge.
+- The agent review found nothing that must be fixed. When a dodge leans the head into
+  something solid, the part inside it gets the line too.
+- Next: the owner approves the merge of pull request 26.
 - Tried and rejected: a second picture of the players alone, which was the first plan.
   Marking them in the same picture needs no second camera.
