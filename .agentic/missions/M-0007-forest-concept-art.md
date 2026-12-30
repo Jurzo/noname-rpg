@@ -72,8 +72,16 @@ Project skills to read first: `create-game-assets`, `game-visuals`,
   solid-looking objects could be walked through. `tests/test_forest_concept.gd`
   covers both.
 - Pull request 23 is open against `main`.
-- Next: the agent review. The owner points out what can be gathered and says whether
-  the look is approved (P2 to P5, P7). Then record the answers and ask for the merge.
+- The owner approved the look on 2026-12-30, after walking in the scene and getting
+  the new pictures: "Forest looks great" (P7).
+- The first review found that the player stuck to solid things. With one many-cornered
+  shape for each object, the player got stuck for good 5 times in 4,161 pushes in
+  random directions. With boxes and cylinders it was 0 in 4,320. It was also 0 with
+  the same many-cornered shapes in Jolt, Godot's newer physics engine, which the
+  project doesn't use. That is worth a mission before worlds are generated.
+- The owner agreed on 2026-12-30 to merge once the review passes: "yes".
+- Next: a new agent review, then merge. The owner hasn't yet pointed out what can be
+  gathered (P3).
 - Tried and rejected: green ground and a tan path, because it looked like the hub.
   Small glints on what can be gathered and specks of light in the air, because the
   outlines turned them black. Fading per pixel in the shared shader, because

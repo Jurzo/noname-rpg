@@ -18,6 +18,8 @@ const CAMERA_BACK: float = 34.0
 const LOW: float = 0.25
 ## Metres. The player walks under higher things.
 const HIGH: float = 1.8
+## Metres, for the walls along the sides of a root.
+const THIN: float = 0.28
 ## Plants that the player walks through.
 const SOFT: StringName = &"soft"
 ## X from which plants are the wild kind.
@@ -73,8 +75,6 @@ func _physics_process(_delta: float) -> void:
 
 func build() -> void:
 	light(SUN_PITCH, SUN_YAW, "ffe6b0", 1.1, "9c98d8", 0.72, "2a2a40")
-	for sun: DirectionalLight3D in find_children("*", "DirectionalLight3D", false, false):
-		sun.directional_shadow_max_distance += CAMERA_BACK
 	var floor_look: ShaderMaterial = ConceptKit.material(GROUND, {
 		"tame": Color("a5794f"), "tame_other": Color("966c48"),
 		"wild": Color("4a4668"), "wild_other": Color("423f5f"), "border": WILD_FROM - 1.0
@@ -138,17 +138,88 @@ func _make_solid() -> void:
 		var passable: bool = mesh.is_in_group(SOFT) or player.is_ancestor_of(mesh)
 		if passable or box.end.y <= LOW or box.position.y >= HIGH:
 			continue
-		var walls: PackedVector3Array = []
+		var seen_from_above: PackedVector2Array = []
 		for corner: Vector3 in mesh.mesh.get_faces():
 			var at: Vector3 = place * corner
-			walls.append(Vector3(at.x, 0, at.z))
-			walls.append(Vector3(at.x, 4, at.z))
-		var outline: ConvexPolygonShape3D = ConvexPolygonShape3D.new()
-		outline.points = walls
-		var shape: CollisionShape3D = CollisionShape3D.new()
-		shape.shape = outline
-		_body(self, shape)
+			seen_from_above.append(Vector2(at.x, at.z))
+		_wall_in(Geometry2D.convex_hull(seen_from_above))
 
+
+## Fills an outline with upright shapes: a cylinder if it is about as long as it is
+## wide, or else a box. A root gets narrower, so it takes a thin box along each side
+## and one in the middle. In one shape with more corners, Godot's physics now and
+## then holds the player for good.
+func _wall_in(outline: PackedVector2Array) -> void:
+	var along: Vector2 = Vector2.RIGHT
+	var box: Rect2 = _bounds(outline, along)
+	for i: int in outline.size() - 1:
+		var side: Vector2 = outline[i].direction_to(outline[i + 1])
+		var around: Rect2 = _bounds(outline, side)
+		if around.get_area() < box.get_area():
+			box = around
+			along = side
+	if box.size.y > box.size.x:
+		along = _across(along)
+		box = _bounds(outline, along)
+	var middle: Vector2 = along * box.get_center().x + _across(along) * box.get_center().y
+	if box.size.x < box.size.y * 1.3:
+		var cylinder: CylinderShape3D = CylinderShape3D.new()
+		cylinder.height = 4.0
+		cylinder.radius = (box.size.x + box.size.y) / 4.0
+		_upright(cylinder, middle, along)
+		return
+	var start: PackedVector2Array = _end(outline, along, box.position.x)
+	var end: PackedVector2Array = _end(outline, along, box.end.x)
+	var narrow: float = minf(start[0].distance_to(start[1]), end[0].distance_to(end[1]))
+	if narrow > box.size.y * 0.75 or box.size.y < 0.6:
+		_upright(_box(box.size.x, box.size.y), middle, along)
+		return
+	for share: float in [0.0, 0.5, 1.0]:
+		var from: Vector2 = start[0].lerp(start[1], share)
+		var side: Vector2 = end[0].lerp(end[1], share) - from
+		var inwards: Vector2 = _across(side.normalized()) * THIN * (0.5 - share)
+		_upright(_box(side.length(), THIN), from + side / 2.0 + inwards, side.normalized())
+
+func _across(along: Vector2) -> Vector2:
+	return Vector2(-along.y, along.x)
+
+
+## The bounds of points, measured along a direction and across it.
+func _bounds(points: PackedVector2Array, along: Vector2) -> Rect2:
+	var across: Vector2 = _across(along)
+	var found: Rect2 = Rect2(points[0].dot(along), points[0].dot(across), 0, 0)
+	for point: Vector2 in points:
+		found = found.expand(Vector2(point.dot(along), point.dot(across)))
+	return found
+
+
+## The two corners at one end of an outline, the lowest across `along` first.
+func _end(outline: PackedVector2Array, along: Vector2, at: float) -> PackedVector2Array:
+	var across: Vector2 = _across(along)
+	var found: PackedVector2Array = []
+	for corner: Vector2 in outline:
+		if absf(corner.dot(along) - at) > 0.5:
+			continue
+		if found.is_empty():
+			found = [corner, corner]
+		if corner.dot(across) < found[0].dot(across):
+			found[0] = corner
+		if corner.dot(across) > found[1].dot(across):
+			found[1] = corner
+	return found
+
+func _box(length: float, width: float) -> BoxShape3D:
+	var box: BoxShape3D = BoxShape3D.new()
+	box.size = Vector3(length, 4.0, width)
+	return box
+
+
+func _upright(kind: Shape3D, at: Vector2, along: Vector2) -> void:
+	var shape: CollisionShape3D = CollisionShape3D.new()
+	shape.shape = kind
+	shape.position = Vector3(at.x, 2.0, at.y)
+	shape.rotation.y = -along.angle()
+	_body(self, shape)
 
 ## A mossy path: overlapping patches of slightly different size.
 func _trail(points: Array[Vector3], radius: float) -> void:

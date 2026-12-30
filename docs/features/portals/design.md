@@ -128,8 +128,8 @@ stands out. The boss's looks, and the layout, are placeholders for the picture.
 The first world is a forest of giant old trees that shut out the sky, with pools of
 sunlight. On 2026-12-29 the owner chose it from three rough versions: "C, the
 objects obstructing view of the player should fade slightly". The others were cold
-pines by a stream and red birches. The finished picture is waiting for the owner's
-approval (M-0007).
+pines by a stream and red birches. The owner approved the finished
+picture on 2026-12-30: "Forest looks great" (M-0007).
 
 See it: open `scenes/concepts/forest/forest.tscn` and press F6. The player walks as
 in the game, and Z switches between near and far. The layout is only for the
@@ -202,3 +202,4 @@ Two colours mean a surface with patches of both.
 - 2026-12-29: designed.
 - 2026-12-29: look of the crystal cave chosen from three rough versions (M-0008).
 - 2026-12-29: look of the forest chosen from three rough versions (M-0007).
+- 2026-12-30: look of the forest approved (M-0007).
