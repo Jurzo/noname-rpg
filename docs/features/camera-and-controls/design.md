@@ -1,6 +1,6 @@
 # Camera and controls
 
-**Status:** implemented · **Updated:** 2026-12-29 · [GDD](../../GDD.md)
+**Status:** implemented · **Updated:** 2026-12-30 · [GDD](../../GDD.md)
 
 The player sees the character from a high angle and turns the view in steps, so
 the picture stays steady and crowds stay readable (D-0001). Built in M-0002. The
@@ -13,6 +13,8 @@ with controller ok."
    is turned. Diagonal movement isn't faster.
 2. With the mouse, the character faces the cursor. With a controller, it faces
    where the right stick points, and where it walks when the stick is let go.
+   With the bow and a mouse, the character faces the enemy under the cursor, also when
+   the cursor is on its head or it stands higher or lower.
 3. The device used last decides the aim, without a setting.
 4. The camera turns in equal steps. Quick presses add up.
 5. The camera follows equally fast at any frame rate.
@@ -31,6 +33,9 @@ with controller ok."
 | Turn the camera | Q, E | Shoulder buttons |
 | Light attack | Left mouse button | Right trigger |
 | Heavy attack | Right mouse button | Left trigger |
+| Draw and shoot the bow | Hold and let go of the left mouse button | Hold and let go of the right trigger |
+| Pick the sword or the bow | 1, 2 | |
+| Next weapon | Mouse wheel, either way | Y |
 | Dodge | Space | A |
 
 Attacks are on the triggers so that the right thumb can keep aiming.
@@ -63,3 +68,4 @@ Attacks are on the triggers so that the right thumb can keep aiming.
 - 2026-12-29: built and accepted (M-0002).
 - 2026-12-29: attack and dodge buttons added (M-0004).
 - 2026-12-29: things in the way fade (M-0007).
+- 2026-12-30: buttons for the bow and for switching weapons (M-0016).

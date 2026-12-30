@@ -11,21 +11,31 @@ signal defeated
 @export var acceleration: float = 50.0
 ## Metres per second.
 @export var dodge_speed: float = 9.0
-@export var weapon: WeaponData
+## What the character carries, in the order of the keys that pick them.
+@export var weapons: Array[WeaponData] = []
 
 ## Where to go on the floor, in world space. Length 1 is full speed.
 var move_direction: Vector3 = Vector3.ZERO
 var actions: PlayerActions = PlayerActions.new()
 ## Unit direction of the current or last dodge.
 var dodge_direction: Vector3 = Vector3.ZERO
+## The weapon in hand.
+var weapon: WeaponData
+## Degrees within which a shot bends to an enemy, for aim that isn't exact.
+var aim_help: float = 0.0
 
+## The weapon to take when the attack under way is over, or null.
+var _next_weapon: WeaponData = null
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 @onready var hurtbox: Hurtbox = $Hurtbox
 
 
 func _ready() -> void:
+	weapon = weapons[0]
 	actions.dodge_started.connect(_aim_dodge)
+	actions.attack_started.connect(_take_next_weapon)
+	actions.shot.connect(_shoot)
 	hurtbox.was_hit.connect(_on_hit)
 
 
@@ -35,6 +45,8 @@ func _physics_process(delta: float) -> void:
 		actions.interrupt()
 	var was_dodging: bool = actions.phase == PlayerActions.Phase.DODGE
 	actions.tick(delta)
+	if not actions.is_attacking():
+		_take_next_weapon()
 	hurtbox.untouchable = actions.is_untouchable()
 	if actions.phase == PlayerActions.Phase.HIT:
 		Melee.strike(actions, hurtbox, facing(), delta)
@@ -53,11 +65,30 @@ func _physics_process(delta: float) -> void:
 
 
 func attack_light() -> void:
-	actions.press_attack(weapon.light)
+	_press(_wanted_weapon().light)
 
 
 func attack_heavy() -> void:
-	actions.press_attack(weapon.heavy)
+	_press(_wanted_weapon().heavy)
+
+
+## Lets go of the attack button, which shoots what was drawn.
+func release_attack() -> void:
+	actions.release_attack()
+
+
+## Takes a weapon in hand, by its place in `weapons`. During an attack, that waits
+## for the end of it.
+func switch_to(index: int) -> void:
+	if is_defeated() or index >= weapons.size() or weapons[index] == _wanted_weapon():
+		return
+	_next_weapon = weapons[index]
+	# An early press was meant for the other weapon.
+	actions.forget_attack()
+
+
+func switch_to_next() -> void:
+	switch_to((weapons.find(_wanted_weapon()) + 1) % weapons.size())
 
 
 func dodge() -> void:
@@ -83,6 +114,30 @@ func facing() -> Vector3:
 ## The middle of the body, which is what the player aims from.
 func center() -> Vector3:
 	return ($Shape as Node3D).global_position
+
+
+## The weapon that the next attack will use.
+func _wanted_weapon() -> WeaponData:
+	return _next_weapon if _next_weapon != null else weapon
+
+
+func _take_next_weapon() -> void:
+	weapon = _wanted_weapon()
+	_next_weapon = null
+
+
+func _press(attack: AttackData) -> void:
+	if attack != null:
+		actions.press_attack(attack)
+
+
+func _shoot(drawn: float) -> void:
+	var data: ShotData = actions.attack
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var direction: Vector3 = ShotAim.direction(
+		space, hurtbox, facing(), data.flight_at(drawn), aim_help
+	)
+	Arrow.shoot(data, drawn, hurtbox, direction, get_parent())
 
 
 ## Where the character is walking, or backwards when it stands still.

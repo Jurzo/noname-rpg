@@ -1,6 +1,6 @@
 # Combat
 
-**Status:** designed · **Updated:** 2026-12-29 · [GDD](../../GDD.md)
+**Status:** designed · **Updated:** 2026-12-30 · [GDD](../../GDD.md)
 
 Fights are short and readable: see the enemy prepare, move out of the way, strike
 back. Melee, ranged and magic are three ways to solve the same fight, and the
@@ -19,7 +19,9 @@ rule says otherwise, the rules and numbers below are first proposals. `[ASSUMPTI
 3. **Melee** has a light attack and a slower heavy attack. Heavy attacks
    interrupt normal enemies.
 4. **Ranged** draws while the button is held. A full draw does more damage and
-   flies farther. Basic arrows never run out; special arrows are crafted.
+   flies farther. Basic arrows never run out; special arrows are crafted. An arrow
+   hits the first thing in its way. After its flight it falls to the ground and
+   hurts nobody. The heavy attack button does nothing with the bow yet.
 5. **Magic** spends focus, which refills over time. Without enough focus, the
    spell doesn't start.
 6. A dodge costs stamina and makes the player untouchable for part of it. Heavy
@@ -32,7 +34,10 @@ rule says otherwise, the rules and numbers below are first proposals. `[ASSUMPTI
    says what is lost.
 10. An attack slows the player down, and keeps its direction while it can hit.
     The weapon swings from right to left, and hits each target as it gets there.
-11. [Enemies and bosses](../enemies/design.md) says who the player fights.
+11. An arrow flies level, but tilts up or down to an enemy in its line, so that a
+    difference in height doesn't matter. With a controller it also bends sideways to
+    an enemy near the aim, unless a wall is in between or it would hit another anyway.
+12. [Enemies and bosses](../enemies/design.md) says who the player fights.
 
 ## Numbers
 
@@ -54,6 +59,11 @@ Values for starting gear in a danger 1 world.
 | Pause when an attack lands, light / heavy | 0.05 / 0.1 | s, only for the attacker | Weight, without feeling stuck |
 | Bow, quick / full draw | 8 / 20 | damage | Safer than melee, so it should kill slower |
 | Bow full draw time | 0.8 | s | |
+| Bow, shortest draw / pause after a shot | 0.15 / 0.3 | s | Is tapping better than drawing? |
+| Bow, flight of a quick / full draw | 9 / 18 | m | |
+| Arrow speed | 35 | m/s | Aiming ahead of moving enemies |
+| Walking speed while drawing | 50 | % | |
+| Controller, a shot bends within | 8 | degrees | Shots at the wrong enemy |
 | Magic bolt | 15 | damage | |
 | Magic bolt focus | 10 | points | |
 | Focus, total / refill | 100 / 5 | points / points per s | Waiting around for focus |
@@ -70,6 +80,11 @@ Values for starting gear in a danger 1 world.
 - One swing hits each enemy at most once. A target that dodges through its start
   can still be hit by its end.
 - Attacks don't go through walls.
+- A dodge pressed during a draw starts at once, and no arrow is shot. Drawing again
+  needs a new press.
+- A weapon picked during an attack comes to hand when the attack is over. With a drawn
+  bow, that is after the shot.
+- An arrow passes through a character that dodges, and may hit what is behind.
 - Attacks don't hurt NPCs.
 - Changing gear keeps current health, limited to the new maximum, so it never heals.
 
@@ -87,3 +102,5 @@ Values for starting gear in a danger 1 world.
   accepted them.
 - 2026-12-29: enemies strike back, and the player can be defeated (M-0005). Until
   there is a hub, defeat restarts the test room.
+- 2026-12-30: the bow and switching weapons built (M-0016). The bow's numbers are in
+  `scenes/combat/starting_bow.tres`, and the controller's help in `player_input.gd`.

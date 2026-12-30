@@ -4,8 +4,11 @@ extends RefCounted
 ## and timing, and knows nothing about the scene.
 
 signal dodge_started
+signal attack_started
+## A drawn weapon was let go, `drawn` from 0, as quickly as possible, to 1, fully.
+signal shot(drawn: float)
 
-enum Phase { FREE, WIND_UP, HIT, RECOVERY, DODGE }
+enum Phase { FREE, WIND_UP, HIT, RECOVERY, DODGE, DRAW }
 
 const DODGE_STAMINA: float = 25.0
 ## Seconds.
@@ -31,14 +34,31 @@ var _freeze_left: float = 0.0
 var _dodge_wait: float = 0.0
 var _attack_wait: float = 0.0
 var _next_attack: AttackData = null
+## Whether the button of the last attack is still down.
+var _held: bool = false
+## Whether it was let go since the draw under way began.
+var _let_go: bool = false
 
 
 func press_attack(wanted: AttackData) -> void:
 	_next_attack = wanted
 	_attack_wait = EARLY_PRESS
+	_held = true
 
 
-## During an attack, the dodge waits for the end of the hit, however long.
+## The attack button was let go. Only matters for weapons that are drawn.
+func release_attack() -> void:
+	_held = false
+	_let_go = true
+
+
+## Forgets a press that still waits for its turn.
+func forget_attack() -> void:
+	_attack_wait = 0.0
+
+
+## During an attack, the dodge waits for the end of the hit, however long. A draw
+## it ends at once, without a shot.
 func press_dodge() -> void:
 	_dodge_wait = INF if phase == Phase.WIND_UP or phase == Phase.HIT else EARLY_PRESS
 
@@ -48,19 +68,21 @@ func interrupt() -> void:
 	phase = Phase.FREE
 	_freeze_left = 0.0
 	_dodge_wait = 0.0
-	_attack_wait = 0.0
+	forget_attack()
 
 
 func tick(delta: float) -> void:
 	if not _is_tiring():
 		stamina.refill(delta)
 	_advance(delta)
-	if _dodge_wait > 0.0 and (phase == Phase.FREE or phase == Phase.RECOVERY):
+	if _dodge_wait > 0.0 and phase in [Phase.FREE, Phase.RECOVERY, Phase.DRAW]:
 		_start_dodge()
 	if _attack_wait > 0.0 and phase == Phase.FREE:
 		_start_attack()
 	_dodge_wait = maxf(0.0, _dodge_wait - delta)
-	_attack_wait = maxf(0.0, _attack_wait - delta)
+	# A press that is held for a draw waits for as long as it is held.
+	if not (_held and _next_attack is ShotData):
+		_attack_wait = maxf(0.0, _attack_wait - delta)
 
 
 ## Notes a target that the current attack landed on. The first one stops the
@@ -73,6 +95,10 @@ func land_on(target: Hurtbox) -> void:
 
 func is_untouchable() -> bool:
 	return phase == Phase.DODGE and _elapsed < DODGE_UNTOUCHABLE - ROUNDING
+
+
+func is_attacking() -> bool:
+	return phase != Phase.FREE and phase != Phase.DODGE
 
 
 ## Share of the walking speed that the character has while it isn't dodging.
@@ -93,6 +119,8 @@ func progress() -> float:
 			return (_elapsed - attack.wind_up - attack.hit) / attack.recovery
 		Phase.DODGE:
 			return _elapsed / DODGE_LENGTH
+		Phase.DRAW:
+			return minf(1.0, _elapsed / (attack as ShotData).draw_time)
 	return 0.0
 
 
@@ -117,6 +145,13 @@ func _advance(delta: float) -> void:
 	if phase == Phase.DODGE:
 		if now >= DODGE_LENGTH:
 			phase = Phase.FREE
+	elif phase == Phase.DRAW:
+		# A dodge that waits comes first, and leaves no shot.
+		if _let_go and now >= attack.wind_up and _dodge_wait <= 0.0:
+			var drawn: float = (attack as ShotData).drawn_after(now)
+			phase = Phase.RECOVERY
+			_elapsed = attack.wind_up + attack.hit
+			shot.emit(drawn)
 	elif now >= attack.wind_up + attack.hit + attack.recovery:
 		phase = Phase.FREE
 	elif now >= attack.wind_up + attack.hit:
@@ -137,6 +172,8 @@ func _start_attack() -> void:
 	_attack_wait = 0.0
 	if stamina.spend(_next_attack.stamina):
 		attack = _next_attack
-		phase = Phase.WIND_UP
+		phase = Phase.DRAW if attack is ShotData else Phase.WIND_UP
+		_let_go = not _held
 		_elapsed = 0.0
 		struck.clear()
+		attack_started.emit()

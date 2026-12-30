@@ -3,12 +3,21 @@ extends Node
 ## Turns the local player's keyboard, mouse or controller into requests to one
 ## character and its camera.
 
+## Degrees within which a shot bends to an enemy with a controller, because a stick
+## is less exact than a mouse.
+const STICK_AIM_HELP: float = 8.0
+## Seconds without a notch of the mouse wheel after which the next one counts. One
+## flick turns it by several.
+const WHEEL_PAUSE: float = 0.15
+
 @export var player: Player
 @export var camera_rig: CameraRig
 
 ## True while the controller was used last, so that a mouse lying still doesn't
 ## fight the right stick.
 var using_controller: bool = false
+
+var _wheel_wait: float = 0.0
 
 
 func _input(event: InputEvent) -> void:
@@ -27,17 +36,32 @@ func _unhandled_input(event: InputEvent) -> void:
 		camera_rig.turn(-1)
 	elif event.is_action_pressed(&"camera_turn_right"):
 		camera_rig.turn(1)
+	elif event.is_action_pressed(&"weapon_1"):
+		player.switch_to(0)
+	elif event.is_action_pressed(&"weapon_2"):
+		player.switch_to(1)
+	elif event.is_action_pressed(&"weapon_next"):
+		if event is not InputEventMouseButton:
+			player.switch_to_next()
+			return
+		if _wheel_wait <= 0.0:
+			player.switch_to_next()
+		_wheel_wait = WHEEL_PAUSE
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	_wheel_wait = maxf(0.0, _wheel_wait - delta)
 	var move: Vector2 = Input.get_vector(
 		&"move_left", &"move_right", &"move_up", &"move_down"
 	)
 	player.move_direction = PlayerMotion.camera_relative(move, camera_rig.yaw)
 	player.face(_stick_aim() if using_controller else _mouse_aim())
+	player.aim_help = STICK_AIM_HELP if using_controller else 0.0
 	# Not as events, because a trigger sends many of them during one press.
 	if Input.is_action_just_pressed(&"attack_light"):
 		player.attack_light()
+	if not Input.is_action_pressed(&"attack_light"):
+		player.release_attack()
 	if Input.is_action_just_pressed(&"attack_heavy"):
 		player.attack_heavy()
 	if Input.is_action_just_pressed(&"dodge"):
@@ -56,7 +80,23 @@ func _mouse_aim() -> Vector3:
 	var camera: Camera3D = camera_rig.camera
 	var mouse: Vector2 = camera.get_viewport().get_mouse_position()
 	var from: Vector3 = player.center()
-	var point: Vector3 = PlayerMotion.ray_at_height(
-		camera.project_ray_origin(mouse), camera.project_ray_normal(mouse), from.y, from
-	)
+	var origin: Vector3 = camera.project_ray_origin(mouse)
+	var normal: Vector3 = camera.project_ray_normal(mouse)
+	var point: Vector3 = PlayerMotion.ray_at_height(origin, normal, from.y, from)
+	if player.weapon.kind == WeaponData.Kind.RANGED:
+		point = _pointed_at(origin, origin + normal * camera.far, point)
 	return PlayerMotion.direction_to_point(from, point)
+
+
+## The middle of the enemy under the mouse, or `fallback` without one. The head of an
+## enemy is drawn over the floor behind it, so a shot at that floor would miss.
+func _pointed_at(from: Vector3, to: Vector3, fallback: Vector3) -> Vector3:
+	var ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+		from, to, Melee.HURTBOX_LAYER, [player.hurtbox.get_rid()]
+	)
+	ray.collide_with_areas = true
+	ray.collide_with_bodies = false
+	var hit: Dictionary = player.get_world_3d().direct_space_state.intersect_ray(ray)
+	if hit.is_empty() or not (hit["collider"] as Hurtbox).is_enemy:
+		return fallback
+	return (hit["collider"] as Hurtbox).global_position

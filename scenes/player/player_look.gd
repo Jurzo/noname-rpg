@@ -1,6 +1,6 @@
 extends Node3D
 ## Shows what the character does. Pills have no limbs, so the weapon's own
-## movement shows an attack, and a lean shows a dodge.
+## movement shows an attack, and a lean shows a dodge. `bow_look.gd` shows the bow.
 
 const Phase := PlayerActions.Phase
 ## Where the weapon rests: degrees to the left of straight ahead, and upwards.
@@ -27,7 +27,6 @@ var _fallen: float = 0.0
 @onready var _blade: MeshInstance3D = $Weapon/Blade
 @onready var _slash: MeshInstance3D = $Slash
 @onready var _body: MeshInstance3D = $Body
-@onready var _visor: MeshInstance3D = $Visor
 
 
 # In physics ticks, so that the engine smooths it between them like the body.
@@ -37,7 +36,7 @@ func _physics_process(delta: float) -> void:
 	basis = _lean(player.actions)
 	if player.is_defeated():
 		# It lies partly in the floor, which would count as being hidden.
-		for part: MeshInstance3D in [_body, _visor, _blade]:
+		for part: MeshInstance3D in find_children("*", "MeshInstance3D"):
 			part.material_overlay = null
 		_fallen = minf(1.0, _fallen + delta / FALL_TIME)
 		basis = Basis(Vector3.RIGHT, _fallen * _fallen * PI / 2.0)
@@ -46,6 +45,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _show_weapon(actions: PlayerActions) -> void:
+	_weapon.visible = player.weapon.kind == WeaponData.Kind.MELEE
+	if not _weapon.visible:
+		return
 	var yaw: float = REST_YAW
 	var pitch: float = REST_PITCH
 	var reach: float = player.weapon.light.reach
@@ -70,8 +72,11 @@ func _show_weapon(actions: PlayerActions) -> void:
 	_blade.position.z = -HAND - length / 2.0
 
 
-## A bright trail over the ground that the attack covers.
+## A bright trail over the ground that a melee attack covers.
 func _show_slash(actions: PlayerActions) -> void:
+	_slash.visible = false
+	if player.weapon.kind != WeaponData.Kind.MELEE:
+		return
 	var amount: float = actions.progress()
 	var end: float = 1.0
 	var strength: float = 0.0
