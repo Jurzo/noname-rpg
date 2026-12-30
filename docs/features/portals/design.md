@@ -84,15 +84,16 @@ boss, and Z switches between near and far.
 
 - Rock is cut into large flat facets, with wavy layers on the walls.
 - It is underground because the rock above is cut away: the walls end 2.8 m up in a
-  black top, with a paler rim along the cut. A piece of rock, a pillar or a bunch of
-  crystals fades while it hides the player. Pillars with the same black top once
-  reached the ceiling.
+  black top, with a paler rim along the cut. Pillars with the same black top once
+  reached the ceiling. Rock, pillars, crystals, the portal and enemies fade while
+  they hide the player.
 - What looks solid is solid, down to the small crystals on the floor.
 - Scenery crystals are long, six-sided and pointed, and burst out of the foot of a
   wall in bunches, up to 6.4 m long.
-- What can be gathered stands free on the floor. Crystal is pale ice blue in a ring
-  of dark stones, a colour no scenery has. Iron is a dark boulder with bright metal
-  and rust.
+- What can be gathered grows out of the walls, about 1 m up, so that it doesn't block
+  narrow ways. The owner asked for this on 2026-12-30. Crystal is pale ice blue on
+  dark stones, a colour no scenery has. Iron looks like real ore: rust-brown lumps
+  with patches of ochre and dull grey metal.
 - The portal home is the hub's ring of rough stones, in this world's stone.
 
 **Light:** crystals light the floor around them, and they get hotter in colour
@@ -114,7 +115,8 @@ passage, pink in the boss's hall. A soft light follows the player.
 | Violet crystal | `6a2fd0`, `a456ff`, `e3b0ff` |
 | Pink crystal | `b02fa8`, `f062d8`, `ffc9f2` |
 | Crystal to gather | `3fa8c8`, `8df0ff`, `ffffff` |
-| Iron: stone, metal, rust | `3a3d4a`, `f0f4ff`, `c8562e` |
+| Stones around it | `3a3d4a` |
+| Iron: ore, ochre, metal | `c4663a`, `f0b060`, `a09eae` |
 | Portal stone | `8d7fae` |
 | Enemies | `d23a46`, eyes `ffd24a`, as in the forest |
 

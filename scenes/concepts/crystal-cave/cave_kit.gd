@@ -10,6 +10,9 @@ const PIECE: float = 2.7
 const CAN_HIDE_TO: float = 3.8
 ## Stands for the floor and the far rock, which never fade.
 const SOLID: Vector2i = Vector2i(9999, 9999)
+## The part of a thing that can stop the player: metres above the ground.
+const LOW: float = -0.1
+const HIGH: float = 1.9
 
 
 static func rock(values: Dictionary[String, Variant]) -> ShaderMaterial:
@@ -89,13 +92,14 @@ static func terrain(
 
 
 ## Something the player can't walk through.
-static func body(parent: Node3D, shape: Shape3D, at: Vector3 = Vector3.ZERO) -> void:
+static func body(parent: Node3D, shape: Shape3D, at: Vector3 = Vector3.ZERO) -> StaticBody3D:
 	var collision: CollisionShape3D = CollisionShape3D.new()
 	collision.shape = shape
 	collision.position = at
 	var made: StaticBody3D = StaticBody3D.new()
 	made.add_child(collision)
 	parent.add_child(made)
+	return made
 
 
 ## An upright cylinder around `at` that the player can't walk through.
@@ -106,11 +110,54 @@ static func solid(parent: Node3D, radius: float, at: Vector3 = Vector3.ZERO) -> 
 	body(parent, shape, at + Vector3(0, 1.5, 0))
 
 
-## Makes a mesh something the player can't walk through, in its own shape.
+## Makes a mesh something the player can't walk through: an upright box or cylinder
+## around the part at the player's height. In a shape with more corners, Godot's
+## physics now and then holds the player for good.
 static func hard(mesh: MeshInstance3D) -> MeshInstance3D:
-	body(mesh, mesh.mesh.create_convex_shape())
+	var outline: PackedVector2Array = _outline(mesh)
+	if outline.size() < 4:
+		return mesh
+	var turned: float = 0.0
+	var box: Rect2 = Rect2(0, 0, INF, INF)
+	for i: int in outline.size() - 1:
+		var side: float = outline[i].angle_to_point(outline[i + 1])
+		var around: Rect2 = Rect2(outline[0].rotated(-side), Vector2.ZERO)
+		for point: Vector2 in outline:
+			around = around.expand(point.rotated(-side))
+		if around.get_area() < box.get_area():
+			box = around
+			turned = side
+	var shape: Shape3D
+	if maxf(box.size.x, box.size.y) < minf(box.size.x, box.size.y) * 1.3:
+		var cylinder: CylinderShape3D = CylinderShape3D.new()
+		cylinder.radius = (box.size.x + box.size.y) / 4.0
+		cylinder.height = 4.0
+		shape = cylinder
+	else:
+		var block: BoxShape3D = BoxShape3D.new()
+		block.size = Vector3(box.size.x, 4.0, box.size.y)
+		shape = block
+	var middle: Vector2 = box.get_center().rotated(turned)
+	body(mesh, shape).global_transform = Transform3D(
+		Basis(Vector3.DOWN, turned), Vector3(middle.x, 1.5, middle.y)
+	)
 	return mesh
 
+
+## The part of a mesh at the player's height, seen from above. Empty if there is none.
+static func _outline(mesh: MeshInstance3D) -> PackedVector2Array:
+	var faces: PackedVector3Array = mesh.global_transform * mesh.mesh.get_faces()
+	var seen: PackedVector2Array = PackedVector2Array()
+	for i: int in faces.size():
+		var a: Vector3 = faces[i]
+		var b: Vector3 = faces[i + 1 if i % 3 < 2 else i - 2]
+		if a.y >= LOW and a.y <= HIGH:
+			seen.append(Vector2(a.x, a.z))
+		for height: float in [LOW, HIGH] as Array[float]:
+			if (a.y < height) != (b.y < height):
+				var cut: Vector3 = a.lerp(b, (height - a.y) / (b.y - a.y))
+				seen.append(Vector2(cut.x, cut.z))
+	return Geometry2D.convex_hull(seen)
 
 static func _add_facet(
 	pieces: Dictionary[Vector2i, SurfaceTool], points: PackedVector3Array,
@@ -160,57 +207,67 @@ static func cluster(
 	return made
 
 
-## Iron that can be gathered: a dark boulder with bright metal and rust on it.
-static func iron(parent: Node3D, at: Vector3, yaw: float) -> void:
-	var made: Node3D = ConceptKit.group(parent, at, yaw)
-	var stone: ShaderMaterial = ConceptKit.plain("3a3d4a")
-	var metal: ShaderMaterial = ConceptKit.plain("f0f4ff")
-	var rust: ShaderMaterial = ConceptKit.plain("c8562e")
-	var big: ArrayMesh = prism(7, 1.05, 0.75, 0.75, 0.25)
-	var small: ArrayMesh = prism(6, 0.6, 0.4, 0.5, 0.2)
-	hard(ConceptKit.put(made, big, stone, Vector3.ZERO, Vector3.ZERO, 0.0))
-	hard(ConceptKit.put(made, small, stone, Vector3(1.0, 0, 0.35), Vector3.ZERO, 0.0))
+## Iron that can be gathered: lumps of rust-brown ore that grow out of a wall, with
+## ochre patches and dull grey metal. `place` is on the wall, with Y out of it.
+static func iron(parent: Node3D, place: Transform3D) -> void:
+	var made: Node3D = _on_wall(parent, place)
+	var ore: ShaderMaterial = ConceptKit.plain("c4663a")
+	var ochre: ShaderMaterial = ConceptKit.plain("f0b060")
+	var metal: ShaderMaterial = ConceptKit.plain("a09eae")
+	# x and z along the wall, then the radius and how far it stands out.
+	for lump: Vector4 in [
+		Vector4(0, 0, 0.72, 0.5), Vector4(0.78, 0.2, 0.5, 0.36), Vector4(-0.72, 0.22, 0.46, 0.3),
+		Vector4(0.3, -0.62, 0.42, 0.3), Vector4(-0.42, -0.5, 0.34, 0.22)
+	] as Array[Vector4]:
+		var mesh: ArrayMesh = prism(7, lump.z, lump.z * 0.7, lump.w, 0.12)
+		var at: Vector3 = Vector3(lump.x, 0, lump.y)
+		hard(ConceptKit.put(made, mesh, ore, at, Vector3(0, lump.x * 90, 0), 0.0))
 	var spots: Array[Vector3] = [
-		Vector3(-0.45, 0.6, 0.6), Vector3(0.2, 0.35, 0.85), Vector3(0.1, 0.8, 0.15),
-		Vector3(-0.75, 0.3, 0.35), Vector3(1.05, 0.45, 0.6), Vector3(0.5, 0.7, 0.35)
+		Vector3(-0.2, 0.52, 0.22), Vector3(0.28, 0.54, -0.12), Vector3(0.8, 0.4, 0.3),
+		Vector3(-0.74, 0.34, 0.12), Vector3(0.34, 0.34, -0.66), Vector3(-0.1, 0.48, -0.32)
 	]
 	for i: int in spots.size():
-		var turned: Vector3 = Vector3(20 + i * 31, i * 47, i * 23)
-		ConceptKit.box(made, Vector3.ONE * (0.34 - 0.03 * (i % 3)), spots[i], metal, turned)
-		ConceptKit.box(
-			made, Vector3(0.3, 0.2, 0.3), spots[i] + Vector3(0.2, -0.16, -0.04), rust, turned
-		)
+		var size: Vector3 = Vector3(0.36, 0.14, 0.24) * (1.0 - 0.1 * (i % 3))
+		var look: ShaderMaterial = ochre if i % 2 == 0 else metal
+		ConceptKit.box(made, size, spots[i], look, Vector3(i * 11 - 25, i * 47, i * 9 - 20))
 
 
-## Crystal that can be gathered: a small bunch in a colour of its own, standing
-## alone on a ring of dark stone.
-static func crystal(parent: Node3D, at: Vector3, look: Material, light: String) -> void:
+## Crystal that can be gathered: a small bunch in a colour of its own, that grows out
+## of dark stones on a wall. `place` is on the wall, with Y out of it.
+static func crystal(parent: Node3D, place: Transform3D, look: Material, light: String) -> void:
+	var made: Node3D = _on_wall(parent, place)
 	var stone: ShaderMaterial = ConceptKit.plain("3a3d4a")
 	for i: int in 7:
 		var angle: float = TAU * i / 7.0
-		var spot: Vector3 = at + Vector3(cos(angle), 0, sin(angle)) * 0.72
-		ConceptKit.put(
-			parent, prism(5, 0.3, 0.2, 0.18 + 0.08 * (i % 3), 0.06), stone, spot,
-			Vector3(0, i * 40, 0), 0.0
-		)
-	cluster(parent, 1.35, at, look, 5, 34.0)
-	solid(parent, 0.95, at)
-	ConceptKit.lamp(parent, at + Vector3(0, 1.5, 0.3), light, 0.8, 3.0)
+		var mesh: ArrayMesh = prism(5, 0.28, 0.2, 0.18 + 0.06 * (i % 3), 0.06)
+		var spot: Vector3 = Vector3(cos(angle), 0, sin(angle)) * 0.6
+		ConceptKit.put(made, mesh, stone, spot, Vector3(0, i * 40, 0), 0.0)
+	cluster(made, 1.55, Vector3.ZERO, look, 5, 40.0)
+	ConceptKit.lamp(made, Vector3(0, 1.4, 0), light, 0.8, 3.0)
 
+
+static func _on_wall(parent: Node3D, place: Transform3D) -> Node3D:
+	var made: Node3D = ConceptKit.group(parent, Vector3.ZERO)
+	made.transform = place
+	made.add_to_group(SeeThrough.GROUP)
+	return made
 
 ## The way home: the hub's ring of rough stones, in the stone of this world.
 static func portal(parent: Node3D, at: Vector3, yaw: float, stone: Material) -> void:
 	var made: Node3D = ConceptKit.group(parent, at, yaw)
+	made.add_to_group(SeeThrough.GROUP)
 	ConceptKit.tube(made, 2.8, 2.6, 0.24, Vector3.ZERO, stone, Vector3.ZERO, 10)
 	# A slope at the edge of the base, so that the player can step up on it.
 	body(made, prism(10, 3.2, 2.6, 0.24, 0.0).create_convex_shape())
+	var ring: BoxShape3D = BoxShape3D.new()
+	ring.size = Vector3(4.4, 4.3, 0.9)
 	var middle: Vector3 = Vector3(0, 2.15, 0)
+	body(made, ring, middle)
 	for i: int in 13:
 		var angle: float = TAU * i / 13.0
 		var spot: Vector3 = middle + Vector3(sin(angle), -cos(angle), 0) * 1.85
 		var size: Vector3 = Vector3(0.86, 0.62 + 0.14 * (i % 3), 0.7 + 0.1 * (i % 2))
-		var turned: Vector3 = Vector3(0, 0, rad_to_deg(angle) + 180)
-		hard(ConceptKit.box(made, size, spot, stone, turned))
+		ConceptKit.box(made, size, spot, stone, Vector3(0, 0, rad_to_deg(angle) + 180))
 	var swirl: ShaderMaterial = ConceptKit.portal("1c5fa8", "35b6d8", "d8fff4")
 	ConceptKit.tube(made, 1.9, 1.9, 0.1, middle, swirl, Vector3(90, 0, 0), 28)
 	ConceptKit.lamp(made, Vector3(0, 2, 1.8), "5fd8ff", 1.0, 5.5)
@@ -220,6 +277,7 @@ static func portal(parent: Node3D, at: Vector3, yaw: float, stone: Material) -> 
 static func enemy(parent: Node3D, at: Vector3, yaw: float, size: float = 1.0) -> Node3D:
 	var made: Node3D = ConceptKit.person(parent, at, yaw, "d23a46", "291f2e")
 	made.scale = Vector3.ONE * size
+	made.add_to_group(SeeThrough.GROUP)
 	var eyes: ShaderMaterial = ConceptKit.glow("ffd24a")
 	for x: float in [-0.14, 0.14] as Array[float]:
 		ConceptKit.box(made, Vector3(0.15, 0.12, 0.06), Vector3(x, 1.19, 0.44), eyes)

@@ -90,6 +90,23 @@ func _shape(x: float, z: float) -> Vector2:
 	return Vector2(minf(WALL, out * 3.4) + ragged, out)
 
 
+## A place on the wall at the height of the player's hands, found by going from a spot
+## on the floor. 0 degrees goes right and 90 goes away from the camera. Y points out
+## of the wall and somewhat up.
+func _wall_from(x: float, z: float, degrees: float) -> Transform3D:
+	var way: Vector2 = Vector2.from_angle(deg_to_rad(-degrees))
+	var at: Vector2 = Vector2(x, z)
+	while _shape(at.x, at.y).x < 1.0:
+		at += way * 0.05
+	var into: Vector3 = Vector3(
+		_shape(at.x + 0.6, at.y).y - _shape(at.x - 0.6, at.y).y, 0,
+		_shape(at.x, at.y + 0.6).y - _shape(at.x, at.y - 0.6).y
+	).normalized()
+	var out: Vector3 = (Vector3.UP * 0.6 - into).normalized()
+	var side: Vector3 = Vector3.UP.cross(out).normalized()
+	return Transform3D(Basis(side, out, side.cross(out)), Vector3(at.x, 1.0, at.y))
+
+
 ## Quiet and cool: the portal, small crystals, and no enemies.
 func _entrance() -> void:
 	CaveKit.portal(self, Vector3(-30.4, 0, 0.6), 14, stone)
@@ -97,8 +114,8 @@ func _entrance() -> void:
 		Vector3(-34.6, 1.5, 3.0), Vector3(-25.6, 1.7, 0.6), Vector3(-22.0, 1.2, 6.2)
 	] as Array[Vector3]:
 		_wall_cluster(spot, violet, "8f78ff")
-	CaveKit.iron(self, Vector3(-24.6, 0, 10.2), 20)
-	CaveKit.crystal(self, Vector3(-31.6, 0, 8.2), ice, "9df4ff")
+	CaveKit.iron(self, _wall_from(-24.5, 4.5, 60))
+	CaveKit.crystal(self, _wall_from(-20, 10, 60), ice, "9df4ff")
 
 
 ## The heart of the geode: crystals taller than houses, and most of the ore.
@@ -115,10 +132,10 @@ func _chamber() -> void:
 		_wall_cluster(spot, violet, "a860ff")
 	_pillar(Vector3(-4.8, 0, 1.4))
 	_pillar(Vector3(12.4, 0, -1.6))
-	CaveKit.iron(self, Vector3(-7.2, 0, 4.6), 10)
-	CaveKit.iron(self, Vector3(11.2, 0, 2.2), -30)
-	CaveKit.crystal(self, Vector3(-1.4, 0, 5.0), ice, "9df4ff")
-	CaveKit.crystal(self, Vector3(7.6, 0, -0.6), ice, "9df4ff")
+	CaveKit.iron(self, _wall_from(-2.8, -3, 90))
+	CaveKit.iron(self, _wall_from(17.6, 4, 90))
+	CaveKit.crystal(self, _wall_from(-11.6, -4, 90), ice, "9df4ff")
+	CaveKit.crystal(self, _wall_from(7.4, -3, 90), ice, "9df4ff")
 	CaveKit.enemy(self, Vector3(6.4, 0, 1.4), -80)
 	CaveKit.enemy(self, Vector3(8.2, 0, 3.6), -60)
 
@@ -126,6 +143,7 @@ func _chamber() -> void:
 ## The darkest part: no crystal shines here, and an enemy waits.
 func _passage() -> void:
 	_pillar(Vector3(22.4, 0, 3.6))
+	CaveKit.iron(self, _wall_from(27, 6, 90))
 	CaveKit.enemy(self, Vector3(28.6, 0, 6.2), -50)
 
 

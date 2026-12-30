@@ -72,8 +72,17 @@ Project skills to read first: `create-game-assets`, `game-visuals`,
   crystals fade while they hide the player, with M-0007's `SeeThrough`. Everything
   that looks solid stops the player, after the owner found things to walk through in
   the forest. The line in the forest's shadows isn't in the cave.
-- This branch holds M-0007 at 67ce50b, and its pull request (23) merges first.
-  Until then the cave's pull request shows the forest's files too.
-- Next: agent review, and the owner's look (P3, P5, P7).
+- The owner's look on 2026-12-30: "The gatherable crystals and ores in the caves
+  could be located on the walls so that they are less likely to obstruct the
+  players movement in narrow passageways. The iron ore could be colored to be more
+  accurate to actual iron ore. Otherwise it looks ok." Both are done.
+- The first agent review found that the player could get stuck between crystals, and
+  that the portal and the boss didn't fade. Both are fixed.
+- This branch builds on M-0007, whose pull request (23) merges first. Until then the
+  cave's pull request (24) shows the forest's files too.
+- Next: second agent review, then the owner sees the moved ore (P3) and approves the
+  merge (P7).
 - Tried and rejected: a bright B, because it looked like a meadow. A blue floor in
   A, because the player stood out less. Blender wasn't needed.
+  Convex collision shapes with many corners, because Godot's physics now and then
+  holds the player at them for good. Boxes and cylinders don't.

@@ -60,26 +60,60 @@ func test_the_player_stands_on_the_floor_and_rock_in_front_fades() -> void:
 
 ## Pushes the player at things from all sides, and looks whether it gets inside.
 func test_what_looks_solid_stops_the_player() -> void:
+	var cave: Node3D = _open()
+	var player: Player = cave.get_node("Player")
+	# x and z of the middle, then how near the player's middle may get to it, and how
+	# far out it starts: a pillar, an enemy and the boss.
+	for thing: Vector4 in [
+		Vector4(-4.8, 1.4, 1.1, 2.0), Vector4(6.4, 1.4, 0.7, 1.4), Vector4(46.2, -6.0, 1.2, 2.2)
+	] as Array[Vector4]:
+		for side: int in 8:
+			var way: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, TAU * side / 8.0)
+			var middle: Vector3 = Vector3(thing.x, 0.1, thing.y)
+			await _walk(player, middle - way * thing.w, way, 20)
+			var gap: float = (player.position - middle).slide(Vector3.UP).length()
+			check(gap > thing.z, "stopped at %s from side %d" % [middle, side])
+	# From the front: the portal, a bunch of crystals, and a bare wall.
+	for start: Vector3 in [
+		Vector3(-30.4, 0.1, 4.0), Vector3(0.6, 0.1, -3.4), Vector3(26.0, 0.1, 5.0)
+	] as Array[Vector3]:
+		await _walk(player, start, Vector3.FORWARD, 60)
+		check(player.position.z > start.z - 3.2, "stopped in front of %s" % start)
+	cave.free()
+
+
+## The first shapes had many corners, and held the player for good at these spots.
+func test_the_player_gets_away_from_between_crystals() -> void:
+	var cave: Node3D = _open()
+	var player: Player = cave.get_node("Player")
+	# x and z of the start, then of the direction.
+	for walk: Vector4 in [
+		Vector4(-30.4, 4.0, -0.67, -0.74), Vector4(-28.6, 4.4, 0.41, -0.91),
+		Vector4(13.8, 2.4, 0.29, -0.96), Vector4(-8.8, -0.8, 0.77, 0.64),
+		Vector4(39.8, -4.2, -0.54, -0.84), Vector4(2.17, -4.47, 0.46, -0.89),
+		Vector4(3.45, -4.71, -0.5, -0.87), Vector4(-23.72, 4.82, 0.84, 0.54)
+	] as Array[Vector4]:
+		var way: Vector3 = Vector3(walk.z, 0, walk.w).normalized()
+		await _walk(player, Vector3(walk.x, 0.1, walk.y), way, 80)
+		var held: Vector3 = player.position
+		await _walk(player, held, -way, 30)
+		check(player.position.distance_to(held) > 0.5, "gets away from %s" % held)
+	cave.free()
+
+
+func _open() -> Node3D:
 	var cave: Node3D = (
 		(load("res://scenes/concepts/crystal-cave/cave.tscn") as PackedScene).instantiate()
 	)
 	tree().root.add_child(cave)
 	(cave.get_node("PlayerInput") as Node).process_mode = Node.PROCESS_MODE_DISABLED
-	var player: Player = cave.get_node("Player")
-	# The middle of an ore, a crystal to gather, a pillar, an enemy and the boss.
-	for middle: Vector3 in [
-		Vector3(-7.2, 0, 4.6), Vector3(-1.4, 0, 5.0), Vector3(-4.8, 0, 1.4),
-		Vector3(6.4, 0, 1.4), Vector3(46.2, 0, -6.0)
-	] as Array[Vector3]:
-		player.position = middle + Vector3(0, 0.1, 2.2)
-		player.velocity = Vector3.ZERO
-		player.move_direction = Vector3.FORWARD
-		for frame: int in 60:
-			await tree().physics_frame
-		var gap: float = Vector2(player.position.x - middle.x, player.position.z - middle.z).length()
-		check(gap > 0.5, "stopped by what stands at %s" % middle)
-	for mesh: MeshInstance3D in cave.find_children("*", "MeshInstance3D", true, false):
-		var look: ShaderMaterial = mesh.material_override as ShaderMaterial
-		if look != null and look.shader == CaveKit.GEM:
-			check(mesh.get_child_count() == 1, "crystal at %s is solid" % mesh.global_position)
-	cave.free()
+	return cave
+
+
+func _walk(player: Player, from: Vector3, way: Vector3, frames: int) -> void:
+	player.position = from
+	player.velocity = Vector3.ZERO
+	player.move_direction = way
+	for frame: int in frames:
+		await tree().physics_frame
+	player.move_direction = Vector3.ZERO
