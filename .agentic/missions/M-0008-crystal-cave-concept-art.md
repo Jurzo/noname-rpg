@@ -79,8 +79,8 @@ Project skills to read first: `create-game-assets`, `game-visuals`,
 - The first agent review found that the player could get stuck between crystals, and
   that the portal and the boss didn't fade. Both are fixed.
 - The pull request is 24. M-0006 and M-0007, which it builds on, are merged.
-- Next: second agent review, then the owner sees the moved ore (P3) and approves the
-  merge (P7).
+- The second agent review found nothing that must be fixed.
+- Next: the owner sees the moved ore (P3) and approves the merge (P7).
 - Tried and rejected: a bright B, because it looked like a meadow. A blue floor in
   A, because the player stood out less. Blender wasn't needed.
   Convex collision shapes with many corners, because Godot's physics now and then

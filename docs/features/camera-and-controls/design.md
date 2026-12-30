@@ -52,7 +52,8 @@ Attacks are on the triggers so that the right thumb can keep aiming.
 ## Open questions
 
 - Should things that hide an enemy fade too? Now only what hides the player does.
-- Should a big enemy fade when it hides the player? Now it doesn't.
+- Should enemies fade when they hide the player? The crystal cave concept tries it.
+  In the forest concept and the game they don't.
 - Trees taller than about 20 m reach above the camera, which then cuts through
   them. The forest concept moves the camera 34 m further back. How far the
   camera sees must grow by the same amount, or shadows get paler near the top of
