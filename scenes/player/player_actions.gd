@@ -146,7 +146,8 @@ func _advance(delta: float) -> void:
 		if now >= DODGE_LENGTH:
 			phase = Phase.FREE
 	elif phase == Phase.DRAW:
-		if _let_go and now >= attack.wind_up:
+		# A dodge that waits comes first, and leaves no shot.
+		if _let_go and now >= attack.wind_up and _dodge_wait <= 0.0:
 			var drawn: float = (attack as ShotData).drawn_after(now)
 			phase = Phase.RECOVERY
 			_elapsed = attack.wind_up + attack.hit

@@ -152,6 +152,20 @@ func test_a_dodge_cancels_a_draw() -> void:
 	_close_room()
 
 
+func test_a_dodge_wins_when_the_button_is_let_go_in_the_same_tick() -> void:
+	# Without stamina there is no dodge, and the arrow flies after all.
+	for stamina: float in [100.0, 0.0]:
+		await _open_room([])
+		_player.attack_light()
+		await run_physics(0.5)
+		_player.actions.stamina.current = stamina
+		_player.dodge()
+		_player.release_attack()
+		await run_physics(0.1)
+		check_eq(_arrows().size(), 0 if stamina > 0.0 else 1, "arrows with %s stamina" % stamina)
+		_close_room()
+
+
 func test_a_dodge_without_stamina_keeps_the_draw() -> void:
 	await _open_room([])
 	_player.attack_light()
@@ -204,6 +218,21 @@ func test_bends_to_an_enemy_only_with_help_and_near_the_aim() -> void:
 		_player.aim_help = shot[1]
 		await _shoot(0.85)
 		check_eq(_health(0) < 30, shot[2], "%s degrees off with %s of help hits" % [shot[0], shot[1]])
+		_close_room()
+
+
+func test_help_never_bends_past_an_enemy_it_would_hit() -> void:
+	# Degrees and metres of a near one in the line of the shot, and of a far one that
+	# is fewer degrees beside it.
+	for places: Array in [[6.0, 3.0, -5.0, 9.0], [-6.0, 3.0, 5.0, 9.0], [7.5, 2.5, -3.0, 12.0]]:
+		await _open_room([
+			Vector3.FORWARD.rotated(Vector3.UP, deg_to_rad(places[0])) * places[1],
+			Vector3.FORWARD.rotated(Vector3.UP, deg_to_rad(places[2])) * places[3],
+		])
+		_player.aim_help = 8.0
+		await _shoot(0.85)
+		check_eq(_health(0), 10, "health of the near one with %s" % [places])
+		check_eq(_health(1), 30, "health of the far one with %s" % [places])
 		_close_room()
 
 

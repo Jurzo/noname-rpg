@@ -36,7 +36,7 @@ rule says otherwise, the rules and numbers below are first proposals. `[ASSUMPTI
     The weapon swings from right to left, and hits each target as it gets there.
 11. An arrow flies level, but tilts up or down to an enemy in its line, so that a
     difference in height doesn't matter. With a controller it also bends sideways to
-    an enemy near the aim, unless a wall is in between.
+    an enemy near the aim, unless a wall is in between or it would hit another anyway.
 12. [Enemies and bosses](../enemies/design.md) says who the player fights.
 
 ## Numbers
