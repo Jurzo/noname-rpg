@@ -1,6 +1,6 @@
 # M-0017: Magic
 
-Status: accepted
+Status: in progress
 Board: https://github.com/Jurzo/noname-rpg/issues/34
 
 ## Goal
@@ -42,6 +42,24 @@ Project skills to read first: `game-visuals`, `game-feel`, `godot-shaders`.
 
 ## State
 
-- Done: accepted by @Jurzo in chat on 2026-12-30. Nothing is built yet.
-- Next: build it after M-0016.
+- Done: accepted by @Jurzo in chat on 2026-12-30. The staff, the bolt, the blast and focus
+  are built, with tests for P1 to P4 in `tests/test_magic.gd` and the devices in
+  `tests/test_input_map.gd`. Pictures for P2, P3 and P5 are in the project thread.
+- Next: the owner plays it (P6), then approves the merge.
+- Choices the mission didn't settle, for the owner to judge: the third weapon is a staff,
+  and its crystal goes dark without focus for a bolt; "Not enough focus" shows above the
+  character; the bolt flies 12 m at 22 m/s and bends to enemies like an arrow; the 2.5 m
+  count to an enemy's side; a blast lands in front of a wall; with a controller it looks for
+  enemies up to 30 degrees to each side; focus also refills during spells; neither spell
+  interrupts enemies; the player may dodge as soon as a spell is cast; and all wind-ups and
+  recoveries.
+- For P5, a blast stays flat on the ground: a rim, a ring and a short wave, drawn under the
+  red of a warning. Only its small sparks and a brief light rise above it.
+- Simulated fights against three rushers from the 10 places of
+  `tests/test_weapon_fights.gd`, starting with full focus: the staff ends with 97 health on
+  average after 3.4 s without avoiding attacks, and 100 after 3.6 s when it dodges. The
+  sword had 57 after 4.0 s and the bow 78 after 6.9 s. The staff spent 73 focus, which takes
+  about 15 s to refill, so it wins one group fast but not the next one. The simulation was a
+  one-off, and the computer aims perfectly.
+- `Stamina` became `Reserve`, which holds stamina and focus.
 - Tried and rejected: nothing yet.

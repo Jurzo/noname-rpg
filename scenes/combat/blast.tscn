@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/combat/blast.gd" id="1"]
+[ext_resource type="Shader" path="res://scenes/combat/blast_area.gdshader" id="area"]
+
+[sub_resource type="ShaderMaterial" id="area"]
+render_priority = -1
+shader = ExtResource("area")
+
+[sub_resource type="BoxMesh" id="area_mesh"]
+material = SubResource("area")
+size = Vector3(2, 2.3, 2)
+
+[sub_resource type="StandardMaterial3D" id="spark"]
+shading_mode = 0
+albedo_color = Color(0.45, 1, 0.92, 1)
+
+[sub_resource type="BoxMesh" id="spark_mesh"]
+material = SubResource("spark")
+size = Vector3(0.22, 0.22, 0.22)
+
+[sub_resource type="Curve" id="shrink"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -2.0, 0.0, 0, 0]
+point_count = 2
+
+[node name="Blast" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Area" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("area_mesh")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+light_color = Color(0.62, 0.4, 1, 1)
+light_energy = 2.0
+omni_range = 4.0
+
+[node name="Sparks" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 18
+lifetime = 0.4
+one_shot = true
+explosiveness = 1.0
+mesh = SubResource("spark_mesh")
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.1
+emission_ring_radius = 2.4
+emission_ring_inner_radius = 2.1
+direction = Vector3(0, 1, 0)
+spread = 10.0
+gravity = Vector3(0, -8, 0)
+initial_velocity_min = 2.0
+initial_velocity_max = 3.5
+scale_amount_curve = SubResource("shrink")

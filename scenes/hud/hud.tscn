@@ -21,6 +21,14 @@ border_width_right = 3
 border_width_bottom = 3
 border_color = Color(0.1, 0.09, 0.13, 1)
 
+[sub_resource type="StyleBoxFlat" id="focus"]
+bg_color = Color(0.47, 0.32, 0.8, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.1, 0.09, 0.13, 1)
+
 [sub_resource type="StyleBoxFlat" id="slot"]
 content_margin_left = 10.0
 content_margin_top = 2.0
@@ -55,7 +63,7 @@ anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 24.0
-offset_top = -119.0
+offset_top = -152.0
 offset_right = 304.0
 offset_bottom = -24.0
 grow_vertical = 0
@@ -96,6 +104,33 @@ offset_left = 10.0
 offset_top = 2.0
 theme_override_font_sizes/font_size = 15
 text = "Stamina"
+
+[node name="Focus" type="ProgressBar" parent="Bars"]
+custom_minimum_size = Vector2(280, 27)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("back")
+theme_override_styles/fill = SubResource("focus")
+show_percentage = false
+
+[node name="Name" type="Label" parent="Bars/Focus"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 2.0
+theme_override_font_sizes/font_size = 15
+text = "Focus"
+
+[node name="NoFocus" type="Label" parent="."]
+visible = false
+offset_right = 180.0
+offset_bottom = 26.0
+theme_override_colors/font_color = Color(0.85, 0.72, 1, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.09, 0.13, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 18
+text = "Not enough focus"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Defeated" type="Label" parent="."]
 visible = false

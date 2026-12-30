@@ -23,6 +23,8 @@ var dodge_direction: Vector3 = Vector3.ZERO
 var weapon: WeaponData
 ## Degrees within which a shot bends to an enemy, for aim that isn't exact.
 var aim_help: float = 0.0
+## The place that the player points at, or not finite when the aim is only a direction.
+var aim_point: Vector3 = Vector3.INF
 
 ## The weapon to take when the attack under way is over, or null.
 var _next_weapon: WeaponData = null
@@ -36,6 +38,7 @@ func _ready() -> void:
 	actions.dodge_started.connect(_aim_dodge)
 	actions.attack_started.connect(_take_next_weapon)
 	actions.shot.connect(_shoot)
+	actions.wound_up.connect(_cast)
 	hurtbox.was_hit.connect(_on_hit)
 
 
@@ -138,6 +141,17 @@ func _shoot(drawn: float) -> void:
 		space, hurtbox, facing(), data.flight_at(drawn), aim_help
 	)
 	Arrow.shoot(data, drawn, hurtbox, direction, get_parent())
+
+
+## Lets a spell go. The sword has none, and hits by itself.
+func _cast() -> void:
+	if actions.attack is ShotData:
+		_shoot(0.0)
+	elif actions.attack is BlastData:
+		var data: BlastData = actions.attack
+		var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+		var at: Vector3 = BlastAim.point(space, hurtbox, global_position, facing(), aim_point, data)
+		Blast.cast(data, hurtbox, at, get_parent())
 
 
 ## Where the character is walking, or backwards when it stands still.

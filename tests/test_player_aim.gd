@@ -89,6 +89,25 @@ func test_the_bow_aims_at_the_enemy_under_the_mouse() -> void:
 	_close_room()
 
 
+func test_the_staff_points_at_the_ground_or_the_enemy_under_the_mouse() -> void:
+	await _open_room()
+	_player.switch_to(2)
+	var ground: Vector3 = _player.global_position + Vector3(3, 0, 1)
+	_move_mouse(_rig.camera.unproject_position(ground))
+	await run_physics(0.1)
+	check_direction(_player.aim_point, ground, "on the ground")
+	var dummy: TrainingDummy = _main.get_node("TestRoom/Dummy1")
+	dummy.global_position = _player.global_position + Vector3.RIGHT * 4.0
+	_move_mouse(_rig.camera.unproject_position(dummy.global_position + Vector3.UP * 1.7))
+	await run_physics(0.1)
+	check_direction(_player.aim_point, dummy.hurtbox.global_position, "on an enemy's head")
+	_move_stick(JOY_AXIS_RIGHT_X, 1.0)
+	await run_physics(0.05)
+	check(not _player.aim_point.is_finite(), "a controller gives no point")
+	_move_stick(JOY_AXIS_RIGHT_X, 0.0)
+	_close_room()
+
+
 func _open_room() -> void:
 	_main = room_without_rushers()
 	_player = _main.get_node("Player")

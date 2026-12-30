@@ -40,6 +40,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		player.switch_to(0)
 	elif event.is_action_pressed(&"weapon_2"):
 		player.switch_to(1)
+	elif event.is_action_pressed(&"weapon_3"):
+		player.switch_to(2)
 	elif event.is_action_pressed(&"weapon_next"):
 		if event is not InputEventMouseButton:
 			player.switch_to_next()
@@ -55,6 +57,7 @@ func _physics_process(delta: float) -> void:
 		&"move_left", &"move_right", &"move_up", &"move_down"
 	)
 	player.move_direction = PlayerMotion.camera_relative(move, camera_rig.yaw)
+	player.aim_point = Vector3.INF if using_controller else _mouse_point(player.global_position.y)
 	player.face(_stick_aim() if using_controller else _mouse_aim())
 	player.aim_help = STICK_AIM_HELP if using_controller else 0.0
 	# Not as events, because a trigger sends many of them during one press.
@@ -77,15 +80,21 @@ func _stick_aim() -> Vector3:
 
 
 func _mouse_aim() -> Vector3:
+	var from: Vector3 = player.center()
+	return PlayerMotion.direction_to_point(from, _mouse_point(from.y))
+
+
+## What the mouse points at: a place at this height, or an enemy, unless the sword is
+## in hand.
+func _mouse_point(height: float) -> Vector3:
 	var camera: Camera3D = camera_rig.camera
 	var mouse: Vector2 = camera.get_viewport().get_mouse_position()
-	var from: Vector3 = player.center()
 	var origin: Vector3 = camera.project_ray_origin(mouse)
 	var normal: Vector3 = camera.project_ray_normal(mouse)
-	var point: Vector3 = PlayerMotion.ray_at_height(origin, normal, from.y, from)
-	if player.weapon.kind == WeaponData.Kind.RANGED:
-		point = _pointed_at(origin, origin + normal * camera.far, point)
-	return PlayerMotion.direction_to_point(from, point)
+	var point: Vector3 = PlayerMotion.ray_at_height(origin, normal, height, player.center())
+	if player.weapon.kind == WeaponData.Kind.MELEE:
+		return point
+	return _pointed_at(origin, origin + normal * camera.far, point)
 
 
 ## The middle of the enemy under the mouse, or `fallback` without one. The head of an

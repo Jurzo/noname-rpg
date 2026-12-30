@@ -2,7 +2,7 @@ class_name WeaponData
 extends Resource
 ## One weapon that a character can hold.
 
-enum Kind { MELEE, RANGED }
+enum Kind { MELEE, RANGED, MAGIC }
 
 ## As written on the screen.
 @export var title: String = ""
