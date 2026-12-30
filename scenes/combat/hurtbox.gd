@@ -11,6 +11,8 @@ const FLASH_TIME: float = 0.1
 
 @export var max_health: int = 100
 @export var armour: int = 0
+## Attacks of enemies pass through other enemies.
+@export var is_enemy: bool = false
 
 ## While true, attacks pass through.
 var untouchable: bool = false

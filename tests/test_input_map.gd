@@ -2,7 +2,7 @@ extends "res://tests/test_case.gd"
 
 const WITH_BOTH: Array[StringName] = [
 	&"move_left", &"move_right", &"move_up", &"move_down", &"camera_turn_left", &"camera_turn_right",
-	&"dodge"
+	&"dodge", &"restart_room"
 ]
 const MOUSE_AND_CONTROLLER: Array[StringName] = [&"attack_light", &"attack_heavy"]
 ## With a mouse, the cursor's place is the aim, so these have no key.
@@ -45,7 +45,7 @@ func test_keys_go_by_place_on_the_keyboard() -> void:
 
 
 func test_keys_and_buttons_turn_the_camera() -> void:
-	var main: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	var main: Node = room_without_rushers()
 	var rig: CameraRig = main.get_node("CameraRig")
 	tree().root.add_child(main)
 	await run_physics(0.1)
@@ -65,7 +65,7 @@ func test_keys_and_buttons_turn_the_camera() -> void:
 
 
 func test_moving_follows_the_screen() -> void:
-	var main: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	var main: Node = room_without_rushers()
 	var player: Player = main.get_node("Player")
 	var rig: CameraRig = main.get_node("CameraRig")
 	tree().root.add_child(main)
@@ -91,7 +91,7 @@ func test_moving_follows_the_screen() -> void:
 
 
 func test_every_device_attacks_and_dodges() -> void:
-	var main: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	var main: Node = room_without_rushers()
 	var player: Player = main.get_node("Player")
 	tree().root.add_child(main)
 	await run_physics(0.1)
@@ -119,7 +119,7 @@ func test_every_device_attacks_and_dodges() -> void:
 
 
 func test_holding_a_trigger_attacks_once() -> void:
-	var main: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	var main: Node = room_without_rushers()
 	var player: Player = main.get_node("Player")
 	tree().root.add_child(main)
 	await run_physics(0.1)

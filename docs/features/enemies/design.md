@@ -20,11 +20,20 @@ are triggered in special cases. The details below are proposals. `[ASSUMPTION]`
 2. A biome changes how a role looks and one thing about how it fights. It doesn't
    add new roles.
 
+3. A rusher notices a player within 8 m, unless a wall is in between, and
+   follows until no player stands. Others within 5 m come along. It goes for the
+   nearest player, around obstacles and other enemies.
+4. While it warns, it leans back, turns after its target, and the ground that the
+   attack will cover turns red. Once it can hit, it keeps its direction.
+5. A heavy attack stops what a rusher is doing and leaves it helpless for a moment.
+   A light attack doesn't.
+6. Enemies don't hurt each other.
+
 **Modifiers**
 
-3. A modifier changes how an enemy must be fought, not only its health or damage.
+7. A modifier changes how an enemy must be fought, not only its health or damage.
    It always shows, by colour or shape, before the fight starts.
-4. Normal enemies have no modifier. A special case adds one:
+8. Normal enemies have no modifier. A special case adds one:
 
    | Special case | Effect |
    |---|---|
@@ -32,7 +41,7 @@ are triggered in special cases. The details below are proposals. `[ASSUMPTION]`
    | The enemy guards a place of interest | The group's leader gets one |
    | The world is danger 3 | A few enemies anywhere get one |
 
-5. First modifiers:
+9. First modifiers:
 
    | Modifier | What changes | What it asks of the player |
    |---|---|---|
@@ -44,27 +53,31 @@ are triggered in special cases. The details below are proposals. `[ASSUMPTION]`
 
 **Bosses**
 
-6. Every world has one boss, in a place of interest far from the entrance. The
-   player chooses whether to fight it.
-7. Once defeated, it doesn't come back while that portal is open. A new portal
-   makes a new world with its own boss.
-8. If the player dies or leaves the fight, the boss returns to full health.
-9. Each boss has an archetype with phases that favour different tools. The right
-   tool is clearly faster, but any weapon can win, so no player gets stuck.
+10. Every world has one boss, in a place of interest far from the entrance. The
+    player chooses whether to fight it.
+11. Once defeated, it doesn't come back while that portal is open. A new portal
+    makes a new world with its own boss.
+12. If the player dies or leaves the fight, the boss returns to full health.
+13. Each boss has an archetype with phases that favour different tools. The right
+    tool is clearly faster, but any weapon can win, so no player gets stuck.
 
-   | Archetype | How it fights | What works best |
-   |---|---|---|
-   | Colossus | Slow, armoured, weak spots open after its attacks | Heavy melee on the body, full bow draws on the weak spots |
-   | Flyer | Attacks from the air, lands when hurt | Ranged in the air, melee on the ground |
-   | Summoner | Hides behind a ward and calls enemies | Magic on groups, melee to break the ward |
+    | Archetype | How it fights | What works best |
+    |---|---|---|
+    | Colossus | Slow, armoured, weak spots open after its attacks | Heavy melee on the body, full bow draws on the weak spots |
+    | Flyer | Attacks from the air, lands when hurt | Ranged in the air, melee on the ground |
+    | Summoner | Hides behind a ward and calls enemies | Magic on groups, melee to break the ward |
 
-10. A boss always drops something ordinary enemies don't: a material of the
+14. A boss always drops something ordinary enemies don't: a material of the
     world's tier, and at times a [found skill](../skill-paths/design.md).
 
 ## Numbers
 
 | Name | Value | Unit | What to watch in playtests |
 |---|---|---|---|
+| Rusher speed | 4.5 | m/s; the player walks 5 | Running away for ever, or never getting away |
+| Rusher attack, warning / hit / recovery | 0.5 / 0.1 / 0.6 | s | Hits that feel unfair |
+| Rusher reach / width | 1.6 / 100 | m to the target's side / degrees | |
+| Rusher helpless after a heavy attack | 0.6 | s | Is the heavy attack worth it? |
 | Boss fight length | 2 to 4 | min | Fights that drag |
 | Boss health | 600 | points | At danger 1 with starting gear |
 | Damage with a favoured tool | 150 | % | Is switching worth it, without being forced? |
@@ -85,3 +98,5 @@ are triggered in special cases. The details below are proposals. `[ASSUMPTION]`
 ## History
 
 - 2026-12-29: designed.
+- 2026-12-29: the rusher built (M-0005), in `scenes/rusher/`. Its health and damage
+  are the normal enemy's in [combat](../combat/design.md).

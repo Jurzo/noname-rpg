@@ -65,3 +65,20 @@ offset_left = 10.0
 offset_top = 2.0
 theme_override_font_sizes/font_size = 15
 text = "Stamina"
+
+[node name="Defeated" type="Label" parent="."]
+visible = false
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -150.0
+offset_bottom = -90.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_outline_color = Color(0.1, 0.09, 0.13, 1)
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 42
+text = "Defeated"
+horizontal_alignment = 1
+vertical_alignment = 1
