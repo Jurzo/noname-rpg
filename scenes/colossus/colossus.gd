@@ -169,7 +169,7 @@ func _call() -> void:
 		_helpers.append(made)
 
 
-## Tired, it is lower, so that shots from every side get to the weak spots.
+## Tired, it kneels, so that shots get to its heart. They have to come from the front.
 func _open_weak_spots(open: bool) -> void:
 	for spot: WeakSpot in weak_spots:
 		if spot.is_open != open:

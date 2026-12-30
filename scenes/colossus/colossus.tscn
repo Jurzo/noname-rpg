@@ -10,7 +10,6 @@
 [ext_resource type="PackedScene" path="res://scenes/colossus/boulder.tscn" id="boulder"]
 [ext_resource type="PackedScene" path="res://scenes/rusher/rusher.tscn" id="rusher"]
 [ext_resource type="PackedScene" path="res://scenes/combat/effect_look.tscn" id="effects"]
-[ext_resource type="Shader" path="res://scenes/pixel_look/toon.gdshader" id="toon"]
 [ext_resource type="Shader" path="res://scenes/rusher/ground_area.gdshader" id="area"]
 
 [sub_resource type="Resource" id="slam"]
@@ -56,21 +55,12 @@ recovery = 0.4
 move_share = 0.0
 
 [sub_resource type="CapsuleShape3D" id="standing"]
-radius = 1.2
-height = 3.6
+radius = 1.1
+height = 3.8
 
 [sub_resource type="CapsuleShape3D" id="slumped"]
-radius = 1.1
-height = 2.2
-
-[sub_resource type="ShaderMaterial" id="body"]
-shader = ExtResource("toon")
-shader_parameter/color = Color(0.43, 0.29, 0.27, 1)
-
-[sub_resource type="CapsuleMesh" id="body_mesh"]
-material = SubResource("body")
-radius = 1.2
-height = 3.6
+radius = 1.0
+height = 2.4
 
 [sub_resource type="ShaderMaterial" id="area"]
 shader = ExtResource("area")
@@ -99,7 +89,7 @@ crowded_within = 2.2
 vanish_time = 1.6
 
 [node name="Shape" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0)
 shape = SubResource("standing")
 
 [node name="Hurtbox" type="Area3D" parent="."]
@@ -109,25 +99,26 @@ collision_mask = 0
 monitoring = false
 script = ExtResource("3")
 max_health = 1500
+keeps_poison_out = true
 is_enemy = true
 
 [node name="Standing" type="CollisionShape3D" parent="Hurtbox"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("standing")
 
 [node name="Slumped" type="CollisionShape3D" parent="Hurtbox"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
 shape = SubResource("slumped")
 disabled = true
 
 [node name="WeakSpot" type="Area3D" parent="." node_paths=PackedStringArray("body")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, -0.65)
 collision_layer = 0
 collision_mask = 0
 monitoring = false
 script = ExtResource("6")
 body = NodePath("../Hurtbox")
-radius = 0.8
+radius = 0.75
 
 [node name="NavigationAgent" type="NavigationAgent3D" parent="."]
 
@@ -135,9 +126,12 @@ radius = 0.8
 script = ExtResource("2")
 enemy = NodePath("..")
 
-[node name="Body" type="MeshInstance3D" parent="Look"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
-mesh = SubResource("body_mesh")
+[node name="HeartLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -2.2)
+visible = false
+light_color = Color(1, 0.353, 0.604, 1)
+omni_range = 3.5
+omni_attenuation = 0.35
 
 [node name="Area" type="MeshInstance3D" parent="."]
 visible = false
@@ -146,4 +140,5 @@ mesh = SubResource("area_mesh")
 script = ExtResource("7")
 
 [node name="Effects" parent="." node_paths=PackedStringArray("hurtbox") instance=ExtResource("effects")]
+transform = Transform3D(2.6, 0, 0, 0, 2.6, 0, 0, 0, 2.6, 0, 0, 0)
 hurtbox = NodePath("../Hurtbox")

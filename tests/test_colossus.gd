@@ -175,11 +175,11 @@ func test_the_right_tool_does_more_and_a_poor_one_less() -> void:
 		_close()
 
 
-## Tired, it can be hit in its weak spot from all around and from near and far.
-func test_a_shot_from_every_side_gets_to_an_open_weak_spot() -> void:
+## Its heart is open to the front, from near and far, and the body covers it from behind.
+func test_shots_from_the_front_get_to_the_open_heart() -> void:
 	for away: float in [2.6, 5.0, 9.0, 13.0]:
-		for i: int in 8:
-			await _open(Vector3(0, 0, away).rotated(Vector3.UP, TAU * i / 8))
+		for degrees: int in [0, 25, -25, 40, -40, 180]:
+			await _open(Vector3(0, 0, away).rotated(Vector3.UP, deg_to_rad(degrees)))
 			_hold_still(true)
 			_player.switch_to(BOW)
 			await run_physics(0.05)
@@ -188,10 +188,24 @@ func test_a_shot_from_every_side_gets_to_an_open_weak_spot() -> void:
 			_player.release_attack()
 			await run_physics(0.6)
 			check_eq(
-				FULL - _boss.hurtbox.health.current, 30,
-				"damage from %s m, %d degrees" % [away, i * 45]
+				FULL - _boss.hurtbox.health.current, 20 if degrees == 180 else 30,
+				"damage from %s m, %d degrees" % [away, degrees]
 			)
 			_close()
+
+
+func test_poison_only_gets_in_through_the_open_heart() -> void:
+	for open: bool in [false, true]:
+		await _open(NEAR)
+		_hold_still(open)
+		_player.switch_to(STAFF)
+		await run_physics(0.05)
+		_player.attack_light()
+		await run_physics(0.5)
+		check_eq(_boss.hurtbox.effects.is_poisoned(), open, "poisoned with the heart open: %s" % open)
+		await run_physics(5.0)
+		check_eq(FULL - _boss.hurtbox.health.current, 13 if open else 5, "damage in all")
+		_close()
 
 
 # P4

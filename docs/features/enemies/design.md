@@ -74,7 +74,20 @@ are triggered in special cases. The details below are proposals. `[ASSUMPTION]`
     | Flyer | Attacks from the air, lands when hurt | Ranged in the air, melee on the ground |
     | Summoner | Hides behind a ward and calls enemies | Magic on groups, melee to break the ward |
 
-16. A boss always drops something ordinary enemies don't: a material of the
+16. The colossus is a giant of old wood with antlers and a stone mask, about 4 m tall. Its
+    heart is behind ribs. After a slam or a sweep it kneels, tired, and the ribs open: the
+    heart is its weak spot, and shows only from the front.
+17. It slams the ground in front of it, sweeps all around it, and throws a stone at a player
+    who stays far away. A red circle shows where the stone will land. Below half health it
+    calls two rushers, once, and rests for a shorter time between attacks.
+18. Full heavy melee attacks on its body and full bow draws on its open heart do the damage
+    of a favoured tool. Light attacks and quick draws on its body do that of a poor one.
+    Everything else does the normal damage.
+19. Its body keeps poison out. Only a bolt that hits the open heart poisons it. This is a
+    trial, and `keeps_poison_out` in `scenes/colossus/colossus.tscn` turns it off.
+    `[ASSUMPTION]`
+20. Its health shows in a long bar at the bottom of the screen during the fight.
+21. A boss always drops something ordinary enemies don't: a material of the
     world's tier, and at times a [found skill](../skill-paths/design.md).
 
 ## Numbers
@@ -91,7 +104,15 @@ are triggered in special cases. The details below are proposals. `[ASSUMPTION]`
 | Shooter, warning / from one shot to the next | 0.7 / 2 | s | Hits that feel unfair |
 | Shot, speed / flight | 9 / 13 | m/s / m | Is a step aside enough? |
 | Boss fight length | 2 to 4 | min | Fights that drag |
-| Boss health | 600 | points | At danger 1 with starting gear |
+| Boss health | 1500, on trial; 600 was designed | points | At danger 1 with starting gear. Does the fight take 2 to 4 minutes? |
+| Colossus slam, warning / open heart / damage | 1.0 / 3.0 / 25 | s / s / points | Is it clear when the heart is open? |
+| Colossus slam, reach / width | 4.2 / 90 | m / degrees | |
+| Colossus sweep, warning / open heart / damage | 1.1 / 2.5 / 20 | s / s / points | |
+| Colossus sweep, reach | 3.6 | m, all around | Can it be walked out of? |
+| Colossus throw, warning / damage / radius | 1.5 / 15 / 1.8 | s / points / m | Is keeping away too safe? |
+| Colossus throws at a player farther than | 6 for 1.2 | m for s | |
+| Colossus speed | 2.8 | m/s; the player walks 5 | |
+| The fight starts within / ends beyond | 8 / 14 | m from the boss / from its place | |
 | Damage with a favoured tool | 150 | % | Is switching worth it, without being forced? |
 | Damage with a poor tool | 75 | % | |
 | Modifiers on one enemy | 1 | modifier | |
@@ -120,3 +141,6 @@ are triggered in special cases. The details below are proposals. `[ASSUMPTION]`
   are the normal enemy's in [combat](../combat/design.md).
 - 2026-12-30: the shooter built (M-0018), in `scenes/shooter/`. What all enemies share is
   in `scenes/enemies/`.
+- 2026-12-30: the colossus built (M-0019), in `scenes/colossus/`. The owner picked its look,
+  the antlers, from three rough shapes. Its health of 1500 and rule 19 are an agent's picks,
+  for the owner to judge by playing.
