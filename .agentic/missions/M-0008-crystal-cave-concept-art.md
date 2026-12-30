@@ -69,13 +69,11 @@ Project skills to read first: `create-game-assets`, `game-visuals`,
   light in `docs/features/portals/design.md` (P6). The other two were removed; they
   are in commit 0692355.
 - Also done: the player walks through the whole cave, and rock, pillars and
-  crystals fade while they hide the player, with M-0007's `SeeThrough`.
-- This branch holds main with M-0006, and M-0007 at c67ced8. The forest's pull
-  request (23) merges first, and may still change.
-- Paused on 2026-12-29, because the owner asked to stop work at a checkpoint. No
-  pull request is open yet.
-- Next: open the pull request with new pictures of the four places, one of the
-  fade, one beside the forest (P2, P4, P5) and a recording of a walk from the
-  portal to the boss. Then the agent review, and the owner's look (P3, P7).
+  crystals fade while they hide the player, with M-0007's `SeeThrough`. Everything
+  that looks solid stops the player, after the owner found things to walk through in
+  the forest. The line in the forest's shadows isn't in the cave.
+- This branch holds M-0007 at 67ce50b, and its pull request (23) merges first.
+  Until then the cave's pull request shows the forest's files too.
+- Next: agent review, and the owner's look (P3, P5, P7).
 - Tried and rejected: a bright B, because it looked like a meadow. A blue floor in
   A, because the player stood out less. Blender wasn't needed.

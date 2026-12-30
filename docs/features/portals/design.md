@@ -87,6 +87,7 @@ boss, and Z switches between near and far.
   black top, with a paler rim along the cut. A piece of rock, a pillar or a bunch of
   crystals fades while it hides the player. Pillars with the same black top once
   reached the ceiling.
+- What looks solid is solid, down to the small crystals on the floor.
 - Scenery crystals are long, six-sided and pointed, and burst out of the foot of a
   wall in bunches, up to 6.4 m long.
 - What can be gathered stands free on the floor. Crystal is pale ice blue in a ring
