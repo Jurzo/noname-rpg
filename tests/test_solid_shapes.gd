@@ -26,12 +26,6 @@ func test_the_game_runs_on_jolt() -> void:
 	check_eq(ProjectSettings.get_setting("physics/3d/physics_engine"), "Jolt Physics", "engine")
 
 
-## With a thread for each core of a big computer, Jolt is slower, and at the speed of
-## these tests it now and then warns that it has run out of jobs.
-func test_jolt_gets_few_threads() -> void:
-	check_eq(ProjectSettings.get_setting("threading/worker_pool/max_threads"), 8, "threads")
-
-
 func test_the_player_gets_away_from_shapes_with_many_corners() -> void:
 	_random.seed = 1
 	_open_world()

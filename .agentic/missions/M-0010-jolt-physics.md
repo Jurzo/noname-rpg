@@ -51,12 +51,16 @@ Project skills to read first: `godot-physics`, `physics-tuning`, and
 - Movement and reach (P3): the same, or within 0.3 %. Characters stop 1 mm from a wall
   instead of touching it.
 - Fights (P4): the same results. The numbers for P3 to P5 are in the pull request.
-- The project also limits Godot's worker threads to 8. On the owner's computer it has 32,
-  and Jolt then printed "exceeded the maximum number of jobs" in 5 of 6 runs of the
-  movement tests, which fails the check. It went on without harm. With 8 threads or
-  fewer it never came, and a physics step took less time (0.44 ms instead of 0.65).
-- The owner played it on 2026-12-30 (P6): "game feels ok after physics change".
-- Next: an agent reviews the pull request, and the owner approves the merge.
+- With Jolt, the tests now and then printed "exceeded the maximum number of jobs", which
+  fails the check. They run physics up to 100 times faster than the game and got ahead of
+  Godot's worker threads. `run_physics` now lets the threads catch up. After that, the
+  warning never came in 4.4 million ticks; before, it took 2,000 to 50,000.
+- The owner was asked to play the test room and the forest concept, and answered on
+  2026-12-30 (P6): "game feels ok after physics change". They played it with a limit on
+  the worker threads, which is gone again and gave the same measurements.
+- The first review asked for a better fix of the warning than that limit. The owner
+  approved the merge on 2026-12-30, once a review passes.
+- Next: the second review, then the merge.
 - Tried and rejected: testing with thorn bushes or roots near the middle of the world.
-  They held players too seldom for a test that must fail each time. Also 16 threads,
-  which still gave the warning.
+  They held players too seldom for a test that must fail each time. Also at most 8
+  worker threads: the warning became rare but still came in 1 of 109 runs of the tests.
