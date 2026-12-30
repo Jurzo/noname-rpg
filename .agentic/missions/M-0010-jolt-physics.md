@@ -1,6 +1,6 @@
 # M-0010: Switch to Jolt physics
 
-Status: draft
+Status: in progress
 Board: https://github.com/Jurzo/noname-rpg/issues/27
 
 ## Goal
@@ -41,7 +41,21 @@ Project skills to read first: `godot-physics`, `physics-tuning`, and
 
 ## State
 
-- Done: tried on 2026-12-30 while drafting. With only the setting changed,
-  `python tools/check.py` passes. Nothing was measured or played.
-- Next: the owner accepts the mission.
-- Tried and rejected: nothing yet.
+- Done: accepted by @Jurzo in chat on 2026-12-30: "I accept the missions". The setting
+  is on, with `tests/test_solid_shapes.gd` for P1 and P2.
+- Holding (P2): the forest's shapes from before M-0007 made them simple, and 400
+  players, each starting in a free place. The old physics held one for more than a
+  second 72 times in 24,000 pushes, and some of them for good. Jolt never did.
+- The old physics held players more often the farther the shapes were from the middle
+  of the world. The test stands 250 m away, where it fails every time.
+- Movement and reach (P3): the same, or within 0.3 %. Characters stop 1 mm from a wall
+  instead of touching it.
+- Fights (P4): the same results. The numbers for P3 to P5 are in the pull request.
+- The project also limits Godot's worker threads to 8. On the owner's computer it has 32,
+  and Jolt then printed "exceeded the maximum number of jobs" in 5 of 6 runs of the
+  movement tests, which fails the check. It went on without harm. With 8 threads or
+  fewer it never came, and a physics step took less time (0.44 ms instead of 0.65).
+- Next: an agent reviews the pull request, and the owner plays it (P6).
+- Tried and rejected: testing with thorn bushes or roots near the middle of the world.
+  They held players too seldom for a test that must fail each time. Also 16 threads,
+  which still gave the warning.
