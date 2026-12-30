@@ -34,9 +34,12 @@ func test_the_player_stands_on_the_floor_and_rock_in_front_fades() -> void:
 	var see_through: SeeThrough = cave.get_node("SeeThrough")
 	for place: int in 4:
 		cave.call("go_to", place)
+		var arrived: Vector3 = player.position
 		for frame: int in 20:
 			await tree().physics_frame
 		check(player.is_on_floor(), "stands at place %d" % (place + 1))
+		check_near(player.position.x, arrived.x, 0.02, "nothing pushes it aside")
+		check_near(player.position.z, arrived.z, 0.02, "nothing pushes it aside")
 	# Behind the pillar at (-4.8, 1.4), as the camera sees it.
 	player.position = Vector3(-4.8, 0.1, -0.7)
 	player.reset_physics_interpolation()
@@ -52,4 +55,31 @@ func test_the_player_stands_on_the_floor_and_rock_in_front_fades() -> void:
 				solid += 1
 	check(hidden > 0, "the pillar fades")
 	check(solid > hidden * 10, "the rest of the cave stays solid")
+	cave.free()
+
+
+## Pushes the player at things from all sides, and looks whether it gets inside.
+func test_what_looks_solid_stops_the_player() -> void:
+	var cave: Node3D = (
+		(load("res://scenes/concepts/crystal-cave/cave.tscn") as PackedScene).instantiate()
+	)
+	tree().root.add_child(cave)
+	(cave.get_node("PlayerInput") as Node).process_mode = Node.PROCESS_MODE_DISABLED
+	var player: Player = cave.get_node("Player")
+	# The middle of an ore, a crystal to gather, a pillar, an enemy and the boss.
+	for middle: Vector3 in [
+		Vector3(-7.2, 0, 4.6), Vector3(-1.4, 0, 5.0), Vector3(-4.8, 0, 1.4),
+		Vector3(6.4, 0, 1.4), Vector3(46.2, 0, -6.0)
+	] as Array[Vector3]:
+		player.position = middle + Vector3(0, 0.1, 2.2)
+		player.velocity = Vector3.ZERO
+		player.move_direction = Vector3.FORWARD
+		for frame: int in 60:
+			await tree().physics_frame
+		var gap: float = Vector2(player.position.x - middle.x, player.position.z - middle.z).length()
+		check(gap > 0.5, "stopped by what stands at %s" % middle)
+	for mesh: MeshInstance3D in cave.find_children("*", "MeshInstance3D", true, false):
+		var look: ShaderMaterial = mesh.material_override as ShaderMaterial
+		if look != null and look.shader == CaveKit.GEM:
+			check(mesh.get_child_count() == 1, "crystal at %s is solid" % mesh.global_position)
 	cave.free()

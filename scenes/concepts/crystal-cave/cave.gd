@@ -142,8 +142,9 @@ func _lair() -> void:
 		if i % 2 == 0:
 			ConceptKit.lamp(self, middle + away * 7.6 + Vector3(0, 2.6, 0), "ff5cc8", 1.2, 6.0)
 	for i: int in 24:
-		# A broken ring of shards in the floor marks where the fight starts.
-		if i % 6 != 5:
+		# A broken ring of shards in the floor marks where the fight starts. One gap
+		# is where the player comes in.
+		if i % 6 != 3:
 			var around: Vector3 = Vector3(cos(TAU * i / 24.0), 0, sin(TAU * i / 24.0))
 			CaveKit.shard(self, 0.7, 0.16, middle + around * 6.2, Vector3(0, i * 25, 24), pink)
 	CaveKit.boss(self, middle + Vector3(1.2, 0, -3.0), -35, pink)
@@ -155,7 +156,6 @@ func _cluster(
 ) -> void:
 	var made: Node3D = CaveKit.cluster(self, size, at, look, count, spread)
 	made.add_to_group(SeeThrough.GROUP)
-	CaveKit.solid(self, size * 0.2, at)
 	for part: Node in made.get_children().slice(1):
 		if _is_buried(part as MeshInstance3D):
 			part.free()
@@ -179,10 +179,11 @@ func _pillar(at: Vector3) -> void:
 	})
 	var made: Node3D = ConceptKit.group(self, at)
 	made.add_to_group(SeeThrough.GROUP)
-	CaveKit.solid(made, 0.9)
 	var middle: Vector3 = Vector3(0, 1.7, 0)
-	ConceptKit.put(made, CaveKit.prism(7, 1.1, 0.7, 1.7, 0.0), look, Vector3.ZERO, Vector3.ZERO, 0.0)
-	ConceptKit.put(made, CaveKit.prism(7, 0.7, 1.2, 1.7, 0.0), look, middle, Vector3.ZERO, 0.0)
+	var low: ArrayMesh = CaveKit.prism(7, 1.1, 0.7, 1.7, 0.0)
+	var high: ArrayMesh = CaveKit.prism(7, 0.7, 1.2, 1.7, 0.0)
+	CaveKit.hard(ConceptKit.put(made, low, look, Vector3.ZERO, Vector3.ZERO, 0.0))
+	CaveKit.hard(ConceptKit.put(made, high, look, middle, Vector3.ZERO, 0.0))
 
 
 ## Small crystals along the foot of the walls, pink near the boss.

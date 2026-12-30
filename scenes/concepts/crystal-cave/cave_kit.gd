@@ -106,6 +106,12 @@ static func solid(parent: Node3D, radius: float, at: Vector3 = Vector3.ZERO) -> 
 	body(parent, shape, at + Vector3(0, 1.5, 0))
 
 
+## Makes a mesh something the player can't walk through, in its own shape.
+static func hard(mesh: MeshInstance3D) -> MeshInstance3D:
+	body(mesh, mesh.mesh.create_convex_shape())
+	return mesh
+
+
 static func _add_facet(
 	pieces: Dictionary[Vector2i, SurfaceTool], points: PackedVector3Array,
 	edges: PackedFloat32Array, corners: PackedInt32Array
@@ -129,7 +135,7 @@ static func shard(
 	parent: Node3D, size: float, width: float, at: Vector3, turned: Vector3, look: Material
 ) -> MeshInstance3D:
 	var mesh: ArrayMesh = prism(6, width * 0.8, width, size - width * 1.5, width * 1.5)
-	return ConceptKit.put(parent, mesh, look, at, turned, 0.0)
+	return hard(ConceptKit.put(parent, mesh, look, at, turned, 0.0))
 
 
 ## Where the point of a shard is in the world.
@@ -157,14 +163,13 @@ static func cluster(
 ## Iron that can be gathered: a dark boulder with bright metal and rust on it.
 static func iron(parent: Node3D, at: Vector3, yaw: float) -> void:
 	var made: Node3D = ConceptKit.group(parent, at, yaw)
-	solid(made, 1.0)
 	var stone: ShaderMaterial = ConceptKit.plain("3a3d4a")
 	var metal: ShaderMaterial = ConceptKit.plain("f0f4ff")
 	var rust: ShaderMaterial = ConceptKit.plain("c8562e")
-	ConceptKit.put(made, prism(7, 1.05, 0.75, 0.75, 0.25), stone, Vector3.ZERO, Vector3.ZERO, 0.0)
-	ConceptKit.put(
-		made, prism(6, 0.6, 0.4, 0.5, 0.2), stone, Vector3(1.0, 0, 0.35), Vector3.ZERO, 0.0
-	)
+	var big: ArrayMesh = prism(7, 1.05, 0.75, 0.75, 0.25)
+	var small: ArrayMesh = prism(6, 0.6, 0.4, 0.5, 0.2)
+	hard(ConceptKit.put(made, big, stone, Vector3.ZERO, Vector3.ZERO, 0.0))
+	hard(ConceptKit.put(made, small, stone, Vector3(1.0, 0, 0.35), Vector3.ZERO, 0.0))
 	var spots: Array[Vector3] = [
 		Vector3(-0.45, 0.6, 0.6), Vector3(0.2, 0.35, 0.85), Vector3(0.1, 0.8, 0.15),
 		Vector3(-0.75, 0.3, 0.35), Vector3(1.05, 0.45, 0.6), Vector3(0.5, 0.7, 0.35)
@@ -189,7 +194,7 @@ static func crystal(parent: Node3D, at: Vector3, look: Material, light: String) 
 			Vector3(0, i * 40, 0), 0.0
 		)
 	cluster(parent, 1.35, at, look, 5, 34.0)
-	solid(parent, 0.7, at)
+	solid(parent, 0.95, at)
 	ConceptKit.lamp(parent, at + Vector3(0, 1.5, 0.3), light, 0.8, 3.0)
 
 
@@ -197,14 +202,15 @@ static func crystal(parent: Node3D, at: Vector3, look: Material, light: String) 
 static func portal(parent: Node3D, at: Vector3, yaw: float, stone: Material) -> void:
 	var made: Node3D = ConceptKit.group(parent, at, yaw)
 	ConceptKit.tube(made, 2.8, 2.6, 0.24, Vector3.ZERO, stone, Vector3.ZERO, 10)
-	solid(made, 0.8, Vector3(-1.2, 0, 0))
-	solid(made, 0.8, Vector3(1.2, 0, 0))
+	# A slope at the edge of the base, so that the player can step up on it.
+	body(made, prism(10, 3.2, 2.6, 0.24, 0.0).create_convex_shape())
 	var middle: Vector3 = Vector3(0, 2.15, 0)
 	for i: int in 13:
 		var angle: float = TAU * i / 13.0
 		var spot: Vector3 = middle + Vector3(sin(angle), -cos(angle), 0) * 1.85
 		var size: Vector3 = Vector3(0.86, 0.62 + 0.14 * (i % 3), 0.7 + 0.1 * (i % 2))
-		ConceptKit.box(made, size, spot, stone, Vector3(0, 0, rad_to_deg(angle) + 180))
+		var turned: Vector3 = Vector3(0, 0, rad_to_deg(angle) + 180)
+		hard(ConceptKit.box(made, size, spot, stone, turned))
 	var swirl: ShaderMaterial = ConceptKit.portal("1c5fa8", "35b6d8", "d8fff4")
 	ConceptKit.tube(made, 1.9, 1.9, 0.1, middle, swirl, Vector3(90, 0, 0), 28)
 	ConceptKit.lamp(made, Vector3(0, 2, 1.8), "5fd8ff", 1.0, 5.5)
