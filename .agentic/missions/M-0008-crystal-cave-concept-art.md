@@ -77,7 +77,8 @@ Project skills to read first: `create-game-assets`, `game-visuals`,
   players movement in narrow passageways. The iron ore could be colored to be more
   accurate to actual iron ore. Otherwise it looks ok." Both are done.
 - The first agent review found that the player could get stuck between crystals, and
-  that the portal and the boss didn't fade. Both are fixed.
+  that the portal and the boss didn't fade. The portal now does. Enemies and the boss
+  don't, because the owner said on 2026-12-30: "Enemies should stay solid".
 - The pull request is 24. M-0006 and M-0007, which it builds on, are merged.
 - The second agent review found nothing that must be fixed.
 - Next: the owner sees the moved ore (P3) and approves the merge (P7).

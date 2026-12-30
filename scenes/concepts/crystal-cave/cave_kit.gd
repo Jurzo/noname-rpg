@@ -277,7 +277,6 @@ static func portal(parent: Node3D, at: Vector3, yaw: float, stone: Material) -> 
 static func enemy(parent: Node3D, at: Vector3, yaw: float, size: float = 1.0) -> Node3D:
 	var made: Node3D = ConceptKit.person(parent, at, yaw, "d23a46", "291f2e")
 	made.scale = Vector3.ONE * size
-	made.add_to_group(SeeThrough.GROUP)
 	var eyes: ShaderMaterial = ConceptKit.glow("ffd24a")
 	for x: float in [-0.14, 0.14] as Array[float]:
 		ConceptKit.box(made, Vector3(0.15, 0.12, 0.06), Vector3(x, 1.19, 0.44), eyes)

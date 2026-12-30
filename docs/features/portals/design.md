@@ -85,8 +85,8 @@ boss, and Z switches between near and far.
 - Rock is cut into large flat facets, with wavy layers on the walls.
 - It is underground because the rock above is cut away: the walls end 2.8 m up in a
   black top, with a paler rim along the cut. Pillars with the same black top once
-  reached the ceiling. Rock, pillars, crystals, the portal and enemies fade while
-  they hide the player.
+  reached the ceiling. Rock, pillars, crystals and the portal fade while they
+  hide the player. Enemies stay solid.
 - What looks solid is solid, down to the small crystals on the floor.
 - Scenery crystals are long, six-sided and pointed, and burst out of the foot of a
   wall in bunches, up to 6.4 m long.

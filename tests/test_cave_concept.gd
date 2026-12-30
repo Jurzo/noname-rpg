@@ -58,6 +58,31 @@ func test_the_player_stands_on_the_floor_and_rock_in_front_fades() -> void:
 	cave.free()
 
 
+## The portal fades when it hides the player. The boss stays solid.
+func test_the_portal_fades_and_the_boss_does_not() -> void:
+	var cave: Node3D = _open()
+	var player: Player = cave.get_node("Player")
+	var see_through: SeeThrough = cave.get_node("SeeThrough")
+	await _walk(player, Vector3(-30.9, 0.1, -1.6), Vector3.ZERO, 2)
+	see_through._process(10.0)
+	check(_faded_near(cave, Vector3(-30.4, 0, 0.6)) > 0, "the portal fades")
+	await _walk(player, Vector3(46.2, 0.1, -8.3), Vector3.ZERO, 2)
+	see_through._process(10.0)
+	check(_faded_near(cave, Vector3(46.2, 0, -6.0)) == 0, "the boss stays solid")
+	cave.free()
+
+
+## How many meshes are faded in the thing that stands at a spot.
+func _faded_near(cave: Node3D, spot: Vector3) -> int:
+	var faded: int = 0
+	for thing: Node in cave.get_children():
+		if thing is Node3D and (thing as Node3D).position.distance_to(spot) < 0.1:
+			for mesh: MeshInstance3D in thing.find_children("*", "MeshInstance3D", true, false):
+				if mesh.transparency > 0.0:
+					faded += 1
+	return faded
+
+
 ## Pushes the player at things from all sides, and looks whether it gets inside.
 func test_what_looks_solid_stops_the_player() -> void:
 	var cave: Node3D = _open()
