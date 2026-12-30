@@ -1,5 +1,6 @@
 extends CanvasLayer
-## The health, stamina, focus and weapons of one character.
+## The health, stamina, focus and weapons of one character, and the health of a boss that
+## is being fought.
 
 const REFUSED_COLOR: Color = Color(1.0, 0.35, 0.3)
 
@@ -19,6 +20,7 @@ var _note_left: float = 0.0
 @onready var _stamina: ProgressBar = $Bars/Stamina
 @onready var _focus: ProgressBar = $Bars/Focus
 @onready var _weapons: HBoxContainer = $Bars/Weapons
+@onready var _boss: ProgressBar = $Boss
 @onready var _defeated: Label = $Defeated
 @onready var _no_focus: Label = $NoFocus
 
@@ -41,12 +43,22 @@ func _process(delta: float) -> void:
 	_focus.max_value = Reserve.MAXIMUM
 	_focus.value = player.actions.focus.current
 	_place_note(delta)
+	_show_boss()
 	_defeated.visible = player.is_defeated()
 	for i: int in player.weapons.size():
 		var in_hand: bool = player.weapons[i] == player.weapon
 		var slot: Label = _weapons.get_child(i)
 		slot.add_theme_stylebox_override(&"normal", in_hand_style if in_hand else slot_style)
 		slot.modulate.a = 1.0 if in_hand else 0.6
+
+
+func _show_boss() -> void:
+	_boss.visible = false
+	for boss: Colossus in get_tree().get_nodes_in_group(&"bosses"):
+		if boss.is_fighting():
+			_boss.visible = true
+			_boss.max_value = boss.hurtbox.health.maximum
+			_boss.value = boss.hurtbox.health.current
 
 
 ## So that a press without enough of something doesn't seem lost.

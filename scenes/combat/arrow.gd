@@ -36,6 +36,8 @@ static func shoot(data: ShotData, drawn: float, own: Hurtbox, direction: Vector3
 	var arrow: Arrow = data.projectile.instantiate()
 	arrow._attack = data.duplicate()
 	arrow._attack.damage = data.damage_at(drawn)
+	if data.is_drawn():
+		arrow._attack.weight = AttackData.Weight.HEAVY if drawn >= 1.0 else AttackData.Weight.LIGHT
 	arrow._velocity = direction * data.speed
 	arrow._flight_left = data.flight_at(drawn)
 	arrow._of_enemy = own.is_enemy

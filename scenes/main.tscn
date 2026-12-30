@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://scenes/camera/see_through.gd" id="8"]
 [ext_resource type="PackedScene" path="res://scenes/rusher/rusher.tscn" id="rusher"]
 [ext_resource type="PackedScene" path="res://scenes/shooter/shooter.tscn" id="shooter"]
+[ext_resource type="PackedScene" path="res://scenes/colossus/colossus.tscn" id="colossus"]
 
 [node name="Main" type="Node"]
 
@@ -97,3 +98,8 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 21, 0, 13)
 
 [node name="Shooter7" parent="Fight/Third" instance=ExtResource("shooter")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 22.5, 0, 8.5)
+
+[node name="Boss" type="Node3D" parent="Fight"]
+
+[node name="Colossus" parent="Fight/Boss" instance=ExtResource("colossus")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 20, 0, -19)

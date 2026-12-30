@@ -1,6 +1,6 @@
 # M-0019: The first boss
 
-Status: accepted
+Status: in progress
 Board: https://github.com/Jurzo/noname-rpg/issues/36
 
 ## Goal
@@ -50,6 +50,17 @@ Project skills to read first: `game-ai`, `game-feel`, `game-visuals`,
 
 ## State
 
-- Done: accepted by @Jurzo in chat on 2026-12-30. Nothing is built yet.
-- Next: build it after M-0018.
+- Done: accepted by @Jurzo in chat on 2026-12-30. The fight is built in
+  `scenes/colossus/`, with a stand-in for the body: three attacks, weak spots, damage by
+  tool, two helpers below half health, and the health bar. It waits in a clearing in the
+  northeast corner of the forest. The rules for armour and weak spots are in
+  `scenes/combat/armoured_hurtbox.gd` and `weak_spot.gd`. Tests: `tests/test_colossus.gd`.
+- Its health is 1500 instead of P1's 600 in the version that the owner plays. That is an
+  agent's pick, not the owner's: ask about the length of the fight then.
+- Next: the owner picks the look from three rough shapes (a stump, boulders, antlers),
+  and answers whether its stone keeps poison out except through an open weak spot. Then build the look, record it,
+  and open the pull request.
+- Simulated fights of 8 each, by a computer that avoids 85 % of the warnings and waits 0.5 s
+  between attacks. At 600 health: sword 47 s, bow 54 s, staff 139 s, mixed 38 s. At 1500:
+  95, 127, 339 and 88 s. So 600 health can't give a fight of 2 to 4 minutes.
 - Tried and rejected: nothing yet.

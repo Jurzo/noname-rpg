@@ -1,7 +1,7 @@
 class_name ForestLayout
 extends ForestKit
-## The fixed forest of M-0018, 60 by 60 m: a sunny start in the west, and three clearings
-## to fight in along the path, each farther in than the one before. Giants stand
+## The fixed forest of M-0018, 60 by 60 m: a sunny start in the west, three clearings
+## to fight in along the path, each farther in than the one before, and the boss's at its end. Giants stand
 ## beside and behind the clearings, seen from the south, because their trunks go up out of
 ## the picture and would hide the fight. What gives cover in a clearing is low.
 
@@ -12,6 +12,9 @@ const START: Vector3 = Vector3(-24, 0, 8)
 const WILD_FROM: float = 3.0
 ## Middles of the clearings, the nearest to the start first.
 const CLEARINGS: Array[Vector3] = [Vector3(-3, 0, 4), Vector3(7, 0, -14), Vector3(19, 0, 10)]
+## Where the boss waits, and how much room there is.
+const BOSS_CLEARING: Vector3 = Vector3(20, 0, -18)
+const BOSS_ROOM: float = 9.0
 ## Metres from the middle of a clearing that scattered plants stay out of.
 const CLEARING: float = 6.5
 ## Metres that plants go on behind the hedge, as far as the camera sees.
@@ -25,19 +28,20 @@ func _ready() -> void:
 	trail([
 		START, Vector3(-17, 0, 6), Vector3(-10, 0, 7), CLEARINGS[0], Vector3(3, 0, -3),
 		Vector3(4, 0, -9), CLEARINGS[1], Vector3(12, 0, -7), Vector3(11, 0, 2),
-		Vector3(14, 0, 8), CLEARINGS[2]
+		Vector3(14, 0, 8), CLEARINGS[2], Vector3(14, 0, 5), Vector3(14, 0, -4), BOSS_CLEARING
 	], 1.0)
 	_start()
 	_first_clearing()
 	_second_clearing()
 	_third_clearing()
+	_boss_clearing()
 	for at: Vector3 in [
 		Vector3(-17, 1.9, -4), Vector3(-9, 1.8, -10), Vector3(-26, 2.0, -17), Vector3(-13, 1.7, 19),
 		Vector3(-13, 2.0, -24)
 	] as Array[Vector3]:
 		giant(at, bark)
 	for at: Vector3 in [
-		Vector3(-1, 1.7, -23), Vector3(17, 2.2, -23), Vector3(25, 2.0, -11)
+		Vector3(-1, 1.7, -23), Vector3(10, 1.9, -26), Vector3(27, 1.7, -27)
 	] as Array[Vector3]:
 		giant(at, dark_bark)
 	pond(Vector3(3, 0, 18))
@@ -87,6 +91,12 @@ func _third_clearing() -> void:
 	_cover(Vector3(15.5, 0, 6.0), 1.5, "7a4fa8", "c79af0")
 	_cover(Vector3(23.0, 0, 11.0), 1.7, "7a4fa8", "c79af0")
 	copper_rock(site(Vector3(17.0, 0, 11.5), 200, 1.9))
+
+
+## Nothing stands in it, so that everything the boss does can be seen.
+func _boss_clearing() -> void:
+	kept_clear.append(Vector3(BOSS_CLEARING.x, BOSS_CLEARING.z, BOSS_ROOM))
+	sunny.append(Vector3(BOSS_CLEARING.x, BOSS_CLEARING.z, BOSS_ROOM - 1.0))
 
 
 ## A mushroom that is large enough to hide behind.
