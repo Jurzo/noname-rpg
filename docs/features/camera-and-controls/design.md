@@ -20,7 +20,8 @@ with controller ok."
    owner asked for it on 2026-12-29: "the objects obstructing view of the player
    should fade slightly", and on 2026-12-30: "The fade strength level is ok". An object fades as a whole and loses its outline
    meanwhile. It is an object that is in the group `can_hide`, in a scene with a
-   `SeeThrough` node. So far that is only the forest concept (M-0007).
+   `SeeThrough` node. So far those are the forest and
+   the crystal cave concepts (M-0007, M-0008).
 
 | | Keyboard and mouse | Controller |
 |---|---|---|

@@ -78,8 +78,7 @@ Project skills to read first: `create-game-assets`, `game-visuals`,
   accurate to actual iron ore. Otherwise it looks ok." Both are done.
 - The first agent review found that the player could get stuck between crystals, and
   that the portal and the boss didn't fade. Both are fixed.
-- This branch builds on M-0007, whose pull request (23) merges first. Until then the
-  cave's pull request (24) shows the forest's files too.
+- The pull request is 24. M-0006 and M-0007, which it builds on, are merged.
 - Next: second agent review, then the owner sees the moved ore (P3) and approves the
   merge (P7).
 - Tried and rejected: a bright B, because it looked like a meadow. A blue floor in
