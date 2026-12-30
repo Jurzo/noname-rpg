@@ -1,6 +1,6 @@
 # M-0008: Concept art for the crystal cave world
 
-Status: in progress
+Status: done
 Board: https://github.com/Jurzo/noname-rpg/issues/18
 
 ## Goal
@@ -80,8 +80,12 @@ Project skills to read first: `create-game-assets`, `game-visuals`,
   that the portal and the boss didn't fade. The portal now does. Enemies and the boss
   don't, because the owner said on 2026-12-30: "Enemies should stay solid".
 - The pull request is 24. M-0006 and M-0007, which it builds on, are merged.
-- The second agent review found nothing that must be fixed.
-- Next: the owner sees the moved ore (P3) and approves the merge (P7).
+- The second and third agent reviews found nothing that must be fixed.
+- The owner approved on 2026-12-30: "ore and crystals are ok and 24 can be merged"
+  (P3, P7).
+- Next: nothing here. M2 builds the real cave from
+  `docs/features/portals/design.md`. A highlighted outline for a hidden player is a
+  mission of its own.
 - Tried and rejected: a bright B, because it looked like a meadow. A blue floor in
   A, because the player stood out less. Blender wasn't needed.
   Convex collision shapes with many corners, because Godot's physics now and then

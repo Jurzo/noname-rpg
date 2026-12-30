@@ -73,8 +73,8 @@ proposal. `[ASSUMPTION]`
 ## Look of the crystal cave
 
 The inside of a giant geode, violet and dark. On 2026-12-29 the owner chose it from
-three rough versions: "Cave A". The finished picture is waiting for the owner's
-approval (M-0008).
+three rough versions: "Cave A", and approved the finished one on 2026-12-30
+(M-0008).
 
 See it: open `scenes/concepts/crystal-cave/cave.tscn` and press F6. The player walks
 as in the game. Keys 1 to 4 go to the entrance, the chamber, the dark passage and the
