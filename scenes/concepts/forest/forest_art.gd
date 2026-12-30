@@ -147,8 +147,8 @@ func _make_solid() -> void:
 
 ## Fills an outline with upright shapes: a cylinder if it is about as long as it is
 ## wide, or else a box. A root gets narrower, so it takes a thin box along each side
-## and one in the middle. In one shape with more corners, Godot's physics now and
-## then holds the player for good.
+## and one in the middle. In one shape with more corners, Godot's older
+## physics, which the game used before M-0010, now and then held the player for good.
 func _wall_in(outline: PackedVector2Array) -> void:
 	var along: Vector2 = Vector2.RIGHT
 	var box: Rect2 = _bounds(outline, along)
