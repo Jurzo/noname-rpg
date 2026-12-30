@@ -60,12 +60,18 @@ Project skills to read first: `game-ai`, `game-feel`, `game-visuals`,
 - The look: @Jurzo picked "option C" on 2026-12-30, the antlers, from three rough shapes.
 - Poison gets in only when a bolt hits the open heart. That too is an agent's pick: the owner
   was asked and hasn't answered. `keeps_poison_out` in `colossus.tscn` turns it off.
-- Simulated fights of 8 each, by a computer that avoids 85 % of the warnings and waits 0.5 s
-  between attacks, at 1500 health with the poison rule: sword 95 s (6 won), bow 128 s (7),
-  staff 591 s (6), mixed 86 s (6). Without the wait: sword 74 s (7), mixed 86 s (5), so for a
-  player who never pauses, mixing is not faster than the sword.
-- Earlier, without the poison rule: at 600 health 47, 54, 139 and 38 s, so 600 can't give a
-  fight of 2 to 4 minutes; at 1500 health 95, 127, 339 and 88 s.
+- The first review found a ring around the boss in which it hardly attacked. It now goes up to
+  7.5 m from its place, and throws when it hasn't got close enough to strike for 3.5 s.
+  Simulated results from before that let the bow and the staff win from inside the ring, so
+  they don't count.
+- Simulated fights of 8 each since then, by a computer that waits 0.5 s between attacks. At
+  1500 health, avoiding 85 % of the warnings: sword 95 s (5 won), bow 116 s (4), staff none
+  won, mixed 86 s (6). Avoiding 95 %: sword 98 s (7), bow 118 s (5), staff none, mixed 87 s (8).
+  At 600 health, avoiding 85 %: sword 40 s (8), bow 53 s (7), staff 199 s (2), mixed 37 s (8).
+- So P6 isn't met at 1500 health: the staff alone is too slow. Letting poison in at 1500 gave
+  it 1 win of 8 while avoiding 95 %, and at 600 it gave 5 of 8 while avoiding 85 %.
+- Without the wait, at 1500 and 85 %: sword 73 s (7), mixed 86 s (5), so for a player who never
+  pauses, mixing is not faster than the sword.
 - Next: review by a separate agent, then the owner plays it (P7, P8) and is asked about the
   fight's length, the poison rule, and the merge.
 - Tried and rejected: nothing yet.

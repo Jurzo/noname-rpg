@@ -9,7 +9,7 @@ extends Enemy
 const STARTS_WITHIN: float = 8.0
 const LEFT_BEYOND: float = 14.0
 ## Metres from its home that it goes at most.
-const STAYS_WITHIN: float = 6.0
+const STAYS_WITHIN: float = 7.5
 ## It strikes when the target is within this share of its reach.
 const ATTACK_WITHIN: float = 0.75
 ## Metres from the middle of a player to its side.
@@ -17,6 +17,8 @@ const PLAYER_RADIUS: float = 0.4
 ## Metres from which a target counts as far, and seconds of that before it throws.
 const FAR: float = 6.0
 const FAR_TIME: float = 1.2
+## Seconds without getting close enough to strike, after which it throws at any distance.
+const KEPT_AWAY_TIME: float = 3.5
 ## Seconds from one attack to the next, in the first and the second half of its health.
 const REST: float = 1.4
 const SHORT_REST: float = 0.7
@@ -37,6 +39,7 @@ var home: Transform3D
 
 var _rest_left: float = 0.0
 var _far_for: float = 0.0
+var _kept_away_for: float = 0.0
 var _has_called: bool = false
 var _helpers: Array[Enemy] = []
 ## Whether the next strike is a sweep.
@@ -103,33 +106,38 @@ func _wait(delta: float) -> Vector3:
 func _chase(delta: float) -> Vector3:
 	var to: Vector3 = PlayerMotion.direction_to_point(global_position, target.global_position)
 	var away: float = _flat(target.global_position - global_position) - PLAYER_RADIUS
+	var can_strike: bool = away <= attack.reach * ATTACK_WITHIN
 	_far_for = _far_for + delta if away > FAR else 0.0
+	_kept_away_for = 0.0 if can_strike else _kept_away_for + delta
 	_turn(to, delta)
 	if _rest_left <= 0.0:
 		if is_in_second_half() and not _has_called:
 			_has_called = true
 			_start(call_helpers)
 			return Vector3.ZERO
-		if away <= attack.reach * ATTACK_WITHIN:
+		if can_strike:
 			var beside: bool = rad_to_deg(facing().angle_to(to)) > attack.arc / 2.0
 			_sweeps_next = _sweeps_next or beside
 			_start(sweep if _sweeps_next and away <= sweep.reach * ATTACK_WITHIN else attack)
 			return Vector3.ZERO
-		if _far_for >= FAR_TIME:
+		if _far_for >= FAR_TIME or _kept_away_for >= KEPT_AWAY_TIME:
 			_start(throw)
 			return Vector3.ZERO
-	if away <= sweep.reach * ATTACK_WITHIN:
-		return Vector3.ZERO
-	# Not farther from home than it may go.
-	var there: Vector3 = global_position + to * 0.5
-	if _from_home(there) > STAYS_WITHIN and _from_home(there) > _from_home(global_position):
+	if away <= sweep.reach * ATTACK_WITHIN or _is_at_its_edge(to):
 		return Vector3.ZERO
 	return to
+
+
+## Whether another step that way takes it farther from home than it may go.
+func _is_at_its_edge(to: Vector3) -> bool:
+	var there: float = _from_home(global_position + to * 0.5)
+	return there > STAYS_WITHIN and there > _from_home(global_position)
 
 
 func _start(wanted: AttackData) -> void:
 	state = State.ATTACK
 	_far_for = 0.0
+	_kept_away_for = 0.0
 	if wanted != throw and wanted != call_helpers:
 		_sweeps_next = wanted == attack
 	actions.press_attack(wanted)
@@ -187,6 +195,7 @@ func _forget_fight() -> void:
 	hurtbox.health.refill()
 	_rest_left = 0.0
 	_far_for = 0.0
+	_kept_away_for = 0.0
 	_has_called = false
 	_sweeps_next = false
 	_dismiss_helpers()

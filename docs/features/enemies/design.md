@@ -78,7 +78,7 @@ are triggered in special cases. The details below are proposals. `[ASSUMPTION]`
     heart is behind ribs. After a slam or a sweep it kneels, tired, and the ribs open: the
     heart is its weak spot, and shows only from the front.
 17. It slams the ground in front of it, sweeps all around it, and throws a stone at a player
-    who stays far away. A red circle shows where the stone will land. Below half health it
+    who stays far away, or whom it doesn't get close enough to strike for a while. A red circle shows where the stone will land. Below half health it
     calls two rushers, once, and rests for a shorter time between attacks.
 18. Full heavy melee attacks on its body and full bow draws on its open heart do the damage
     of a favoured tool. Light attacks and quick draws on its body do that of a poor one.
@@ -111,6 +111,8 @@ are triggered in special cases. The details below are proposals. `[ASSUMPTION]`
 | Colossus sweep, reach | 3.6 | m, all around | Can it be walked out of? |
 | Colossus throw, warning / damage / radius | 1.5 / 15 / 1.8 | s / points / m | Is keeping away too safe? |
 | Colossus throws at a player farther than | 6 for 1.2 | m for s | |
+| Colossus throws after not getting close for | 3.5 | s | Can it be kept away for ever? |
+| Colossus goes from its place at most | 7.5 | m | |
 | Colossus speed | 2.8 | m/s; the player walks 5 | |
 | The fight starts within / ends beyond | 8 / 14 | m from the boss / from its place | |
 | Damage with a favoured tool | 150 | % | Is switching worth it, without being forced? |

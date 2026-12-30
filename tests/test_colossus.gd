@@ -104,6 +104,28 @@ func test_throws_only_at_someone_who_stays_far_away() -> void:
 	_close()
 
 
+## Wherever a player in the fight stands, the boss keeps attacking, and stays in its clearing.
+func test_no_place_in_the_fight_is_safe() -> void:
+	for away: float in [3.5, 5.0, 7.0, 9.0, 10.0, 11.0, 12.0, 13.5]:
+		var place: Vector3 = Vector3(0, 0, away).rotated(Vector3.UP, away)
+		await _open(place)
+		_player.hurtbox.health = Health.new(100000)
+		_boss.wake()
+		var before: Array[int] = [100000]
+		var hits: Array[int] = [0]
+		var farthest: Array[float] = [0.0]
+		await run_physics(20.0, func() -> void:
+			_player.global_position = place
+			if _player.hurtbox.health.current < before[0]:
+				hits[0] += 1
+				before[0] = _player.hurtbox.health.current
+			farthest[0] = maxf(farthest[0], _boss._from_home(_boss.global_position))
+		)
+		check(hits[0] >= 3, "hit %d times in 20 s at %s m" % [hits[0], away])
+		check(farthest[0] <= Colossus.STAYS_WITHIN + 0.2, "went %s m from home" % farthest[0])
+		_close()
+
+
 func test_a_heavy_attack_does_not_interrupt_it() -> void:
 	await _open(NEAR)
 	_boss.wake()
@@ -228,6 +250,21 @@ func test_below_half_health_it_calls_two_helpers_once() -> void:
 	_close()
 
 
+func test_helpers_leave_when_it_is_defeated() -> void:
+	await _open(NEAR)
+	_player.hurtbox.health = Health.new(100000)
+	_boss.wake()
+	_boss.hurtbox.health.lose(roundi(FULL / 2.0) + 1)
+	await run_physics(6.0)
+	check_eq(_helpers().size(), 2, "helpers during the fight")
+	_boss.hurtbox.health.lose(_boss.hurtbox.health.current - 1)
+	_boss.hurtbox.take(_player.weapons[SWORD].heavy, Vector3.FORWARD)
+	await run_physics(1.0)
+	check(_boss.is_defeated(), "defeated")
+	check_eq(_helpers().size(), 0, "helpers after its defeat")
+	_close()
+
+
 func test_below_half_health_it_rests_less() -> void:
 	var rests: Array[float] = []
 	for lost: int in [0, roundi(FULL / 2.0) + 1]:
@@ -271,6 +308,10 @@ func test_returns_to_full_health_when_the_player_leaves_or_dies() -> void:
 		check(_boss.hurtbox.health.current <= FULL * 0.4, "still hurt during the fight")
 		_player.global_position = Vector3(5, 0, 5)
 		await run_physics(1.0)
+		(_boss.hurtbox as ArmouredHurtbox).take_on_weak_spot(
+			_player.weapons[STAFF].light, Vector3.FORWARD
+		)
+		check(_boss.hurtbox.effects.is_poisoned(), "poisoned during the fight")
 		if dies:
 			_player.hurtbox.health.lose(100000)
 		else:
@@ -279,6 +320,7 @@ func test_returns_to_full_health_when_the_player_leaves_or_dies() -> void:
 		var how: String = "after it died" if dies else "after it left"
 		check(not _boss.is_fighting(), "no fight " + how)
 		check_eq(_boss.hurtbox.health.current, FULL, "health " + how)
+		check(not _boss.hurtbox.effects.is_poisoned(), "no poison " + how)
 		await run_physics(6.0)
 		check_eq(_helpers().size(), 0, "helpers " + how)
 		check(_boss.global_position.distance_to(HOME) < 0.5, "is home " + how)
@@ -354,7 +396,9 @@ func test_the_boss_is_farther_than_every_other_fight() -> void:
 func _is_warned() -> bool:
 	for node: Node in _world.get_children():
 		if node is Boulder and _flat(node, _player) <= _boss.throw.reach + 0.4:
-			return true
+			var circle: MeshInstance3D = (node as Boulder)._area
+			var strength: Variant = circle.get_instance_shader_parameter(&"strength")
+			return circle.is_visible_in_tree() and strength != null and strength > 0.0
 	var area: Node3D = _boss.get_node("Area")
 	return area.visible and _boss.actions.phase in [Phase.WIND_UP, Phase.HIT]
 
