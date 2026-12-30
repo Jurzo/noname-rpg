@@ -46,6 +46,28 @@ Project skills to read first: `godot-nodes-scenes`, `godot-3d-essentials`,
 
 ## State
 
-- Done: accepted by @Jurzo in chat on 2026-12-30. Nothing is built yet.
-- Next: build it after M-0019.
+- Paused on 2026-12-30: the owner asked for work to stop once the boss (M-0019) is merged.
+  Continue only when the owner says so. The branch is `claude/project-thread-2zjtb6`, cut
+  from the boss's branch at 22f7f29.
+- Done: accepted by @Jurzo in chat on 2026-12-30. Only a first refactoring is there, and
+  nothing in the game works differently yet, except that the forest now has its portal ring.
+  `scenes/places/place_kit.gd` holds what the hub and the forest share (making things solid,
+  closing the edge), taken out of `forest_kit.gd`. `scenes/hub/hub_kit.gd` holds the pieces
+  of the hub, taken out of the concept's `hub_art.gd`. `python tools/check.py` hasn't been
+  run on it. `tests/test_hub_concept.gd` still opens `hub_early.tscn`, which is deleted
+  because the game's hub is to replace it, and the hub's design note still names it.
+- Next, as planned and not built:
+  - `scenes/hub/`: the early hub's layout (the old `_early` in `hub_art.gd` before this
+    branch), a fence around it, and trees outside. Roofs must be marked soft, or
+    `make_solid` puts walls under the eaves.
+  - A `Place` for the hub and the forest, and a script on the main scene that takes one out
+    of the tree and puts the other in. Both are built at the start, because the forest takes
+    0.6 s. The one outside the tree must be freed at the end.
+  - The "use" button (F and X), its text on the screen, and a swirl that covers the change.
+  - On leaving, the forest's enemies are made anew without the defeated ones, so that
+    survivors are back in their places with full health, as the boss is. Shots in flight go.
+  - `SeeThrough` must make things solid again when they leave the tree, and `player_look.gd`
+    must stand the player up and give the outline back after a defeat.
+  - Health refills over a few seconds in the hub, a moment after arriving, so that P2 holds.
+  - Tests that open `main.tscn` and expect the forest need a helper that goes there.
 - Tried and rejected: nothing yet.

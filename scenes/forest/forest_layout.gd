@@ -7,7 +7,9 @@ extends ForestKit
 
 ## Metres from the middle to each side.
 const HALF: float = 30.0
+## Where players arrive, in front of the portal.
 const START: Vector3 = Vector3(-24, 0, 8)
+const PORTAL: Vector3 = Vector3(-24, 0, 4.2)
 ## X from which it is wild.
 const WILD_FROM: float = 3.0
 ## Middles of the clearings, the nearest to the start first.
@@ -52,12 +54,12 @@ func _ready() -> void:
 	leaves_on_the_ground(tame, 400)
 	shade(Rect2(-HALF, -HALF, HALF * 2, HALF * 2), 130, WILD_FROM)
 	make_solid()
-	_close_edge()
+	close_edge(Rect2(-HALF, -HALF, HALF * 2.0, HALF * 2.0))
 	_outside()
 
 
-## Room for the portal, which M-0011 brings.
 func _start() -> void:
+	portal(site(PORTAL, 0, 3.6))
 	sunny.append(Vector3(START.x, START.z, 5.0))
 	kept_clear.append(Vector3(START.x, START.z, 5.0))
 	young_tree(site(Vector3(-20, 0, 13), 64, 1.9))
@@ -129,16 +131,3 @@ func _outside() -> void:
 	for z: float in [-far - deep, far]:
 		tame_plants(Rect2(-far - deep, z, far + deep + WILD_FROM, deep), 13)
 		wild_plants(Rect2(WILD_FROM, z, far + deep - WILD_FROM, deep), 14)
-
-
-## Nobody gets past the hedge, or through a gap in it.
-func _close_edge() -> void:
-	for side: int in 4:
-		var shape: BoxShape3D = BoxShape3D.new()
-		shape.size = Vector3(HALF * 2.0 + 2.0, TALLEST, 1.0)
-		var wall: CollisionShape3D = CollisionShape3D.new()
-		wall.shape = shape
-		wall.rotation.y = side * PI / 2.0
-		wall.position = Vector3.FORWARD.rotated(Vector3.UP, wall.rotation.y) * HALF
-		wall.position.y = TALLEST / 2.0
-		_body(self, wall)
