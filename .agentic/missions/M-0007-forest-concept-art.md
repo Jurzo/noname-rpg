@@ -72,8 +72,10 @@ Project skills to read first: `create-game-assets`, `game-visuals`,
   solid-looking objects could be walked through. `tests/test_forest_concept.gd`
   covers both.
 - Pull request 23 is open against `main`.
-- Next: the agent review. The owner points out what can be gathered and says whether
-  the look is approved (P2 to P5, P7). Then record the answers and ask for the merge.
+- The owner approved the look on 2026-12-30, after walking in the scene and getting
+  the new pictures: "Forest looks great" (P7).
+- Next: the agent review. The owner hasn't yet pointed out what can be gathered (P3)
+  or approved the merge.
 - Tried and rejected: green ground and a tan path, because it looked like the hub.
   Small glints on what can be gathered and specks of light in the air, because the
   outlines turned them black. Fading per pixel in the shared shader, because
