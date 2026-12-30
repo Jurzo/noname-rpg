@@ -17,7 +17,7 @@ script = ExtResource("4")
 damage = 25
 wind_up = 1.0
 hit = 0.1
-recovery = 3.0
+recovery = 0.5
 reach = 4.2
 arc = 90.0
 move_share = 0.0
@@ -28,7 +28,7 @@ script = ExtResource("4")
 damage = 20
 wind_up = 1.1
 hit = 0.3
-recovery = 2.5
+recovery = 0.5
 reach = 3.6
 arc = 360.0
 move_share = 0.0
@@ -39,12 +39,35 @@ script = ExtResource("5")
 damage = 15
 wind_up = 0.6
 hit = 0.0
-recovery = 0.5
+recovery = 0.3
 reach = 1.8
 move_share = 0.0
 freeze = 0.0
 delay = 0.9
 scene = ExtResource("boulder")
+
+[sub_resource type="Resource" id="volley"]
+script = ExtResource("5")
+damage = 10
+wind_up = 0.5
+hit = 0.0
+recovery = 0.3
+reach = 1.2
+move_share = 0.0
+freeze = 0.0
+delay = 1.0
+scene = ExtResource("boulder")
+
+[sub_resource type="Resource" id="kneel"]
+script = ExtResource("4")
+damage = 8
+wind_up = 1.0
+hit = 2.5
+recovery = 2.2
+reach = 3.0
+arc = 360.0
+move_share = 0.0
+freeze = 0.0
 
 [sub_resource type="Resource" id="call"]
 script = ExtResource("4")
@@ -77,6 +100,8 @@ floor_snap_length = 0.3
 script = ExtResource("1")
 sweep = SubResource("sweep")
 throw = SubResource("throw")
+volley = SubResource("volley")
+kneel = SubResource("kneel")
 call_helpers = SubResource("call")
 helper = ExtResource("rusher")
 weak_spots = [NodePath("WeakSpot")]
@@ -98,8 +123,7 @@ collision_layer = 8
 collision_mask = 0
 monitoring = false
 script = ExtResource("3")
-max_health = 1500
-keeps_poison_out = true
+max_health = 800
 is_enemy = true
 
 [node name="Standing" type="CollisionShape3D" parent="Hurtbox"]

@@ -7,9 +7,6 @@ extends Hurtbox
 const FAVOURED: float = 1.5
 const POOR: float = 0.75
 
-## Whether poison only gets in through a weak spot.
-@export var keeps_poison_out: bool = false
-
 
 func take(attack: AttackData, direction: Vector3) -> bool:
 	return super.take(_changed(attack, false), direction)
@@ -33,6 +30,4 @@ static func share(attack: AttackData, on_weak_spot: bool) -> float:
 func _changed(attack: AttackData, on_weak_spot: bool) -> AttackData:
 	var changed: AttackData = attack.duplicate()
 	changed.damage = roundi(attack.damage * share(attack, on_weak_spot))
-	if keeps_poison_out and not on_weak_spot:
-		changed.poison_time = 0.0
 	return changed

@@ -11,6 +11,12 @@ const WARN_STRENGTH: float = 0.6
 @onready var _start: Vector3 = _own.global_position + Vector3.UP * FROM
 
 
+func _ready() -> void:
+	# The model is for a stone that hits so many metres around it.
+	_stone.scale = Vector3.ONE * _attack.reach / 1.8
+	super()
+
+
 func _show() -> void:
 	var flown: float = 1.0 if _landed else minf(1.0, _seconds / _attack.delay)
 	var fades: float = maxf(0.0, 1.0 - _seconds / WAVE) if _landed else 1.0

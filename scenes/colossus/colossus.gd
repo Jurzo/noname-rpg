@@ -1,8 +1,9 @@
 class_name Colossus
 extends Enemy
-## The boss of the forest. Slow and in armour, with weak spots that open while it is tired
-## from a slam or a sweep. It stays in its clearing, and forgets a fight that nobody
-## is left in.
+## The boss of the forest. It strikes several times in a row, and then kneels: the ground
+## around it burns, its weak spot is open, and it heals unless it is poisoned. While helpers
+## fight for it, it only throws small stones. It stays in its clearing, and forgets a fight
+## that nobody is left in.
 
 ## Metres from its home, where it stands at first, within which a player starts the fight,
 ## and beyond which a player has left it.
@@ -18,10 +19,20 @@ const PLAYER_RADIUS: float = 0.4
 const FAR: float = 6.0
 const FAR_TIME: float = 1.2
 ## Seconds without getting close enough to strike, after which it throws at any distance.
-const KEPT_AWAY_TIME: float = 3.5
-## Seconds from one attack to the next, in the first and the second half of its health.
-const REST: float = 1.4
-const SHORT_REST: float = 0.7
+const KEPT_AWAY_TIME: float = 2.0
+## Attacks in a row before it kneels, in the first and the second half of its health.
+const STRIKES: int = 3
+const MORE_STRIKES: int = 5
+## Seconds from one attack to the next: in a row, after it knelt, and between volleys.
+const BREATH: float = 0.25
+const REST: float = 1.2
+const VOLLEY_REST: float = 1.0
+## Metres from the middle stone of a volley to the ones beside it.
+const VOLLEY_GAP: float = 2.4
+## Points a second while it kneels.
+const HEALS: float = 25.0
+## Seconds between two burns on the ground around it.
+const BURNS_EVERY: float = 0.5
 ## Metres from home at which the helpers that it calls appear, and degrees to each side
 ## of where it faces.
 const HELPERS_AT: float = 6.5
@@ -29,6 +40,11 @@ const HELPERS_SIDE: float = 75.0
 
 @export var sweep: AttackData
 @export var throw: BlastData
+## Three smaller stones at once, while helpers fight for it.
+@export var volley: BlastData
+## Its wind-up warns, the ground burns during its hit, and then its weak spots stay open for
+## the recovery. The damage is for each burn.
+@export var kneel: AttackData
 ## The attack that hits nobody, and calls helpers.
 @export var call_helpers: AttackData
 @export var helper: PackedScene
@@ -44,6 +60,11 @@ var _has_called: bool = false
 var _helpers: Array[Enemy] = []
 ## Whether the next strike is a sweep.
 var _sweeps_next: bool = false
+var _strikes_done: int = 0
+var _volleys: int = 0
+var _burn_wait: float = 0.0
+## Healing that doesn't make a whole point yet.
+var _healed: float = 0.0
 
 @onready var _standing: CollisionShape3D = $Hurtbox/Standing
 @onready var _slumped: CollisionShape3D = $Hurtbox/Slumped
@@ -61,6 +82,10 @@ func _physics_process(delta: float) -> void:
 	_rest_left -= delta
 	super(delta)
 	_open_weak_spots(is_tired())
+	if is_healing():
+		_healed += HEALS * delta
+		hurtbox.health.gain(floori(_healed))
+		_healed -= floorf(_healed)
 
 
 ## Whether a fight is on.
@@ -68,12 +93,23 @@ func is_fighting() -> bool:
 	return state != State.WAIT and not is_defeated()
 
 
-## Whether its weak spots are open, after a big attack.
+## Whether it kneels with its weak spots open.
 func is_tired() -> bool:
 	return (
-		actions.phase == PlayerActions.Phase.RECOVERY
-		and actions.attack in [attack, sweep]
+		actions.phase in [PlayerActions.Phase.HIT, PlayerActions.Phase.RECOVERY]
+		and actions.attack == kneel
 		and not is_defeated()
+	)
+
+
+func is_healing() -> bool:
+	return is_tired() and not hurtbox.effects.is_poisoned()
+
+
+## Whether anyone it called still fights.
+func has_helpers() -> bool:
+	return _helpers.any(func(other: Variant) -> bool:
+		return is_instance_valid(other) and not (other as Enemy).is_defeated()
 	)
 
 
@@ -115,6 +151,12 @@ func _chase(delta: float) -> Vector3:
 			_has_called = true
 			_start(call_helpers)
 			return Vector3.ZERO
+		if has_helpers():
+			_start(volley)
+			return Vector3.ZERO
+		if _strikes_done >= (MORE_STRIKES if is_in_second_half() else STRIKES):
+			_start(kneel)
+			return Vector3.ZERO
 		if can_strike:
 			var beside: bool = rad_to_deg(facing().angle_to(to)) > attack.arc / 2.0
 			_sweeps_next = _sweeps_next or beside
@@ -123,7 +165,7 @@ func _chase(delta: float) -> Vector3:
 		if _far_for >= FAR_TIME or _kept_away_for >= KEPT_AWAY_TIME:
 			_start(throw)
 			return Vector3.ZERO
-	if away <= sweep.reach * ATTACK_WITHIN or _is_at_its_edge(to):
+	if has_helpers() or away <= sweep.reach * ATTACK_WITHIN or _is_at_its_edge(to):
 		return Vector3.ZERO
 	return to
 
@@ -138,8 +180,13 @@ func _start(wanted: AttackData) -> void:
 	state = State.ATTACK
 	_far_for = 0.0
 	_kept_away_for = 0.0
-	if wanted != throw and wanted != call_helpers:
+	if wanted in [attack, sweep]:
 		_sweeps_next = wanted == attack
+	if wanted in [attack, sweep, throw]:
+		_strikes_done += 1
+	elif wanted == kneel:
+		_strikes_done = 0
+		_burn_wait = 0.0
 	actions.press_attack(wanted)
 
 
@@ -148,19 +195,44 @@ func _attack(delta: float) -> Vector3:
 	match actions.phase:
 		PlayerActions.Phase.FREE:
 			state = State.CHASE
-			_rest_left = SHORT_REST if is_in_second_half() else REST
+			_rest_left = BREATH
+			if actions.attack == kneel:
+				_rest_left = REST
+			elif actions.attack == volley:
+				_rest_left = VOLLEY_REST
 		PlayerActions.Phase.WIND_UP:
 			if is_instance_valid(target) and actions.attack != sweep:
 				_turn(PlayerMotion.direction_to_point(global_position, target.global_position), delta)
 		PlayerActions.Phase.HIT:
-			Melee.strike(actions, hurtbox, facing(), delta)
+			if actions.attack == kneel:
+				_burn(delta)
+			else:
+				Melee.strike(actions, hurtbox, facing(), delta)
 	return Vector3.ZERO
+
+
+## Hurts everyone close by, again and again.
+func _burn(delta: float) -> void:
+	_burn_wait -= delta
+	if _burn_wait > 0.0:
+		return
+	_burn_wait += BURNS_EVERY
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var from: Vector3 = hurtbox.global_position
+	for burnt: Hurtbox in Melee.targets(space, from, facing(), kneel, 1.0, hurtbox):
+		burnt.take(kneel, PlayerMotion.direction_to_point(from, burnt.global_position))
 
 
 func _on_wound_up() -> void:
 	if actions.attack == throw and is_instance_valid(target):
 		var ground: Vector3 = target.global_position
 		Blast.cast(throw, hurtbox, ground, get_parent())
+	elif actions.attack == volley and is_instance_valid(target):
+		# One at the target and one on each side, in another direction each time.
+		_volleys += 1
+		var beside: Vector3 = Vector3.RIGHT.rotated(Vector3.UP, _volleys * 1.1) * VOLLEY_GAP
+		for at: Vector3 in [Vector3.ZERO, beside, -beside]:
+			Blast.cast(volley, hurtbox, target.global_position + at, get_parent())
 	elif actions.attack == call_helpers:
 		_call()
 
@@ -198,6 +270,7 @@ func _forget_fight() -> void:
 	_kept_away_for = 0.0
 	_has_called = false
 	_sweeps_next = false
+	_strikes_done = 0
 	_dismiss_helpers()
 
 

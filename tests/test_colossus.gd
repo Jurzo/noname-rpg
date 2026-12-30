@@ -8,7 +8,7 @@ const SHORTEST_WARNING: float = 0.7
 const HOME: Vector3 = Vector3(0, 0, 0)
 const NEAR: Vector3 = Vector3(0, 0, 2.6)
 const FAR: Vector3 = Vector3(0, 0, 9)
-const FULL: int = 1500
+const FULL: int = 800
 const SWORD: int = 0
 const BOW: int = 1
 const STAFF: int = 2
@@ -20,12 +20,12 @@ var _boss: Colossus
 
 # P1
 
-func test_has_1500_health_and_three_attacks() -> void:
+func test_its_health_and_its_attacks() -> void:
 	await _open(FAR)
 	check_eq(_boss.hurtbox.health.maximum, FULL, "health")
-	check_eq([_boss.attack, _boss.sweep, _boss.throw].filter(
+	check_eq([_boss.attack, _boss.sweep, _boss.throw, _boss.volley, _boss.kneel].filter(
 		func(attack: AttackData) -> bool: return attack.damage > 0
-	).size(), 3, "attacks that hurt")
+	).size(), 5, "attacks that hurt")
 	_close()
 
 
@@ -63,7 +63,8 @@ func test_every_attack_warns_first() -> void:
 func test_walking_out_of_each_warning_is_enough() -> void:
 	# The attack, where the player stands, and where it walks.
 	for escape: Array in [
-		["attack", NEAR, Vector3.BACK], ["sweep", NEAR, Vector3.BACK], ["throw", FAR, Vector3.RIGHT]
+		["attack", NEAR, Vector3.BACK], ["sweep", NEAR, Vector3.BACK], ["throw", FAR, Vector3.RIGHT],
+		["kneel", NEAR, Vector3.BACK]
 	]:
 		await _open(escape[1])
 		_boss.wake()
@@ -140,8 +141,11 @@ func test_a_heavy_attack_does_not_interrupt_it() -> void:
 
 # P2
 
-func test_weak_spots_open_for_a_few_seconds_after_big_attacks_only() -> void:
-	for attack: Array in [["attack", true], ["sweep", true], ["throw", false], ["call_helpers", false]]:
+func test_weak_spots_open_for_a_few_seconds_when_it_kneels_only() -> void:
+	for attack: Array in [
+		["attack", false], ["sweep", false], ["throw", false], ["volley", false],
+		["call_helpers", false], ["kneel", true]
+	]:
 		await _open(NEAR)
 		_boss.wake()
 		await run_physics(TICK)
@@ -152,12 +156,12 @@ func test_weak_spots_open_for_a_few_seconds_after_big_attacks_only() -> void:
 			await run_physics(TICK)
 			if _boss.weak_spots[0].is_open:
 				open[0] += TICK
-				early[0] = early[0] or _boss.actions.phase != Phase.RECOVERY
+				early[0] = early[0] or _boss.actions.phase == Phase.WIND_UP
 			if _boss.state == Enemy.State.CHASE:
 				break
-		check(not early[0], "closed while it strikes with %s" % attack[0])
+		check(not early[0], "closed while it warns of %s" % attack[0])
 		if attack[1]:
-			check(open[0] >= 2.0 and open[0] <= 4.0, "open for %s s after %s" % [open[0], attack[0]])
+			check(open[0] >= 3.0 and open[0] <= 6.0, "open for %s s after %s" % [open[0], attack[0]])
 		else:
 			check_eq(open[0], 0.0, "seconds open after %s" % attack[0])
 		await run_physics(TICK)
@@ -216,18 +220,40 @@ func test_shots_from_the_front_get_to_the_open_heart() -> void:
 			_close()
 
 
-func test_poison_only_gets_in_through_the_open_heart() -> void:
-	for open: bool in [false, true]:
-		await _open(NEAR)
-		_hold_still(open)
-		_player.switch_to(STAFF)
-		await run_physics(0.05)
-		_player.attack_light()
-		await run_physics(0.5)
-		check_eq(_boss.hurtbox.effects.is_poisoned(), open, "poisoned with the heart open: %s" % open)
-		await run_physics(5.0)
-		check_eq(FULL - _boss.hurtbox.health.current, 13 if open else 5, "damage in all")
+func test_it_heals_while_it_kneels_unless_it_is_poisoned() -> void:
+	for poisoned: bool in [false, true]:
+		await _open(FAR)
+		_boss.wake()
+		_boss.hurtbox.health.lose(200)
+		_boss._start(_boss.kneel)
+		await run_physics(_boss.kneel.wind_up - 0.1)
+		check_eq(_boss.hurtbox.health.current, FULL - 200, "health before it kneels")
+		if poisoned:
+			_boss.hurtbox.take(_player.weapons[STAFF].light, Vector3.FORWARD)
+		var before: int = _boss.hurtbox.health.current
+		await run_physics(3.1)
+		var gained: int = _boss.hurtbox.health.current - before
+		if poisoned:
+			check(gained < 0, "gained %d with poison" % gained)
+		else:
+			check_near(gained, Colossus.HEALS * 3.0, 2.0, "gained without poison")
 		_close()
+
+
+func test_the_ground_around_it_burns_at_first_and_then_not() -> void:
+	await _open(NEAR)
+	_player.hurtbox.health = Health.new(1000)
+	_boss.wake()
+	_boss._start(_boss.kneel)
+	await run_physics(_boss.kneel.wind_up - 0.1)
+	check_eq(_player.hurtbox.health.current, 1000, "health during the warning")
+	await run_physics(_boss.kneel.hit + 0.1)
+	var after: int = _player.hurtbox.health.current
+	check(after <= 1000 - 4 * _boss.kneel.damage, "health after the fire: %d" % after)
+	await run_physics(_boss.kneel.recovery - 0.1)
+	check_eq(_player.hurtbox.health.current, after, "health while its heart is still open")
+	check(_boss.weak_spots[0].is_open, "still open")
+	_close()
 
 
 # P4
@@ -236,8 +262,9 @@ func test_below_half_health_it_calls_two_helpers_once() -> void:
 	await _open(NEAR)
 	_player.hurtbox.health = Health.new(100000)
 	_boss.wake()
+	# Not long enough to kneel and heal.
 	_boss.hurtbox.health.lose(roundi(FULL / 2.0))
-	await run_physics(8.0)
+	await run_physics(3.0)
 	check_eq(_helpers().size(), 0, "helpers at half of its health")
 	_boss.hurtbox.health.lose(1)
 	await run_physics(8.0)
@@ -265,24 +292,47 @@ func test_helpers_leave_when_it_is_defeated() -> void:
 	_close()
 
 
-func test_below_half_health_it_rests_less() -> void:
-	var rests: Array[float] = []
-	for lost: int in [0, roundi(FULL / 2.0) + 1]:
-		await _open(NEAR)
-		_player.hurtbox.health = Health.new(100000)
-		_boss.helper = null
-		_boss._has_called = true
-		_boss.hurtbox.health.lose(lost)
-		_boss.wake()
-		var free: Array[float] = [0.0]
-		await _wait_for(Phase.RECOVERY)
-		await run_physics(6.0, func() -> void:
-			if _boss.state == Enemy.State.CHASE:
-				free[0] += TICK
-		)
-		rests.append(free[0])
-		_close()
-	check(rests[1] < rests[0] * 0.75, "seconds of rest in each half: %s" % [rests])
+func test_strikes_in_a_row_before_it_kneels_and_more_below_half_health() -> void:
+	for half: Array in [[0, Colossus.STRIKES], [roundi(FULL * 0.7), Colossus.MORE_STRIKES]]:
+		for place: Vector3 in [NEAR, FAR]:
+			await _open(place)
+			_player.hurtbox.health = Health.new(100000)
+			_boss._has_called = true
+			_boss.hurtbox.health.lose(half[0])
+			_boss.wake()
+			var used: Array[AttackData] = []
+			_boss.actions.attack_started.connect(
+				func() -> void: used.append(_boss.actions.attack)
+			)
+			await run_physics(20.0, func() -> void: _player.global_position = place)
+			check_eq(used.find(_boss.kneel), half[1], "attacks before it kneels, player at %s" % place)
+			_close()
+
+
+func test_only_throws_small_stones_while_helpers_fight() -> void:
+	await _open(NEAR)
+	_player.hurtbox.health = Health.new(100000)
+	_boss.wake()
+	_boss.hurtbox.health.lose(roundi(FULL * 0.7))
+	await _wait_for(Phase.RECOVERY)
+	check_eq(_boss.actions.attack, _boss.call_helpers, "first attack")
+	var used: Array[AttackData] = []
+	_boss.actions.attack_started.connect(func() -> void: used.append(_boss.actions.attack))
+	var most: Array[int] = [0]
+	await run_physics(10.0, func() -> void:
+		most[0] = maxi(most[0], _world.get_children().filter(
+			func(node: Node) -> bool: return node is Boulder
+		).size())
+	)
+	check(used.size() >= 3, "%d volleys" % used.size())
+	check(used.all(func(one: AttackData) -> bool: return one == _boss.volley), "only volleys")
+	check_eq(most[0], 3, "stones at once")
+	for helper: Rusher in _helpers():
+		helper.free()
+	used.clear()
+	await run_physics(5.0)
+	check(_boss.attack in used or _boss.sweep in used, "strikes again when they are gone")
+	_close()
 
 
 # P5
@@ -305,7 +355,7 @@ func test_returns_to_full_health_when_the_player_leaves_or_dies() -> void:
 		_boss.hurtbox.health.lose(roundi(FULL * 0.6))
 		await run_physics(5.0)
 		check_eq(_helpers().size(), 2, "helpers")
-		check(_boss.hurtbox.health.current <= FULL * 0.4, "still hurt during the fight")
+		check(_boss.hurtbox.health.current < FULL * 0.6, "still hurt during the fight")
 		_player.global_position = Vector3(5, 0, 5)
 		await run_physics(1.0)
 		(_boss.hurtbox as ArmouredHurtbox).take_on_weak_spot(
@@ -395,7 +445,7 @@ func test_the_boss_is_farther_than_every_other_fight() -> void:
 ## Whether the ground under the player is in a warning now.
 func _is_warned() -> bool:
 	for node: Node in _world.get_children():
-		if node is Boulder and _flat(node, _player) <= _boss.throw.reach + 0.4:
+		if node is Boulder and _flat(node, _player) <= (node as Boulder)._attack.reach + 0.4:
 			var circle: MeshInstance3D = (node as Boulder)._area
 			var strength: Variant = circle.get_instance_shader_parameter(&"strength")
 			return circle.is_visible_in_tree() and strength != null and strength > 0.0

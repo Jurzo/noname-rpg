@@ -1,7 +1,7 @@
 extends EnemyLook
 ## The colossus: a tall giant of old wood with antlers, a stone mask, and a heart behind
 ## ribs. It is built from simple shapes here, and moves between poses. While it is tired it
-## kneels, and the ribs open.
+## kneels, and the ribs open. Sparks run into the heart while it heals.
 
 const Phase := PlayerActions.Phase
 ## Metres above the ground of the hips.
@@ -12,6 +12,7 @@ const LAG: float = 0.0005
 const STRIDE: float = 3.2
 ## The share of its defeat in which it falls, before it shrinks.
 const FALLS_FOR: float = 0.55
+const SPARKS: int = 7
 const HEART_CLOSED: float = 0.42
 const HEART_OPEN: float = 1.05
 ## How it stands without anything to do. Angles in degrees: positive turns the trunk and
@@ -50,6 +51,11 @@ const CALL: Dictionary[StringName, float] = {
 	&"trunk": 16.0, &"arm_left": 60.0, &"arm_right": 60.0, &"spread": 70.0, &"elbow": 50.0,
 	&"head": 35.0, &"ribs": 0.3
 }
+## Going down, before the heart opens.
+const KNEELS: Dictionary[StringName, float] = {
+	&"trunk": -20.0, &"sink": 0.75, &"arm_left": 30.0, &"arm_right": 30.0, &"spread": 20.0,
+	&"elbow": 20.0
+}
 ## The chest stays up, so that nothing covers the heart.
 const TIRED: Dictionary[StringName, float] = {
 	&"trunk": 6.0, &"sink": 0.75, &"arm_left": 14.0, &"arm_right": 14.0, &"spread": 30.0,
@@ -73,6 +79,7 @@ var _trunk: Node3D
 var _head: Node3D
 var _heart: Node3D
 var _held_stone: Node3D
+var _sparks: Array[MeshInstance3D] = []
 ## Pairs, the left one first.
 var _arms: Array[Node3D] = []
 var _forearms: Array[Node3D] = []
@@ -94,6 +101,8 @@ func _ready() -> void:
 	for side: float in [-1.0, 1.0]:
 		_build_arm(side)
 		_build_leg(side)
+	for i: int in SPARKS:
+		_sparks.append(ConceptKit.ball(self, Vector3.ONE * 0.3, Vector3.ZERO, _bright))
 	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
 		if mesh.material_override not in [_pink, _bright]:
 			_meshes.append(mesh)
@@ -133,7 +142,12 @@ func _flash(amount: float) -> void:
 
 
 func _show_warning() -> void:
-	if enemy.actions.attack in [_colossus.attack, _colossus.sweep]:
+	var attack: AttackData = enemy.actions.attack
+	if attack == _colossus.kneel and enemy.actions.phase == Phase.HIT:
+		_area.show_burning(attack, 0.8 + 0.15 * sin(_seconds * 20.0))
+	elif attack == _colossus.kneel and enemy.actions.phase == Phase.RECOVERY:
+		_area.visible = false
+	elif attack in [_colossus.attack, _colossus.sweep, _colossus.kneel]:
 		_area.show_attack(enemy.actions)
 	else:
 		_area.visible = false
@@ -155,21 +169,25 @@ func _wanted_pose() -> Dictionary[StringName, float]:
 	if enemy.is_defeated():
 		return FALLEN
 	var attack: AttackData = enemy.actions.attack
+	var throws: bool = attack in [_colossus.throw, _colossus.volley]
+	if _colossus.is_tired():
+		return TIRED
 	match enemy.actions.phase:
 		Phase.WIND_UP:
+			if attack == _colossus.kneel:
+				return KNEELS
 			if attack == _colossus.sweep:
 				return BEFORE_SWEEP
-			if attack == _colossus.throw:
+			if throws:
 				return BEFORE_THROW
 			return CALL if attack == _colossus.call_helpers else BEFORE_SLAM
 		Phase.HIT:
 			return SWEEP if attack == _colossus.sweep else SLAM
 		Phase.RECOVERY:
-			if _colossus.is_tired():
-				# It stays bent for a moment after a slam, so that the hit can be seen.
-				var just_hit: bool = attack == _colossus.attack and enemy.actions.progress() < 0.08
-				return SLAM if just_hit else TIRED
-			if attack == _colossus.throw:
+			# It stays bent for a moment after a slam, so that the hit can be seen.
+			if attack == _colossus.attack and enemy.actions.progress() < 0.5:
+				return SLAM
+			if throws:
 				return THROW
 	return STANDING
 
@@ -204,8 +222,20 @@ func _take_pose() -> void:
 	_light.visible = _pose[&"ribs"] > 0.05
 	_light.light_energy = 1.4 * _pose[&"ribs"]
 	_held_stone.visible = (
-		enemy.actions.phase == Phase.WIND_UP and enemy.actions.attack == _colossus.throw
+		enemy.actions.phase == Phase.WIND_UP
+		and enemy.actions.attack in [_colossus.throw, _colossus.volley]
 	)
+	_run_sparks()
+
+
+## From the ground all around to the heart.
+func _run_sparks() -> void:
+	for i: int in SPARKS:
+		var way: float = fmod(_seconds * 0.8 + float(i) / SPARKS, 1.0)
+		var angle: float = TAU * i / SPARKS + way * 1.5
+		var out: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, angle) * lerpf(2.8, 0.7, way)
+		_sparks[i].position = out + Vector3.UP * lerpf(0.1, 1.8, way * way)
+		_sparks[i].visible = _colossus.is_healing()
 
 
 func _build_trunk() -> void:

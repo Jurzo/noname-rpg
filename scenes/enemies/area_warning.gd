@@ -8,6 +8,15 @@ const WARN_STRENGTH: float = 0.6
 const HIT_STRENGTH: float = 0.95
 
 
+## Shows that all the ground around burns.
+func show_burning(attack: AttackData, strength: float) -> void:
+	visible = strength > 0.0
+	scale = Vector3(attack.reach, 1, attack.reach)
+	set_instance_shader_parameter(&"start", -PI)
+	set_instance_shader_parameter(&"end", PI)
+	set_instance_shader_parameter(&"strength", strength)
+
+
 ## Shows the attack under way, or nothing.
 func show_attack(actions: PlayerActions) -> void:
 	var amount: float = actions.progress()

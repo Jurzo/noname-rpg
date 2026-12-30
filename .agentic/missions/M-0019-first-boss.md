@@ -15,17 +15,19 @@ completes M2: the owner decides whether the fighting carries the game.
 
 ## Acceptance
 
-- P1: The colossus has 600 health and three attacks, each with a warning of at least
-  0.7 s. Check: a new test
-- P2: After its big attacks, weak spots open for a few seconds. Check: a new test
+- P1: The colossus has 800 health, a slam, a sweep and a throw, and each attack has a warning
+  of at least 0.7 s. Check: a new test
+- P2: After several attacks in a row it kneels: its weak spot opens for a few seconds, the
+  ground around it burns at first, and it heals unless it is poisoned. Check: a new test
 - P3: Heavy melee attacks on the body and full bow draws on open weak spots do 150 %
   damage, and light hits and quick draws on the armour 75 %. Everything else does 100 %.
   Check: a new test
-- P4: Below half health it fights differently. Check: a new test
+- P4: Below half health it attacks more times in a row and calls two rushers. While they
+  fight, it only throws small stones with marked circles. Check: a new test
 - P5: It returns to full health when the player dies or leaves the fight, and stays gone
   once defeated until the forest starts over. Check: a new test
-- P6: Simulated fights with each weapon alone can be won, and mixing them is faster. Check:
-  the results in the pull request
+- P6: Simulated fights with mixed weapons can be won, and are clearly faster than with one
+  weapon. Check: the results in the pull request
 - P7: The fight takes 2 to 4 minutes, every hit taken can be understood, and switching
   weapons is worth it. Check: owner plays it
 - P8: The fighting is worth building on. Check: the owner's answer after playing, recorded
@@ -55,23 +57,23 @@ Project skills to read first: `game-ai`, `game-feel`, `game-visuals`,
   tool, two helpers below half health, and the health bar. It waits in a clearing in the
   northeast corner of the forest. The rules for armour and weak spots are in
   `scenes/combat/armoured_hurtbox.gd` and `weak_spot.gd`. Tests: `tests/test_colossus.gd`.
-- Its health is 1500 instead of P1's 600 in the version that the owner plays. That is an
-  agent's pick, not the owner's: ask about the length of the fight then.
+- @Jurzo asked for changes to the first version on 2026-12-30, which P1, P2, P4 and P6 now say: "I
+  think the boss fight can be made slightly faster. [...] The boss should do a larger barrage
+  of attacks before revealing it´s weak point. It could also encourage the player to stay away
+  by spawning a damaging AoE spell under itself while it recovers. The poison would prevent the
+  recovery. The boss should change attack style while it's minions are in play. It could start
+  throwing something or casting small indicated AoE spells". Asked whether "recovers" means that
+  it heals: "yes". P6 follows D-0011.
+- Its health of 800 and the other numbers are an agent's picks, for the owner to judge.
 - The look: @Jurzo picked "option C" on 2026-12-30, the antlers, from three rough shapes.
-- Poison gets in only when a bolt hits the open heart. That too is an agent's pick: the owner
-  was asked and hasn't answered. `keeps_poison_out` in `colossus.tscn` turns it off.
-- The first review found a ring around the boss in which it hardly attacked. It now goes up to
-  7.5 m from its place, and throws when it hasn't got close enough to strike for 3.5 s.
-  Simulated results from before that let the bow and the staff win from inside the ring, so
-  they don't count.
-- Simulated fights of 8 each since then, by a computer that waits 0.5 s between attacks. At
-  1500 health, avoiding 85 % of the warnings: sword 95 s (5 won), bow 116 s (4), staff none
-  won, mixed 86 s (6). Avoiding 95 %: sword 98 s (7), bow 118 s (5), staff none, mixed 87 s (8).
-  At 600 health, avoiding 85 %: sword 40 s (8), bow 53 s (7), staff 199 s (2), mixed 37 s (8).
-- So P6 isn't met at 1500 health: the staff alone is too slow. Letting poison in at 1500 gave
-  it 1 win of 8 while avoiding 95 %, and at 600 it gave 5 of 8 while avoiding 85 %.
-- Without the wait, at 1500 and 85 %: sword 73 s (7), mixed 86 s (5), so for a player who never
-  pauses, mixing is not faster than the sword.
-- Next: review by a separate agent, then the owner plays it (P7, P8) and is asked about the
-  fight's length, the poison rule, and the merge.
-- Tried and rejected: nothing yet.
+- Simulated fights of 8 each, by a computer that waits 0.5 s between attacks. Avoiding 90 % of
+  the warnings: sword 172 s (1 won), bow 155 s (1), staff 181 s (1), mixed 69 s (5). Avoiding
+  97 %: sword 175 s (5), mixed 70 s (8). Without the wait and avoiding 97 %: sword 129 s (7),
+  mixed 41 s (8). How often the bow and the staff win depends on how the computer moves at the
+  edge of the clearing: another way of moving gave them 7 wins of 8, in about the same time.
+- The first review found a ring around the boss in which it hardly attacked. It now throws
+  when it hasn't got close enough to strike for 2 s.
+- Next: review by a separate agent, then the owner plays it again (P7, P8) and is asked about
+  the merge.
+- Tried and rejected: opening the heart after every slam and sweep, and poison only through
+  the heart (it left the staff too weak alone).
