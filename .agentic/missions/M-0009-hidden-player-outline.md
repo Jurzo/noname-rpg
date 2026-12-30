@@ -1,6 +1,6 @@
 # M-0009: Outline the player when hidden
 
-Status: draft
+Status: in progress
 Board: https://github.com/Jurzo/noname-rpg/issues/25
 
 ## Goal
@@ -35,33 +35,37 @@ an outline to the player that is highlighted when the player gets hidden".
 
 ## Plan
 
-The outline belongs to the look of the picture (`scenes/pixel_look/`), so every scene
-that shows the player gets it, the test room and the concepts included. The likely way:
-draw the players alone into a second small picture, and let the outline shader compare
-its depth with the world's. Where the world is nearer, the player's edge is lit.
-Faded things don't count as nearer in that comparison, so `SeeThrough` has to say when
-one of them covers the player.
+The player's meshes carry one more material, `hidden_outline.tres`. It marks where the
+character is, then draws the character four more times, one pixel to each side, only
+outside of the marked place and only where something is in front. Faded things leave no
+depth behind, so `SeeThrough` gives them a material that does nothing but that. Every
+scene with a player gets it, the test room and the concepts included.
 
 If only a part of the character is hidden, only that part is outlined. That keeps the
-picture calm in a fight. The colour is picked while building, to stand out from the
-rushers' red and from the forest and the cave, and the owner judges it in P6.
+picture calm in a fight.
 
-Files: `scenes/pixel_look/`, `scenes/camera/see_through.gd`, `scenes/player/player.tscn`
-and both design notes, `pixelated-look` and `camera-and-controls`. Pull request 24
-(M-0008) changes the second note too, so this is built on top of it once it is merged.
-
-Open question for the owner: should the outline also show behind scenery that has
-faded, where the character is already visible through it?
-
-- A: Yes, behind everything. One signal that always means "you are behind something".
-- B: No, only behind what stays solid, such as enemies. A calmer picture in the forest.
-
-Recommended: A, and P3 is written for it.
+Files: `scenes/pixel_look/`, `scenes/camera/see_through.gd`, `scenes/player/` and the
+design note `pixelated-look`. The note `camera-and-controls` stays as it is, because
+pull request 24 (M-0008) changes it.
 
 Project skills to read first: `godot-shaders`, `shader-programming`.
 
 ## State
 
-- Done: drafted. Nothing is built.
-- Next: the owner accepts the mission and answers the open question.
-- Tried and rejected: nothing.
+- Done: accepted by @Jurzo in chat on 2026-12-30: "I accept the mission. The outline
+  should always show even if the foreground is faded". Built, with tests for what can
+  be tested without a graphics card.
+- Compared with `main` pixel by pixel in 10 places at 1920x1080: in the test room only
+  the line differs, and in plain view nothing does. In the forest the fade is the same;
+  two pictures differ in up to 42 pixels of the small picture, which also changes
+  between runs without the line, so it is taken to be the scene's own movement.
+- Measured on the owner's computer (RTX 3090) in a constant fight with three rushers at
+  1920x1080, without a frame limit: 0.5 ms per frame on average, 1.1 ms for 999 frames
+  in 1000, and 5.4 ms at most. 60 frames per second need 16.7 ms.
+- Choices the mission didn't settle, for the owner to judge: the colour, a pale ice
+  blue; and a defeated character has no line, because it lies partly in the floor.
+- Known limits: one player hiding another gets no line. `SeeThrough` still fades things
+  for one player only, as before.
+- Next: agent review, then the owner plays it (P6) and approves the merge.
+- Tried and rejected: a second picture of the players alone, which was the first plan.
+  Marking them in the same picture needs no second camera.
