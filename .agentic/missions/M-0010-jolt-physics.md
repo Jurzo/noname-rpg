@@ -1,6 +1,6 @@
 # M-0010: Switch to Jolt physics
 
-Status: in progress
+Status: done
 Board: https://github.com/Jurzo/noname-rpg/issues/27
 
 ## Goal
@@ -55,7 +55,8 @@ Project skills to read first: `godot-physics`, `physics-tuning`, and
   and Jolt then printed "exceeded the maximum number of jobs" in 5 of 6 runs of the
   movement tests, which fails the check. It went on without harm. With 8 threads or
   fewer it never came, and a physics step took less time (0.44 ms instead of 0.65).
-- Next: an agent reviews the pull request, and the owner plays it (P6).
+- The owner played it on 2026-12-30 (P6): "game feels ok after physics change".
+- Next: an agent reviews the pull request, and the owner approves the merge.
 - Tried and rejected: testing with thorn bushes or roots near the middle of the world.
   They held players too seldom for a test that must fail each time. Also 16 threads,
   which still gave the warning.
