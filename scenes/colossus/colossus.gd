@@ -33,6 +33,8 @@ const VOLLEY_GAP: float = 2.4
 const HEALS: float = 25.0
 ## Seconds between two burns on the ground around it.
 const BURNS_EVERY: float = 0.5
+## Shares of its health below which it calls helpers, once each.
+const CALLS_BELOW: Array[float] = [0.5, 0.25]
 ## Metres from home at which the helpers that it calls appear, and degrees to each side
 ## of where it faces.
 const HELPERS_AT: float = 6.5
@@ -47,7 +49,9 @@ const HELPERS_SIDE: float = 75.0
 @export var kneel: AttackData
 ## The attack that hits nobody, and calls helpers.
 @export var call_helpers: AttackData
-@export var helper: PackedScene
+## The first and the second time that it calls.
+@export var helpers: Array[PackedScene] = []
+@export var last_helpers: Array[PackedScene] = []
 @export var weak_spots: Array[WeakSpot] = []
 
 ## Where it stands without a fight.
@@ -56,7 +60,7 @@ var home: Transform3D
 var _rest_left: float = 0.0
 var _far_for: float = 0.0
 var _kept_away_for: float = 0.0
-var _has_called: bool = false
+var _calls: int = 0
 var _helpers: Array[Enemy] = []
 ## Whether the next strike is a sweep.
 var _sweeps_next: bool = false
@@ -147,12 +151,11 @@ func _chase(delta: float) -> Vector3:
 	_kept_away_for = 0.0 if can_strike else _kept_away_for + delta
 	_turn(to, delta)
 	if _rest_left <= 0.0:
-		if is_in_second_half() and not _has_called:
-			_has_called = true
-			_start(call_helpers)
-			return Vector3.ZERO
 		if has_helpers():
 			_start(volley)
+			return Vector3.ZERO
+		if _calls < CALLS_BELOW.size() and _share_of_health() < CALLS_BELOW[_calls]:
+			_start(call_helpers)
 			return Vector3.ZERO
 		if _strikes_done >= (MORE_STRIKES if is_in_second_half() else STRIKES):
 			_start(kneel)
@@ -239,9 +242,12 @@ func _on_wound_up() -> void:
 
 ## Helpers come from the edge of the clearing, one on each side.
 func _call() -> void:
-	for side: float in [-1.0, 1.0]:
+	var called: Array[PackedScene] = helpers if _calls == 0 else last_helpers
+	_calls += 1
+	for i: int in called.size():
+		var side: float = -1.0 if i == 0 else 1.0
 		var out: Vector3 = facing().rotated(Vector3.UP, deg_to_rad(HELPERS_SIDE) * side)
-		var made: Enemy = helper.instantiate()
+		var made: Enemy = called[i].instantiate()
 		get_parent().add_child(made)
 		made.global_position = home.origin + out * HELPERS_AT
 		made.reset_physics_interpolation()
@@ -268,7 +274,7 @@ func _forget_fight() -> void:
 	_rest_left = 0.0
 	_far_for = 0.0
 	_kept_away_for = 0.0
-	_has_called = false
+	_calls = 0
 	_sweeps_next = false
 	_strikes_done = 0
 	_dismiss_helpers()
@@ -290,6 +296,10 @@ func _on_hit(_by: AttackData, _direction: Vector3) -> void:
 		_dismiss_helpers()
 	else:
 		wake()
+
+
+func _share_of_health() -> float:
+	return float(hurtbox.health.current) / hurtbox.health.maximum
 
 
 func _from_home(place: Vector3) -> float:

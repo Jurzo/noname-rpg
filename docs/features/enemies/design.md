@@ -84,8 +84,8 @@ are triggered in special cases. The details below are proposals. `[ASSUMPTION]`
     Its ribs open as the fire starts, and the heart is its weak spot, which shows only from the
     front. The fire goes out before it gets up, so there is a short time for the sword.
 19. It heals for as long as it kneels, and sparks run into its heart. Poison stops that.
-    Below half health it calls two rushers, once. While any of them stands, it only throws
-    three small stones at a time, each with its red circle. Full heavy melee attacks on its body
+    Below half health it calls two rushers, and below a quarter a rusher and a shooter, once
+    each. While any of them stands, it only throws three small stones at a time, each with its red circle. Full heavy melee attacks on its body
     and full bow draws on its open heart do the damage of a favoured tool. Light attacks and
     quick draws on its body do that of a poor one. Everything else does the normal damage.
 20. Its health shows in a long bar at the bottom of the screen during the fight.
@@ -116,6 +116,7 @@ are triggered in special cases. The details below are proposals. `[ASSUMPTION]`
 | Colossus throws after not getting close for | 2 | s | |
 | Colossus kneels, warning / fire / after the fire | 1.0 / 2.5 / 2.2 | s | Is there time for the sword? |
 | Fire, damage / radius | 8 every 0.5 s / 3 | points / m | |
+| Colossus calls helpers below | 50 and 25 | % of its health | Is the second time too much for a first boss? |
 | Colossus heals while it kneels | 25 | points/s | Is poison worth the switch? |
 | Small stones, warning / damage / radius | 1.5 / 10 / 1.2 | s / points / m | Too much together with the rushers? |
 | Colossus goes from its place at most | 7.5 | m | |

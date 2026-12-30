@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://scenes/enemies/area_warning.gd" id="7"]
 [ext_resource type="PackedScene" path="res://scenes/colossus/boulder.tscn" id="boulder"]
 [ext_resource type="PackedScene" path="res://scenes/rusher/rusher.tscn" id="rusher"]
+[ext_resource type="PackedScene" path="res://scenes/shooter/shooter.tscn" id="shooter"]
 [ext_resource type="PackedScene" path="res://scenes/combat/effect_look.tscn" id="effects"]
 [ext_resource type="Shader" path="res://scenes/rusher/ground_area.gdshader" id="area"]
 
@@ -103,7 +104,8 @@ throw = SubResource("throw")
 volley = SubResource("volley")
 kneel = SubResource("kneel")
 call_helpers = SubResource("call")
-helper = ExtResource("rusher")
+helpers = Array[PackedScene]([ExtResource("rusher"), ExtResource("rusher")])
+last_helpers = Array[PackedScene]([ExtResource("rusher"), ExtResource("shooter")])
 weak_spots = [NodePath("WeakSpot")]
 speed = 2.8
 acceleration = 12.0

@@ -269,11 +269,33 @@ func test_below_half_health_it_calls_two_helpers_once() -> void:
 	_boss.hurtbox.health.lose(1)
 	await run_physics(8.0)
 	check_eq(_helpers().size(), 2, "helpers below half of its health")
-	for helper: Rusher in _helpers():
+	for helper: Enemy in _helpers():
 		check(helper.state != Enemy.State.WAIT, "a helper joins the fight")
 		helper.free()
 	await run_physics(15.0)
 	check_eq(_helpers().size(), 0, "helpers after those are gone")
+	_close()
+
+
+func test_below_a_quarter_it_calls_a_rusher_and_a_shooter_when_the_first_are_gone() -> void:
+	await _open(NEAR)
+	_player.hurtbox.health = Health.new(100000)
+	_boss.wake()
+	_boss.hurtbox.health.lose(roundi(FULL * 0.8))
+	await run_physics(5.0)
+	var first: Array[Enemy] = _helpers()
+	check_eq(first.size(), 2, "the first helpers, and no more while they fight")
+	check(first.all(func(one: Enemy) -> bool: return one is Rusher), "the first are rushers")
+	for helper: Enemy in first:
+		helper.free()
+	await run_physics(4.0)
+	var second: Array[Enemy] = _helpers()
+	check_eq(second.size(), 2, "the second helpers")
+	check_eq(second.filter(func(one: Enemy) -> bool: return one is Shooter).size(), 1, "shooters")
+	for helper: Enemy in second:
+		helper.free()
+	await run_physics(10.0)
+	check_eq(_helpers().size(), 0, "helpers after those")
 	_close()
 
 
@@ -297,7 +319,7 @@ func test_strikes_in_a_row_before_it_kneels_and_more_below_half_health() -> void
 		for place: Vector3 in [NEAR, FAR]:
 			await _open(place)
 			_player.hurtbox.health = Health.new(100000)
-			_boss._has_called = true
+			_boss._calls = Colossus.CALLS_BELOW.size()
 			_boss.hurtbox.health.lose(half[0])
 			_boss.wake()
 			var used: Array[AttackData] = []
@@ -327,7 +349,7 @@ func test_only_throws_small_stones_while_helpers_fight() -> void:
 	check(used.size() >= 3, "%d volleys" % used.size())
 	check(used.all(func(one: AttackData) -> bool: return one == _boss.volley), "only volleys")
 	check_eq(most[0], 3, "stones at once")
-	for helper: Rusher in _helpers():
+	for helper: Enemy in _helpers():
 		helper.free()
 	used.clear()
 	await run_physics(5.0)
@@ -458,10 +480,10 @@ func _flat(one: Node3D, other: Node3D) -> float:
 	return Vector2(offset.x, offset.z).length()
 
 
-func _helpers() -> Array[Rusher]:
-	var found: Array[Rusher] = []
+func _helpers() -> Array[Enemy]:
+	var found: Array[Enemy] = []
 	for node: Node in _world.get_children():
-		if node is Rusher:
+		if node is Enemy and node != _boss and not node.is_queued_for_deletion():
 			found.append(node)
 	return found
 

@@ -22,8 +22,9 @@ completes M2: the owner decides whether the fighting carries the game.
 - P3: Heavy melee attacks on the body and full bow draws on open weak spots do 150 %
   damage, and light hits and quick draws on the armour 75 %. Everything else does 100 %.
   Check: a new test
-- P4: Below half health it attacks more times in a row and calls two rushers. While they
-  fight, it only throws small stones with marked circles. Check: a new test
+- P4: Below half health it attacks more times in a row and calls two rushers, and below
+  a quarter a rusher and a shooter. While they fight, it only throws small stones with marked
+  circles. Check: a new test
 - P5: It returns to full health when the player dies or leaves the fight, and stays gone
   once defeated until the forest starts over. Check: a new test
 - P6: Simulated fights with mixed weapons can be won, and are clearly faster than with one
@@ -64,6 +65,13 @@ Project skills to read first: `game-ai`, `game-feel`, `game-visuals`,
   recovery. The boss should change attack style while it's minions are in play. It could start
   throwing something or casting small indicated AoE spells". Asked whether "recovers" means that
   it heals: "yes". P6 follows D-0011.
+- On trial since the second version, in a commit of its own so that it is easy to drop: the
+  second call for helpers. @Jurzo on 2026-12-30: "The fight feels a lot better now. Maybe there
+  could even be 2 mob phases and the second one would even add a caster enemy in the mix. Or
+  would that be too demanding of the first boss?" In simulated fights with mixed weapons and a
+  wait of 0.5 s, avoiding 97 % of the warnings, it takes the wins from 8 to 5 of 8, the time
+  from 69 to 80 s, and the health left after a win from 68 to 46. Avoiding 90 %: from 5 to 4
+  wins, 67 to 76 s, and 46 to 30 health.
 - Its health of 800 and the other numbers are an agent's picks, for the owner to judge.
 - The look: @Jurzo picked "option C" on 2026-12-30, the antlers, from three rough shapes.
 - Simulated fights of 8 each, by a computer that waits 0.5 s between attacks. Avoiding 90 % of
