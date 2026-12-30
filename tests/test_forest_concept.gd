@@ -2,8 +2,6 @@ extends "res://tests/test_case.gd"
 ## The forest's concept art opens, and the player can walk in it behind a tree that
 ## fades, but not through what looks solid. How it looks needs eyes.
 
-const Art: GDScript = preload("res://scenes/concepts/forest/forest_art.gd")
-
 var forest: Node3D
 var player: Player
 
@@ -39,8 +37,8 @@ func test_everything_that_looks_solid_is() -> void:
 	var tried: int = 0
 	for mesh: MeshInstance3D in forest.find_children("*", "MeshInstance3D", true, false):
 		var box: AABB = mesh.global_transform * mesh.get_aabb()
-		var soft: bool = mesh.is_in_group(Art.SOFT) or player.is_ancestor_of(mesh)
-		if soft or box.end.y <= Art.LOW or box.position.y >= Art.HIGH:
+		var soft: bool = mesh.is_in_group(ForestKit.SOFT) or player.is_ancestor_of(mesh)
+		if soft or box.end.y <= ForestKit.LOW or box.position.y >= ForestKit.HIGH:
 			continue
 		tried += 1
 		# In the middle and near both ends, because roots reach far out.
@@ -49,10 +47,10 @@ func test_everything_that_looks_solid_is() -> void:
 			var at: Vector3 = local.get_center()
 			at.y = local.position.y + local.size.y * share
 			at = mesh.global_transform * at
-			if at.y >= Art.HIGH:
+			if at.y >= ForestKit.HIGH:
 				continue
 			var point: PhysicsPointQueryParameters3D = PhysicsPointQueryParameters3D.new()
-			point.position = Vector3(at.x, 0.5, at.z)
+			point.position = Vector3(at.x, 0.2, at.z)
 			point.exclude = [player.get_rid()]
 			check(not space.intersect_point(point).is_empty(), "something solid at %s" % at)
 	check(tried > 100, "looked at many shapes, not %d" % tried)

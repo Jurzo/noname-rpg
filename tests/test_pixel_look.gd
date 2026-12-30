@@ -50,7 +50,7 @@ func test_the_picture_matches_the_smooth_camera_and_fills_the_window() -> void:
 
 
 func test_zooming_out_shows_more_in_smaller_pixels() -> void:
-	var main: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	var main: Node = (load("res://scenes/test_room/room_fight.tscn") as PackedScene).instantiate()
 	var view: PixelView = main.get_node("PixelView")
 	var window_before: Vector2i = tree().root.size
 	tree().root.add_child(main)

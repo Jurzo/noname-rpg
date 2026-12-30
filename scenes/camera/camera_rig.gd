@@ -13,6 +13,9 @@ const TURN_DONE: float = 0.001
 @export var follow_rate: float = 10.0
 ## How quickly it turns to the next step. At 12, most of a turn takes 0.2 s.
 @export var turn_rate: float = 12.0
+## Metres that the camera is moved back. Nothing looks different, but it cuts through the
+## tops of tall things from its usual distance.
+@export var back: float = 0.0
 
 ## Steps turned since the start. Not wrapped, so quick presses add up instead of
 ## taking the short way round.
@@ -26,6 +29,9 @@ var _target_before: Vector3 = Vector3.ZERO
 
 
 func _ready() -> void:
+	camera.position += camera.basis.z * back
+	# Shadows fade out near the end of what the camera sees.
+	camera.far += back
 	if target != null:
 		snap_to_target()
 

@@ -18,6 +18,7 @@ transform = Transform3D(-0.8660254, 0, -0.5, 0, 1, 0, 0.5, 0, -0.8660254, -10.5,
 
 [node name="CameraRig" parent="." node_paths=PackedStringArray("target") instance=ExtResource("2")]
 target = NodePath("../Focus")
+back = 34.0
 
 [node name="PixelView" parent="." node_paths=PackedStringArray("source") instance=ExtResource("3")]
 source = NodePath("../CameraRig/Camera")

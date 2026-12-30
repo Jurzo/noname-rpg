@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/combat/bolt.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="core"]
+shading_mode = 0
+albedo_color = Color(1, 0.86, 0.55, 1)
+
+[sub_resource type="SphereMesh" id="core_mesh"]
+material = SubResource("core")
+radius = 0.2
+height = 0.4
+radial_segments = 12
+rings = 6
+
+[sub_resource type="StandardMaterial3D" id="flame"]
+shading_mode = 0
+albedo_color = Color(1, 0.3, 0.16, 1)
+
+[sub_resource type="CylinderMesh" id="flame_mesh"]
+material = SubResource("flame")
+top_radius = 0.0
+bottom_radius = 0.26
+height = 0.9
+radial_segments = 8
+rings = 0
+
+[sub_resource type="BoxMesh" id="spark_mesh"]
+material = SubResource("flame")
+size = Vector3(0.22, 0.22, 0.22)
+
+[sub_resource type="Curve" id="shrink"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -2.0, 0.0, 0, 0]
+point_count = 2
+
+[node name="Shot" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Look" type="Node3D" parent="."]
+
+[node name="Core" type="MeshInstance3D" parent="Look"]
+cast_shadow = 0
+mesh = SubResource("core_mesh")
+
+[node name="Flame" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.4)
+cast_shadow = 0
+mesh = SubResource("flame_mesh")
+
+[node name="Light" type="OmniLight3D" parent="Look"]
+light_color = Color(1, 0.4, 0.2, 1)
+light_energy = 1.5
+omni_range = 2.5
+
+[node name="Sparks" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 10
+lifetime = 0.3
+one_shot = true
+explosiveness = 1.0
+mesh = SubResource("spark_mesh")
+spread = 180.0
+gravity = Vector3(0, -4, 0)
+initial_velocity_min = 2.0
+initial_velocity_max = 4.0
+scale_amount_curve = SubResource("shrink")

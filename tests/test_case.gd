@@ -4,8 +4,9 @@ extends RefCounted
 ## How much faster than real time `run_physics` goes. The step stays the same.
 const PHYSICS_SPEEDUP: int = 100
 ## Physics ticks after which `run_physics` lets Godot's worker threads catch up. Every
-## tick leaves them jobs, up to about 150 with 64 threads, and Jolt warns at 2048.
-const CATCH_UP_EVERY: int = 4
+## tick leaves them jobs, up to about 150 with 64 threads, and Jolt warns at 2048. With 4,
+## it still warned once on GitHub's computers.
+const CATCH_UP_EVERY: int = 1
 
 var failures: Array[String] = []
 
@@ -36,10 +37,10 @@ func tree() -> SceneTree:
 	return Engine.get_main_loop() as SceneTree
 
 
-## The main scene without its fight, for tests that rushers would disturb. Not in
+## The test room without its fight, for tests that rushers would disturb. Not in
 ## the tree yet.
 func room_without_rushers() -> Node:
-	var main: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	var main: Node = (load("res://scenes/test_room/room_fight.tscn") as PackedScene).instantiate()
 	main.get_node("Fight").free()
 	return main
 

@@ -1,6 +1,6 @@
 # M-0018: An enemy that shoots, and fights in the forest
 
-Status: accepted
+Status: done
 Board: https://github.com/Jurzo/noname-rpg/issues/35
 
 ## Goal
@@ -46,6 +46,40 @@ Project skills to read first: `game-ai`, `level-design`, `godot-3d-essentials`.
 
 ## State
 
-- Done: accepted by @Jurzo in chat on 2026-12-30. Nothing is built yet.
-- Next: build it after M-0017.
-- Tried and rejected: nothing yet.
+- Done: accepted by @Jurzo in chat on 2026-12-30. The shooter (`scenes/shooter/`), the
+  forest (`scenes/forest/`) and three fights (`scenes/main.tscn`) are built, with tests in
+  `tests/test_shooter.gd` (P1 to P3) and `tests/test_forest.gd` (P5, P6). What enemies share
+  is in `scenes/enemies/`. The test room's fight is `scenes/test_room/room_fight.tscn`.
+- The owner played it on 2026-12-30 and said about P8: "The ranged enemies felt like a good
+  motivator for switching to ranged. And occasional magic use helps with clearing melee
+  enemies".
+- The owner approved the merge in chat on 2026-12-30, once the reviewer's last check passes.
+- Next: nothing. M-0019 brings the first boss.
+- Choices the mission didn't settle, for the owner to judge: a shooter is a slim coral pill
+  with a dark pointed hat and an ember that grows while it warns. A red lane shows where the
+  shot will go. It warns for 0.7 s, walks at 3.5 m/s, stays within 6 to 9 m instead of 10, so
+  that it is in the picture, and its shot flies 13 m. The fights hold 2 rushers and 1
+  shooter, 3 and 2, and 4 and 3. Health doesn't come back between them.
+- The review of f2d551a found that a shooter in a narrow way closed it for the rushers behind
+  it. Now an enemy that gets nowhere for a second walks through a shooter, so for a moment
+  the two overlap. Without a good place to shoot from, a shooter shoots from closer by.
+- Solid things are now only as high as they look, up to 4 m, so that shots pass over low
+  ones. Before, the concept's were all higher.
+- Hidden weaknesses, freezing and immunity to poison, which the owner suggested on
+  2026-12-30, are written down in `docs/features/enemies/design.md` and not built.
+- Measured on the owner's computer (RTX 3090) in constant fighting with all 15 enemies in
+  the scene and the third fight awake, without a frame limit: 1.1 ms per frame on average
+  at 1920x1080 and under 2 ms for 999 frames in 1000, in three one-minute runs that
+  alternated with the test room (0.56 ms). The slowest single frame was 27 ms, once in
+  160,000. Of six earlier runs in a window, one was slow (6.2 ms on average, one frame of
+  505 ms), and the window had another size in the runs after it. The cause isn't known; the
+  others were like the three. Fading what hides the player took 9 ms at first, because it
+  looked at every tree each frame. Now it skips those that aren't between the player and
+  the camera. The forest opens in 0.6 s.
+- Simulated fights, each from full health, with a computer that dodges half of the warnings,
+  6 per fight and weapon. Average health left after the first, second and third fight:
+  sword 70, 65, 40; bow 100, 80, 76; staff, and the sword without focus, 90, 77, 51 with one
+  lost; sword and bow mixed 87, 58, 60. So the fights grow harder, but the bow alone does
+  better than switching. The computer aims perfectly, so the owner's play decides (P8).
+- Tried and rejected: giants south of a clearing, whose trunks hid the fight. A shooter that
+  stops 0.4 m from its place: it could stand there for ever with a mushroom in the way.

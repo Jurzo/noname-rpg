@@ -22,8 +22,8 @@ with controller ok."
    owner asked for it on 2026-12-29: "the objects obstructing view of the player
    should fade slightly", and on 2026-12-30: "The fade strength level is ok". An object fades as a whole and loses its outline
    meanwhile. It is an object that is in the group `can_hide`, in a scene with a
-   `SeeThrough` node. So far those are the forest and
-   the crystal cave concepts (M-0007, M-0008). Enemies never fade, as the owner
+   `SeeThrough` node. So far those are the forest
+   (M-0018) and the concepts of the forest and the crystal cave (M-0007, M-0008). Enemies never fade, as the owner
    decided on 2026-12-30: "Enemies should stay solid".
 
 | | Keyboard and mouse | Controller |
@@ -57,13 +57,13 @@ Attacks are on the triggers so that the right thumb can keep aiming.
 | Time to fade | 0.2 | s | `see_through.gd` |
 | Stick dead zone | 0.2 | of full tilt | `project.godot` |
 
+Trees taller than about 20 m reach above the camera, which then cuts through them. A scene
+with such trees moves the camera back with `back` on its `CameraRig`, 34 m in the forest.
+That also makes the camera see farther, or shadows get paler near the top of the picture.
+
 ## Open questions
 
 - Should things that hide an enemy fade too? Now only what hides the player does.
-- Trees taller than about 20 m reach above the camera, which then cuts through
-  them. The forest concept moves the camera 34 m further back. How far the
-  camera sees must grow by the same amount, or shadows get paler near the top of
-  the picture. The game needs the same once it has such trees.
 
 ## History
 
@@ -72,3 +72,5 @@ Attacks are on the triggers so that the right thumb can keep aiming.
 - 2026-12-29: things in the way fade (M-0007).
 - 2026-12-30: buttons for the bow and for switching weapons (M-0016).
 - 2026-12-30: buttons for magic (M-0017).
+- 2026-12-30: things in the way fade in the game too, and the camera can stand farther back
+  (M-0018).

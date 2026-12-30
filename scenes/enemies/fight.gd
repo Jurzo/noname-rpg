@@ -1,8 +1,8 @@
 extends Node
-## Three rushers to fight. The room starts over with a key, or when no player
-## stands any more.
+## The enemies of a scene. It starts over with a key, or when no player stands any
+## more.
 
-## Seconds to see what happened before the room starts over.
+## Seconds to see what happened before it starts over.
 const PAUSE: float = 1.5
 
 

@@ -1,6 +1,6 @@
 # noname-rpg: Game Design Document
 
-**Version:** 0.6 · **Updated:** 2026-12-30 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
+**Version:** 0.7 · **Updated:** 2026-12-30 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
 
 How to read this: anything marked `[ASSUMPTION]` is a proposal the owner hasn't
 confirmed, and so is every value in a Numbers table. A decision id (`D-NNNN`)
@@ -168,6 +168,8 @@ Risks, and how to find out:
   only a number. Check after M4 before adding skills.
 
 ## Change log
+
+**0.7 (2026-12-30):** the bow, magic, an enemy that shoots and a forest to fight in are built ([combat](features/combat/design.md), [enemies](features/enemies/design.md)).
 
 **0.6 (2026-12-30):** fighting comes before the loop, and the shape of worlds, the cost of dying and updates are decided (D-0005 to D-0010).
 

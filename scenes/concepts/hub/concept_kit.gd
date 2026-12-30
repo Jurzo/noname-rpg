@@ -130,6 +130,29 @@ static func lamp(
 	parent.add_child(made)
 
 
+## Light from above and light in the shade, for a whole scene. Angles in degrees.
+static func daylight(
+	parent: Node3D, pitch: float, yaw: float, sun: String, energy: float, ambient: String,
+	ambient_energy: float, sky: String
+) -> void:
+	var made: DirectionalLight3D = DirectionalLight3D.new()
+	made.rotation_degrees = Vector3(-pitch, yaw, 0)
+	made.light_color = Color(sun)
+	made.light_energy = energy
+	made.shadow_enabled = true
+	made.directional_shadow_max_distance = 80.0
+	parent.add_child(made)
+	var environment: Environment = Environment.new()
+	environment.background_mode = Environment.BG_COLOR
+	environment.background_color = Color(sky)
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(ambient)
+	environment.ambient_light_energy = ambient_energy
+	var world: WorldEnvironment = WorldEnvironment.new()
+	world.environment = environment
+	parent.add_child(world)
+
+
 ## Two roof slopes with their ridge along X, on walls of the given size.
 static func roof(
 	parent: Node3D, width: float, depth: float, height: float, at: Vector3, look: Material,

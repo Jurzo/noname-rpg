@@ -67,7 +67,7 @@ func test_waits_for_the_last_player() -> void:
 	second.position = Vector3(3, 0, 3)
 	_main.add_child(second)
 	var fight: Node = Node.new()
-	fight.set_script(load("res://scenes/test_room/fight.gd"))
+	fight.set_script(load("res://scenes/enemies/fight.gd"))
 	_main.add_child(fight)
 	second.hurtbox.take(_hit_for(100), Vector3.BACK)
 	await run_physics(2.0)
@@ -125,7 +125,7 @@ func _check_restarted() -> void:
 
 ## The room as the game opens it, so that it can start over.
 func _open_room() -> void:
-	_main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	_main = (load("res://scenes/test_room/room_fight.tscn") as PackedScene).instantiate()
 	_player = _main.get_node("Player")
 	tree().root.add_child(_main)
 	tree().current_scene = _main
