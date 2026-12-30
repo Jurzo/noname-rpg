@@ -1,11 +1,11 @@
 # noname-rpg: Game Design Document
 
-**Version:** 0.5 · **Updated:** 2026-12-29 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
+**Version:** 0.6 · **Updated:** 2026-12-30 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
 
 How to read this: anything marked `[ASSUMPTION]` is a proposal the owner hasn't
 confirmed, and so is every value in a Numbers table. A decision id (`D-NNNN`)
 points to the owner's answer. The rest comes from the owner's brief and
-messages of 2026-12-29. Don't build on an unconfirmed point without asking.
+messages. Don't build on an unconfirmed point without asking.
 
 ## Summary
 
@@ -81,20 +81,22 @@ Material names and the number of steps are placeholders. `[ASSUMPTION]`
 
 ## Milestones
 
-Each ends in something the owner can play. The order is a proposal: the riskiest
-questions come first. `[ASSUMPTION]`
+Each ends in something the owner can play. Fighting comes before the loop (D-0005). What
+M4 and M5 hold is a proposal. `[ASSUMPTION]`
 
 1. **M1, fight in a test room:** camera, look, pill-shaped player, melee, one
    enemy. Done when the owner has played it and says the look and the feel are
    worth building on.
-2. **M2, one full loop:** a small hub, the first portal, one generated world,
+2. **M2, deeper fighting:** a switch to Jolt physics, bow, magic, a second enemy and the
+   first boss, in a fixed forest. Done when beating the boss rewards switching weapons
+   (M-0010, M-0016 to M-0019).
+3. **M3, one full loop:** a small hub, the first portal, one generated world,
    gathering, a smelter and a forge, saving. Done when a player can bring copper
-   home, make a sword and go back with it, also after a restart.
-3. **M3, make your own portals:** ingredients, three biomes, ranged and magic,
-   skill paths, enchanting, enemy modifiers and the first boss. Done when two
-   different portals give two clearly different worlds, and beating the boss
-   rewards switching weapons.
-4. **M4, a living hub:** station upgrades, rescued NPCs, homes. Done when a
+   home, make a sword and go back with it, also after a restart (M-0011 to M-0015).
+4. **M4, make your own portals:** ingredients, three biomes, skill paths, enchanting,
+   enemy modifiers and more bosses. Done when two different portals give two clearly
+   different worlds.
+5. **M5, a living hub:** station upgrades, rescued NPCs, homes. Done when a
    rescued NPC changes what the hub can do.
 
 ## Direction
@@ -132,6 +134,12 @@ owner's answers.
 - [D-0002](../.agentic/decisions/D-0002-skill-unlocks.md): each skill opens in one way, by use or by a find.
 - [D-0003](../.agentic/decisions/D-0003-world-lifetime.md): portals stay open until the player closes them, with room for special cases.
 - [D-0004](../.agentic/decisions/D-0004-players.md): single-player now, co-op later.
+- [D-0005](../.agentic/decisions/D-0005-second-milestone.md): deeper fighting first, then the loop.
+- [D-0006](../.agentic/decisions/D-0006-world-shape.md): forests are open, caves are open areas joined by paths.
+- [D-0007](../.agentic/decisions/D-0007-cost-of-dying.md): dying leaves the trip's materials behind to fetch, and loses its experience.
+- [D-0008](../.agentic/decisions/D-0008-open-worlds-and-updates.md): an update that breaks open worlds rebuilds them on launch.
+- [D-0009](../.agentic/decisions/D-0009-experience-on-return.md), open: when the experience from a trip is given.
+- [D-0010](../.agentic/decisions/D-0010-rebuilt-worlds.md), open: what happens to what lies in a rebuilt world.
 
 ## Open questions
 
@@ -154,12 +162,14 @@ Risks, and how to find out:
 
 - **Do the low resolution and a moving camera look good together?** M1 tests it
   before other art is made.
-- **Do generated worlds feel different, or only look different?** M3 compares
+- **Do generated worlds feel different, or only look different?** M4 compares
   worlds from different portals in play.
 - **Is six disciplines too many?** Each must change what the player does, not
-  only a number. Check after M3 before adding skills.
+  only a number. Check after M4 before adding skills.
 
 ## Change log
+
+**0.6 (2026-12-30):** fighting comes before the loop, and the shape of worlds, the cost of dying and updates are decided (D-0005 to D-0008).
 
 **0.5 (2026-12-29):** pixelated cel-shaded look built and accepted ([design](features/pixelated-look/design.md)).
 

@@ -1,6 +1,6 @@
 # Skill paths
 
-**Status:** designed · **Updated:** 2026-12-29 · [GDD](../../GDD.md)
+**Status:** designed · **Updated:** 2026-12-30 · [GDD](../../GDD.md)
 
 The player grows by doing. Swinging a sword improves melee, working the forge
 improves smithing, and discoveries out in the worlds add skills that practice
@@ -59,7 +59,8 @@ one discipline takes about 4 hours to finish.
 - Finding something that teaches a skill the player already has gives experience
   instead.
 - A hit gives experience by the weapon that made it, even after switching weapons.
-- Dying never takes away levels or skills.
+- Dying on a trip loses the experience gained on it (D-0007). Assumed: experience is given
+  on coming home, so dying never takes away levels or skills. That is open (D-0009).
 
 ## Open questions
 
@@ -70,3 +71,4 @@ one discipline takes about 4 hours to finish.
 ## History
 
 - 2026-12-29: designed.
+- 2026-12-30: dying loses the experience of the trip (D-0007).

@@ -1,7 +1,7 @@
 # D-0005: What does the second milestone aim for?
 
-Status: open
-Mission: M-0010 to M-0015
+Status: answered
+Mission: M-0010, M-0016 to M-0019
 
 ## Options
 
@@ -20,4 +20,6 @@ Recommended: A, because the loop is what the rest of the design hangs on.
 
 ## Answer
 
-None yet.
+@Jurzo, in chat on 2026-12-30: B, "Deeper fighting first". The same message accepted
+M-0010 to M-0015, so the loop of option A is the milestone after it, and M-0010 still
+comes first. That order is an agent's reading of the answer.

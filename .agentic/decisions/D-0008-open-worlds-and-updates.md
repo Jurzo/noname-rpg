@@ -1,6 +1,6 @@
 # D-0008: What happens to a saved open world when the game changes?
 
-Status: open
+Status: answered
 Mission: M-0015
 
 ## Options
@@ -19,4 +19,7 @@ player's world should survive that. The seed is saved too, to repeat problems.
 
 ## Answer
 
-None yet.
+@Jurzo, in chat on 2026-12-30: none of the three. "If an update makes
+backward-incompatible changes to the worlds, they are rebuilt on launch". So the save holds
+the seed and the changes, as in B, and other updates leave open worlds alone. What happens
+to what lies in a rebuilt world is D-0010.

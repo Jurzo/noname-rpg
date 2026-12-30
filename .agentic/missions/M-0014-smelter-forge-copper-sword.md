@@ -1,6 +1,6 @@
 # M-0014: Build a smelter and a forge, and make a copper sword
 
-Status: draft
+Status: accepted
 Board: https://github.com/Jurzo/noname-rpg/issues/31
 
 ## Goal
@@ -49,6 +49,6 @@ Project skills to read first: `survival-crafting`, `godot-resources`, `game-ui-u
 
 ## State
 
-- Done: nothing yet.
-- Next: the owner accepts the mission.
+- Done: accepted by @Jurzo in chat on 2026-12-30. Nothing is built yet.
+- Next: build it after M-0013.
 - Tried and rejected: nothing yet.

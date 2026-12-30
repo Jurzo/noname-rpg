@@ -1,6 +1,6 @@
 # D-0007: What does dying on a trip cost?
 
-Status: open
+Status: answered
 Mission: M-0013
 
 ## Options
@@ -17,4 +17,6 @@ wasting a whole trip.
 
 ## Answer
 
-None yet.
+@Jurzo, in chat on 2026-12-30: A for the materials, and experience is lost as well.
+"Items are retrievable but experience gained during trip is lost, perhaps xp should be
+awarded only after successful return from trip". The last part is D-0009.

@@ -1,6 +1,6 @@
 # M-0013: Gather materials and carry them home
 
-Status: draft
+Status: accepted
 Board: https://github.com/Jurzo/noname-rpg/issues/30
 
 ## Goal
@@ -22,7 +22,8 @@ carrying the haul back.
   Check: a new test
 - P3: The chest in the hub holds 100 slots, and one press empties the bag into it. Check:
   a new test
-- P4: Dying costs what D-0007 says. Check: a new test
+- P4: After dying, the materials of that trip lie where the player died and can be fetched,
+  and dying again first loses the older pile (D-0007). Check: a new test
 - P5: The bag can be read and used with mouse and with controller. Check: screenshot, and
   owner plays it
 - P6: Gathering feels good, and a full bag makes going home a real choice. Check: owner
@@ -30,7 +31,7 @@ carrying the haul back.
 
 ## Plan
 
-Needs M-0012 and an answer to D-0007. The bag follows
+Needs M-0012. There is no experience to lose yet. The bag follows
 `docs/features/inventory/design.md`. Gathering isn't designed yet, so these are proposals
 that the owner accepts with this mission:
 
@@ -48,6 +49,6 @@ Project skills to read first: `survival-crafting`, `game-ui-ux`, `godot-ui-contr
 
 ## State
 
-- Done: nothing yet.
-- Next: the owner answers D-0007 and accepts the mission.
+- Done: accepted by @Jurzo in chat on 2026-12-30. Nothing is built yet.
+- Next: build it after M-0012.
 - Tried and rejected: nothing yet.

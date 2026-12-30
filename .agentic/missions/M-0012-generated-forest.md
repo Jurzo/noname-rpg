@@ -1,6 +1,6 @@
 # M-0012: A new forest from every portal
 
-Status: draft
+Status: accepted
 Board: https://github.com/Jurzo/noname-rpg/issues/29
 
 ## Goal
@@ -10,7 +10,7 @@ worth exploring and more dangerous farther in.
 
 ## Not included
 
-- Choosing ingredients, other biomes, bosses, people to rescue and new enemies.
+- Choosing ingredients, other biomes, people to rescue and new enemies.
 - Gathering (M-0013). Trees, stone and copper stand in the world but can't be taken yet.
 
 ## Acceptance
@@ -33,19 +33,24 @@ worth exploring and more dangerous farther in.
 
 ## Plan
 
-Needs M-0011 and an answer to D-0006. Rules 9 to 12 and the numbers are in
-`docs/features/portals/design.md`: 200 × 200 m and 5 to 8 places of interest. This
-milestone uses rushers alone, in groups of 1 to 5. A place of interest is a group of enemies
-around richer resources.
+Needs M-0011. The forest is open, as D-0006 says. Rules 9 to 12 and the numbers are in
+`docs/features/portals/design.md`: 200 × 200 m and 5 to 8 places of interest. It
+uses the enemies there are by then: rushers and shooters in groups of 1 to 5, and the boss
+of M-0019 in the place of interest farthest from the entrance. The others are a group of
+enemies around richer resources.
 
 The generator is a plain script that returns a list of what stands where. A separate part
-builds the scene from it. So worlds can be tested without a picture, and saved (D-0008).
+builds the scene from it. So worlds can be tested without a picture. Caves get another shape later,
+so the terrain step is kept apart from the rest. The generator has a version number that
+M-0015 needs (D-0008).
 
 Project skills to read first: `procedural-gen`, `level-design`,
 `performance-optimization`.
 
 ## State
 
-- Done: nothing yet.
-- Next: the owner answers D-0006 and accepts the mission.
+- Done: accepted by @Jurzo in chat on 2026-12-30. Nothing is built yet.
+- Next: build it after M-0011.
+- Changed after it was accepted, because fighting now comes first: shooters and the boss
+  are in the world too.
 - Tried and rejected: nothing yet.

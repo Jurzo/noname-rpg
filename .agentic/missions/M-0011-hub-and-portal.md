@@ -1,16 +1,16 @@
 # M-0011: Walk from the hub into the forest and back
 
-Status: draft
+Status: accepted
 Board: https://github.com/Jurzo/noname-rpg/issues/28
 
 ## Goal
 
 The game starts at home. The player walks through the first portal into a forest, fights
-there, and comes back. It is the frame that the rest of M2 fills in.
+there, and comes back. It is the frame that the rest of M3 fills in.
 
 ## Not included
 
-- A generated world (M-0012). The forest is a small fixed one until then.
+- A generated world (M-0012). The forest is the fixed one of M-0018 until then.
 - Gathering, stations, storage and saving (M-0013 to M-0015).
 - Making portals, and more than one portal.
 
@@ -28,7 +28,7 @@ there, and comes back. It is the frame that the rest of M2 fills in.
 
 ## Plan
 
-Needs M-0010. Proposals that the owner accepts with this mission:
+Needs M-0019: fighting comes first (D-0005). Proposals that the owner accepts with this mission:
 
 - The hub is the approved early version: a straw hut, a chest, a campfire and the portal.
 - One new "use" button, F or the controller's X, for the portal and later for stations
@@ -46,6 +46,6 @@ Project skills to read first: `godot-nodes-scenes`, `godot-3d-essentials`,
 
 ## State
 
-- Done: nothing yet.
-- Next: the owner answers D-0005 and accepts the mission.
+- Done: accepted by @Jurzo in chat on 2026-12-30. Nothing is built yet.
+- Next: build it after M-0019.
 - Tried and rejected: nothing yet.

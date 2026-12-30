@@ -47,7 +47,7 @@ plan. The details below are proposals. `[ASSUMPTION]`
 ## Open questions
 
 - An open portal lets the player empty the bag at home and return. Is the walk
-  back enough of a cost for limited space to matter? Check in M2.
+  back enough of a cost for limited space to matter? Check in M3.
 
 ## History
 

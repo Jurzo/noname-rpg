@@ -1,6 +1,6 @@
 # D-0006: Is a world one open area, or areas joined by paths?
 
-Status: open
+Status: answered
 Mission: M-0012
 
 ## Options
@@ -18,4 +18,5 @@ part of the loop.
 
 ## Answer
 
-None yet.
+@Jurzo, in chat on 2026-12-30: it depends on the biome. "forest type worlds can be
+mor open and caves more branched with open areas connected by paths".
